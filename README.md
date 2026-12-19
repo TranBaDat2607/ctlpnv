@@ -51,7 +51,7 @@ data anywhere. In a project that is not set up for it, elam does nothing.
 
 ```
 /elam:setup                                  once per project
-/elam:grill Export orders as a CSV file      answer the questions; "yes to all" accepts the recommendations
+/elam:grill Export orders as a CSV file      answer the questions
 /elam:spec
 /elam:plan                                   larger changes only
 /elam:approve 001                            only you can do this
@@ -61,7 +61,7 @@ data anywhere. In a project that is not set up for it, elam does nothing.
 /elam:explain 001
 ```
 
-You don't have to remember this. Every step names the next one, and `/elam:status` tells you where you are. You can also just
+In each round of questions, "yes to all" accepts the recommendations. You don't have to remember the commands. Every step names the next one, and `/elam:status` tells you where you are. You can also just
 say what you want changed: Claude starts the interview by itself.
 
 ## How it works
