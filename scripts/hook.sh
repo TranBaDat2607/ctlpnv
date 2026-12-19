@@ -6,7 +6,7 @@ fi
 dir=${CLAUDE_PROJECT_DIR:-$PWD}
 while [ -n "$dir" ]; do
   if [ -f "$dir/specs/config.json" ]; then
-    echo "elam: python3 is not installed or not on the PATH, so the gate cannot check this." >&2
+    echo "ctlpnv: python3 is not installed or not on the PATH, so the gate cannot check this." >&2
     exit 2
   fi
   dir=${dir%/*}

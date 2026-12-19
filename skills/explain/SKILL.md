@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Checks whether the developer understands a finished elam change, with one to three questions about its flow, logic and design, and clears up misunderstandings. Use when a change has been built or reviewed and the developer wants to understand it, or asks to be quizzed.
+description: Checks whether the developer understands a finished ctlpnv change, with one to three questions about its flow, logic and design, and clears up misunderstandings. Use when a change has been built or reviewed and the developer wants to understand it, or asks to be quizzed.
 argument-hint: "[spec number, such as 007]"
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
@@ -44,7 +44,7 @@ Ask, then stop and wait. After each answer:
 - **Partly right or wrong:** say which part holds. Then explain what really happens, as a short story of the flow with a
   concrete example, and give the place as `path:line`. Ask whether it is clear now.
 - **"I don't know":** explain it the same way. That is what this is for.
-- **The developer is right and the code is not:** this is a finding. Say so, and suggest `/elam:review`.
+- **The developer is right and the code is not:** this is a finding. Say so, and suggest `/ctlpnv:review`.
 
 ## 3. Finish
 

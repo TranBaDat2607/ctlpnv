@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Plans an agreed spec by trying out risky assumptions, putting every technical decision to the developer, and cutting the work into thin slices with named tests. Full lane only. Run after /elam:spec.
+description: Plans an agreed spec by trying out risky assumptions, putting every technical decision to the developer, and cutting the work into thin slices with named tests. Full lane only. Run after /ctlpnv:spec.
 argument-hint: "[spec number, such as 007]"
 disable-model-invocation: true
 allowed-tools:
@@ -16,7 +16,7 @@ Spec: $ARGUMENTS (if empty, the newest one that is not approved)
 !`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status || true`
 
 If the spec is in the small lane, it needs no plan: say so and stop. If `spec.md` still has open questions or no
-scenarios, go back to `/elam:grill` or `/elam:spec`.
+scenarios, go back to `/ctlpnv:grill` or `/ctlpnv:spec`.
 
 ## 1. Understand
 
@@ -117,7 +117,7 @@ result against each principle of the constitution; a conflict goes to the develo
 
 ## 6. Review and check
 
-Start the `elam:spec-critic` agent with the stage "plan" and the paths of the spec folder and the constitution. Give it
+Start the `ctlpnv:spec-critic` agent with the stage "plan" and the paths of the spec folder and the constitution. Give it
 no summary of the conversation. Wait for its report. Correct what is only text; put decisions to the developer as in step 3, and wait for the answers before step 7.
 
 Run `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status`, in exactly this form and with nothing before or after it: only this form is
@@ -133,5 +133,5 @@ Tell the developer, without code:
 - what you tried out and what came of it
 - what the critic found and what became of it
 
-Then: "Please read `spec.md` and `plan.md`. If you agree, type `/elam:approve` with the number." Only the developer can
+Then: "Please read `spec.md` and `plan.md`. If you agree, type `/ctlpnv:approve` with the number." Only the developer can
 do that. Write no production code or tests before.

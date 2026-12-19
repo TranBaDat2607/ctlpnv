@@ -1,6 +1,6 @@
 ---
 name: design
-description: Helps the developer work out why an existing system is built the way it is, and then propose and defend their own design before seeing the agent's. For design tasks, before /elam:grill.
+description: Helps the developer work out why an existing system is built the way it is, and then propose and defend their own design before seeing the agent's. For design tasks, before /ctlpnv:grill.
 argument-hint: "[what you have been asked to design]"
 disable-model-invocation: true
 allowed-tools:
@@ -13,7 +13,7 @@ allowed-tools:
 
 The task: $ARGUMENTS
 
-This is the opposite of `/elam:grill`: **the developer proposes first, and your recommendation comes last.** If you give
+This is the opposite of `/ctlpnv:grill`: **the developer proposes first, and your recommendation comes last.** If you give
 the answer away, they learn your design and not how to design. Ask one question per message, and keep messages short.
 
 Speak about flow, data, responsibilities and failures. The developer does not need to read code.
@@ -95,5 +95,5 @@ records results and not how the developer got there. Show it, and correct it unt
 - <question, who can answer it, and whether the answer could change what is built>
 ```
 
-The task may end here. If the design is to be built, the next step is `/elam:grill`, which reads this file and does not
+The task may end here. If the design is to be built, the next step is `/ctlpnv:grill`, which reads this file and does not
 ask again about what it settles.

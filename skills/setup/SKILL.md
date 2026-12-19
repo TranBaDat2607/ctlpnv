@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Prepares a repository for elam by detecting its test command, file types and existing standards, agreeing a few principles, and checking that the settings work. Run once per repository.
+description: Prepares a repository for ctlpnv by detecting its test command, file types and existing standards, agreeing a few principles, and checking that the settings work. Run once per repository.
 disable-model-invocation: true
 allowed-tools:
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py check-setup)'
@@ -104,4 +104,4 @@ word them so that "yes" accepts it:
 
 Write the agreed files. Then tell the developer that the settings must be committed to the target branch before CI can
 use them, mention a code intelligence plugin for their language as an optional help, and name the next step:
-`/elam:grill` with what they want to change.
+`/ctlpnv:grill` with what they want to change.

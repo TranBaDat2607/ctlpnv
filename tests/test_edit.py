@@ -40,7 +40,7 @@ def test_drafts_and_exempt_files_are_free(project):
 
 def test_code_and_tests_wait_for_approval(project):
     decision, reason = project.edit("src/shop.py")
-    assert decision == "deny" and "/elam:approve 007" in reason
+    assert decision == "deny" and "/ctlpnv:approve 007" in reason
     assert project.edit("tests/test_shop.py")[0] == "deny"
     assert project.edit("src/analysis.ipynb", tool="NotebookEdit")[0] == "deny"
 
@@ -109,11 +109,11 @@ def test_answer_is_fast(project):
 
 def test_claude_may_not_start_the_approval_through_the_shell(project):
     """The developer types it. The hook only runs for commands that contain the words (see hooks.json)."""
-    for command in ("echo '{}' | gate.py record-approval", "claude -p '/elam:approve 007'"):
+    for command in ("echo '{}' | gate.py record-approval", "claude -p '/ctlpnv:approve 007'"):
         event = {"cwd": str(project.root), "tool_name": "Bash", "tool_input": {"command": command}}
         out = json.loads(project.gate("check-shell", stdin=json.dumps(event), ok=True).stdout)
         assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
-    event["tool_input"]["command"] = "grep -rn 'elam:approve' docs"
+    event["tool_input"]["command"] = "grep -rn 'ctlpnv:approve' docs"
     assert project.gate("check-shell", stdin=json.dumps(event), ok=True).stdout == ""
 
 
@@ -141,11 +141,11 @@ def test_merged_spec_is_frozen(project):
     project.git("merge", "-q", "discount")
     project.git("checkout", "-q", "-b", "next")
     decision, reason = project.edit("src/shop.py")
-    assert decision == "deny" and "elam:grill" in reason and "add a slice" not in reason
+    assert decision == "deny" and "ctlpnv:grill" in reason and "add a slice" not in reason
     project.write("specs/007-discount/tasks.md", c.TASKS + "\n## S2 - More\n\n- US1/AC1: `tests/test_shop.py::test_more`\n")
     decision, reason = project.edit("tests/test_shop.py")
     assert decision == "deny" and "merged" in reason
-    assert "elam:grill" in project.gate("status", ok=True).stdout
+    assert "ctlpnv:grill" in project.gate("status", ok=True).stdout
 
 
 def test_messages_name_the_full_path_of_the_gate(project):

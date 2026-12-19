@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""elam gate: decides what is allowed, runs the tests itself and records the result.
+"""ctlpnv gate: decides what is allowed, runs the tests itself and records the result.
 
 Standard library only. The same file runs in the hooks, on the command line and in CI.
 Design and reasons: docs/architecture/SAD.md, sections 5.4, 6 and 8.
@@ -400,8 +400,8 @@ def all_specs(repo: Repo) -> list[Spec]:
     return [Spec(repo, name) for name in folders]
 
 
-NEW_CHANGE = ("A new change starts with an interview: use the skill elam:grill now, before writing any code or tests. "
-              "The developer can also type /elam:grill.")
+NEW_CHANGE = ("A new change starts with an interview: use the skill ctlpnv:grill now, before writing any code or tests. "
+              "The developer can also type /ctlpnv:grill.")
 
 
 def active_spec(repo: Repo) -> Spec:
@@ -415,7 +415,7 @@ def active_spec(repo: Repo) -> Spec:
         drafts = [spec for spec in specs if not spec.approval]
         if drafts:
             raise GateError(f"{drafts[-1].folder} is not approved yet. The developer approves it by typing "
-                            f"/elam:approve {drafts[-1].number}")
+                            f"/ctlpnv:approve {drafts[-1].number}")
         if specs and not specs[-1].frozen():
             raise GateError(f"All slices of {specs[-1].folder} are done. To correct this same change, add a slice to its "
                             f"tasks.md. {NEW_CHANGE}")
@@ -423,7 +423,7 @@ def active_spec(repo: Repo) -> Spec:
     changed = active[0].changed_since_approval()
     if changed:
         raise GateError(f"{' and '.join(changed)} of {active[0].folder} changed after the approval. The developer "
-                        f"approves again by typing /elam:approve {active[0].number}")
+                        f"approves again by typing /ctlpnv:approve {active[0].number}")
     return active[0]
 
 
@@ -722,19 +722,19 @@ def break_once(repo: Repo, path: str, old: str, new: str) -> dict[str, bytes | N
 
 def next_step(spec: Spec) -> str:
     if not spec.approval and not spec.text("spec.md"):
-        return "Next: /elam:grill, which starts spec.md"
+        return "Next: /ctlpnv:grill, which starts spec.md"
     if not spec.approval and not spec.slices:
         command = "plan" if spec.scenarios and spec.lane == "full" else "spec"
-        return f"Next: /elam:{command} {spec.number}, once no question is open"
+        return f"Next: /ctlpnv:{command} {spec.number}, once no question is open"
     if not spec.approval:
-        return f"Next: the developer reads the spec and types /elam:approve {spec.number}"
+        return f"Next: the developer reads the spec and types /ctlpnv:approve {spec.number}"
     if spec.finished():
         reviewed = bool(spec.text("summary.md"))
         return (f"All slices are done{' and reviewed' if reviewed else ''}. "
-                f"Next: /elam:{'explain' if reviewed else 'review'} {spec.number}")
+                f"Next: /ctlpnv:{'explain' if reviewed else 'review'} {spec.number}")
     if spec.changed_since_approval():
         return (f"{' and '.join(spec.changed_since_approval())} changed after the approval. "
-                f"Next: /elam:approve {spec.number}")
+                f"Next: /ctlpnv:approve {spec.number}")
     name = spec.next_slice()
     if not name:
         return "Next: add slices to tasks.md"
@@ -750,7 +750,7 @@ def next_step(spec: Spec) -> str:
 def cmd_status(repo: Repo) -> str:
     specs = all_specs(repo)
     if not specs:
-        return "No specs yet. Next: /elam:grill"
+        return "No specs yet. Next: /ctlpnv:grill"
     shown = [spec for spec in specs if not (spec.approval and (spec.finished() or spec.frozen()))]
     if not shown and specs[-1].frozen():
         return f"No change is in progress; {len(specs)} spec(s) are merged. {NEW_CHANGE}"
@@ -819,15 +819,15 @@ def check_edit(event: dict) -> None:
 
 def decide(decision: str, reason: str) -> None:
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision,
-                                             "permissionDecisionReason": f"elam: {reason}"}}))
+                                             "permissionDecisionReason": f"ctlpnv: {reason}"}}))
 
 
 def check_shell(event: dict) -> None:
     """PreToolUse hook for shell commands that mention the approval. Stops shortcuts, not a determined attacker."""
     command = event["tool_input"].get("command", "")
-    starts = re.search(r"(gate\.py|hook\.sh)\W+record-approval|\bclaude\b.*elam:approve", command, flags=re.S)
+    starts = re.search(r"(gate\.py|hook\.sh)\W+record-approval|\bclaude\b.*ctlpnv:approve", command, flags=re.S)
     if starts and git_root(pathlib.Path(os.path.realpath(event["cwd"]))):
-        decide("deny", "Only the developer approves, by typing /elam:approve with the number of the spec.")
+        decide("deny", "Only the developer approves, by typing /ctlpnv:approve with the number of the spec.")
 
 
 def judge(repo: Repo, path: str) -> tuple[str | None, str]:
@@ -864,7 +864,7 @@ def record_approval(event: dict) -> None:
 def approve(folder: pathlib.Path, number: str) -> str:
     repo = open_repo(folder)
     if not repo:
-        raise GateError("This repository is not set up. Type /elam:setup first.")
+        raise GateError("This repository is not set up. Type /ctlpnv:setup first.")
     recover(repo)
     specs = all_specs(repo)
     chosen = [spec for spec in specs if number and number in (spec.number, spec.folder)]
@@ -880,7 +880,7 @@ def approve(folder: pathlib.Path, number: str) -> str:
     spec.file("approval.json").write_text(json.dumps(
         {"spec": spec.folder, "lane": spec.lane, "by": f"{person[0]} <{person[1]}>", "at": now(), "fingerprints": marks},
         indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return f"{spec.folder} is approved. Next: type /clear, then /elam:build {spec.number}"
+    return f"{spec.folder} is approved. Next: type /clear, then /ctlpnv:build {spec.number}"
 
 
 # ----------------------------------------------------------------------------- CI
@@ -891,7 +891,7 @@ def cmd_verify(root: pathlib.Path, base: str) -> int:
     if show.returncode != 0:
         if subprocess.run(["git", "rev-parse", "--verify", "-q", base], cwd=root, capture_output=True).returncode != 0:
             raise GateError(f"{base} is not known here. CI needs the full Git history.")
-        print(f"elam: not set up on {base}, so there is nothing to verify yet.")
+        print(f"ctlpnv: not set up on {base}, so there is nothing to verify yet.")
         return 0
     repo = Repo(root, show.stdout)  # from the target branch: a change must not choose its own checks
     recover(repo)
@@ -906,7 +906,7 @@ def cmd_verify(root: pathlib.Path, base: str) -> int:
         r"specs/\d+-[^/]+/(spec\.md|plan\.md|tasks\.md|approval\.json)", path)}
     specs = [spec for spec in all_specs(repo) if spec.folder in folders and spec.approval]
     wrong: list[str] = []
-    print(f"elam verify: {len(changed)} changed files, approved specs: {', '.join(s.folder for s in specs) or 'none'}")
+    print(f"ctlpnv verify: {len(changed)} changed files, approved specs: {', '.join(s.folder for s in specs) or 'none'}")
     if CONFIG in changed:
         print(f"note: {CONFIG} changes in this branch. This run uses the version on {base}.")
     for path in (path for path in changed if repo.kind(path) == "dependencies"):
@@ -982,7 +982,7 @@ def main() -> int:
             return cmd_verify(git_root(here) or here, args.base)
         repo = open_repo(here)
         if not repo:
-            raise GateError("This repository is not set up. Type /elam:setup first.")
+            raise GateError("This repository is not set up. Type /ctlpnv:setup first.")
         recover(repo)
         actions = {"status": lambda: cmd_status(repo), "check-setup": lambda: cmd_check_setup(repo),
                    "cites": lambda: cmd_cites(repo, args.file),
@@ -992,7 +992,7 @@ def main() -> int:
         print(actions[args.command]())
         return 0
     except GateError as error:
-        print(f"elam: {error}", file=sys.stderr)
+        print(f"ctlpnv: {error}", file=sys.stderr)
         return 1
 
 

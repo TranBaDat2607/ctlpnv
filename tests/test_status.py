@@ -12,21 +12,21 @@ def test_next_step_from_design_to_pull_request(project):
     for name in ("spec.md", "plan.md", "tasks.md"):
         (folder / name).unlink()
     project.write("specs/007-discount/design.md", "# Design\n")
-    assert following(project).startswith("/elam:grill")
+    assert following(project).startswith("/ctlpnv:grill")
     project.write("specs/007-discount/spec.md", "# Discount\n\n**Lane**: full\n")
-    assert following(project).startswith("/elam:spec 007")
+    assert following(project).startswith("/ctlpnv:spec 007")
     project.write("specs/007-discount/spec.md", c.SPEC)
-    assert following(project).startswith("/elam:plan 007")
+    assert following(project).startswith("/ctlpnv:plan 007")
     project.write("specs/007-discount/plan.md", plan)
     project.write("specs/007-discount/tasks.md", c.TASKS)
-    assert "/elam:approve 007" in following(project)
+    assert "/ctlpnv:approve 007" in following(project)
     project.to_done()
-    assert following(project).startswith("/elam:review 007")
+    assert following(project).startswith("/ctlpnv:review 007")
     project.write("specs/007-discount/summary.md", "# Summary\n")
-    assert following(project).startswith("/elam:explain 007")
+    assert following(project).startswith("/ctlpnv:explain 007")
 
 
 def test_small_lane_has_no_plan(project):
     (project.root / "specs/007-discount/tasks.md").unlink()
     project.write("specs/007-discount/spec.md", c.SPEC.replace("**Lane**: full", "**Lane**: small"))
-    assert following(project).startswith("/elam:spec 007")
+    assert following(project).startswith("/ctlpnv:spec 007")

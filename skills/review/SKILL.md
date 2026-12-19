@@ -1,6 +1,6 @@
 ---
 name: review
-description: Reviews a finished elam change by repeating all checks, comparing the code with the approved spec, searching for bugs, and letting the developer decide on every finding. Writes a one-page summary for the pull request. Use when all slices of a spec are built, or when the developer asks to review such a change.
+description: Reviews a finished ctlpnv change by repeating all checks, comparing the code with the approved spec, searching for bugs, and letting the developer decide on every finding. Writes a one-page summary for the pull request. Use when all slices of a spec are built, or when the developer asks to review such a change.
 argument-hint: "[spec number, such as 007]"
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
@@ -21,7 +21,7 @@ Spec: $ARGUMENTS (if empty, the one of the current branch)
 `GATE` below stands for `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py"`. Run it in exactly this form, with nothing before or
 after it: only this form is already permitted.
 
-If a slice is not done, name it and stop: the next step is `/elam:build`.
+If a slice is not done, name it and stop: the next step is `/ctlpnv:build`.
 
 **You report, the developer decides.** Change no code and no tests here. Speak about behaviour, not about code.
 
@@ -35,7 +35,7 @@ them and ask whether you may commit them on this branch. Stop and wait.
 ## 2. Repeat the checks
 
 Run `GATE verify --base <target>`. It repeats what CI will do: the new tests fail on the old code, all tests pass on the
-new code. If it says that elam is not set up on the target branch, run `GATE check-setup` instead, which runs the full
+new code. If it says that ctlpnv is not set up on the target branch, run `GATE check-setup` instead, which runs the full
 suite, and say that CI can only check this after the settings have been merged.
 
 If something fails, report it as the first finding and go on.
@@ -44,7 +44,7 @@ If something fails, report it as the first finding and go on.
 
 Both get the files and not your opinion of them.
 
-1. **Against the spec.** Run `git diff <target>...HEAD --output=specs/review.diff`. Start the `elam:spec-critic`
+1. **Against the spec.** Run `git diff <target>...HEAD --output=specs/review.diff`. Start the `ctlpnv:spec-critic`
    agent with the stage "diff", this path, and the paths of the spec folder and the constitution. Wait for its report.
 2. **For bugs.** Use the skill `code-review` with the arguments `--include-nits <target>...HEAD`. If it is not available,
    say so in the summary; do not replace it with your own impression.
@@ -81,8 +81,8 @@ If nothing needs a decision, say so and go to step 5. Otherwise stop and wait.
   `- <finding, as behaviour>. Accepted because <reason, in the developer's words>`. The next review starts without this
   conversation and knows only what is written there.
 
-If anything is to be fixed, name the next step and stop: `/elam:approve` if the spec changed, then `/elam:build`, then
-`/elam:review` again.
+If anything is to be fixed, name the next step and stop: `/ctlpnv:approve` if the spec changed, then `/ctlpnv:build`, then
+`/ctlpnv:review` again.
 
 ## 5. Write the summary
 
@@ -117,4 +117,4 @@ When nothing is left to fix, write `summary.md` in the spec folder, one page at 
 Take everything from the files; claim nothing that was not checked in this review. Run `GATE cites <the summary file>`.
 
 Show it to the developer as the text for the pull request. Commit it, push or open a pull request only when they ask.
-The next step is `/elam:explain`, before the pull request is opened.
+The next step is `/ctlpnv:explain`, before the pull request is opened.

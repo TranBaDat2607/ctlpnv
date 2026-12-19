@@ -1,9 +1,9 @@
-<h1 align="center">elam</h1>
+<h1 align="center">ctlpnv</h1>
 
 <p align="center"><b>Claude Code that asks first, tests first, and explains what it built.</b></p>
 
 <p align="center">
-  <a href="https://github.com/TranBaDat2607/elam/actions/workflows/tests.yml"><img src="https://github.com/TranBaDat2607/elam/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/TranBaDat2607/ctlpnv/actions/workflows/tests.yml"><img src="https://github.com/TranBaDat2607/ctlpnv/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-24292f" alt="MIT License"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Claude_Code-plugin-24292f" alt="Claude Code plugin"></a>
 </p>
@@ -11,14 +11,14 @@
 <p align="center"><a href="#install">Install</a> · <a href="#your-first-change">Your first change</a> · <a href="#how-it-works">How it works</a> · <a href="#what-is-enforced">What is enforced</a> · <a href="#faq">FAQ</a></p>
 
 AI agents write code faster than anyone can understand it. They fill gaps in your request with silent guesses, and you find
-out later. **elam** is a Claude Code plugin for spec-driven, test-first development that keeps you in charge:
+out later. **ctlpnv** is a Claude Code plugin for spec-driven, test-first development that keeps you in charge:
 
 - **It interviews you** until every decision is yours, with a recommended answer for each question.
 - **It waits for your approval.** No production code is edited before you have approved the spec. Claude cannot approve it.
 - **It proves the tests.** Each new test has to fail before the code is written. A script runs the tests, not the agent's word.
 - **It explains the result** as flow, logic and design, so you can stand behind a change without having read every line.
 
-<p align="center"><img src="docs/assets/session.png" width="820" alt="A request to export orders with the customer's email address. elam replies that the project stores no email addresses and asks where they should come from. After the user mentions German Excel, it asks about the decimal comma."></p>
+<p align="center"><img src="docs/assets/session.png" width="820" alt="A request to export orders with the customer's email address. ctlpnv replies that the project stores no email addresses and asks where they should come from. After the user mentions German Excel, it asks about the decimal comma."></p>
 <p align="center"><sub>From a real session, shortened.</sub></p>
 
 ## Install
@@ -26,42 +26,42 @@ out later. **elam** is a Claude Code plugin for spec-driven, test-first developm
 In Claude Code:
 
 ```
-/plugin install elam --marketplace TranBaDat2607/elam
+/plugin install ctlpnv --marketplace TranBaDat2607/ctlpnv
 ```
 
 <details>
 <summary>Other ways, such as trying it without installing</summary>
 
 ```
-/plugin marketplace add TranBaDat2607/elam
-/plugin install elam@elam
+/plugin marketplace add TranBaDat2607/ctlpnv
+/plugin install ctlpnv@ctlpnv
 ```
 
 ```
-git clone https://github.com/TranBaDat2607/elam
-claude --plugin-dir ./elam
+git clone https://github.com/TranBaDat2607/ctlpnv
+claude --plugin-dir ./ctlpnv
 ```
 
 </details>
 
 Needs Claude Code 2.1.339 or later, Git, and Python 3.10 or later, on Linux or macOS. It downloads no packages and sends no
-data anywhere. In a project that is not set up for it, elam does nothing.
+data anywhere. In a project that is not set up for it, ctlpnv does nothing.
 
 ## Your first change
 
 ```
-/elam:setup                                  once per project
-/elam:grill Export orders as a CSV file      answer the questions
-/elam:spec
-/elam:plan                                   larger changes only
-/elam:approve 001                            only you can do this
+/ctlpnv:setup                                  once per project
+/ctlpnv:grill Export orders as a CSV file      answer the questions
+/ctlpnv:spec
+/ctlpnv:plan                                   larger changes only
+/ctlpnv:approve 001                            only you can do this
 /clear
-/elam:build 001                              one slice at a time; type it again for the next
-/elam:review 001
-/elam:explain 001
+/ctlpnv:build 001                              one slice at a time; type it again for the next
+/ctlpnv:review 001
+/ctlpnv:explain 001
 ```
 
-In each round of questions, "yes to all" accepts the recommendations. You don't have to remember the commands. Every step names the next one, and `/elam:status` tells you where you are. You can also just
+In each round of questions, "yes to all" accepts the recommendations. You don't have to remember the commands. Every step names the next one, and `/ctlpnv:status` tells you where you are. You can also just
 say what you want changed: Claude starts the interview by itself.
 
 ## How it works
@@ -80,7 +80,7 @@ flowchart LR
 | Command | What you get |
 |---|---|
 | `setup` | Finds your test command and agrees a few principles with you |
-| `design` | For design tasks: you propose first, elam tests your idea with one situation at a time, and its own opinion comes last |
+| `design` | For design tasks: you propose first, ctlpnv tests your idea with one situation at a time, and its own opinion comes last |
 | `grill` | Reads the code, then asks about everything the code cannot answer |
 | `spec` | Your answers as numbered scenarios. A second agent that has not seen the conversation looks for gaps |
 | `plan` | Tries out risky assumptions before you rely on them, and puts the technical decisions to you |
@@ -119,8 +119,8 @@ The check needs the full Git history and your project's own tools:
   with: { fetch-depth: 0 }
 # ... install what your tests need ...
 - run: |
-    git clone -q --depth 1 --branch v0.2.0 https://github.com/TranBaDat2607/elam "$RUNNER_TEMP/elam"
-    python3 "$RUNNER_TEMP/elam/scripts/gate.py" verify --base "origin/$GITHUB_BASE_REF"
+    git clone -q --depth 1 --branch v0.3.0 https://github.com/TranBaDat2607/ctlpnv "$RUNNER_TEMP/ctlpnv"
+    python3 "$RUNNER_TEMP/ctlpnv/scripts/gate.py" verify --base "origin/$GITHUB_BASE_REF"
 ```
 
 It runs the new tests against the **old** code. They must fail there, whatever the developer's machine has recorded.
@@ -133,9 +133,9 @@ The demo project stores no email addresses. Ten runs each with Claude Haiku:
 | | Built the export first | Asked first where the addresses should come from |
 |---|---|---|
 | Claude Code alone | 10 of 10 | 0 of 10 |
-| With elam | 0 of 10 | 10 of 10 |
+| With ctlpnv | 0 of 10 | 10 of 10 |
 
-To be fair: without elam, every run did report the missing addresses, but after choosing a solution and building it. These
+To be fair: without ctlpnv, every run did report the missing addresses, but after choosing a solution and building it. These
 were scripted sessions in which nobody could answer, and the start of the interview was allowed in advance. The case is in
 [`evals/`](evals), so you can repeat it.
 
@@ -148,15 +148,15 @@ pytest, Jest, Vitest, Go, Maven, Gradle, .NET, PHPUnit, RSpec and others. It has
 wrong assumption is expensive. For a throwaway script, don't use it.
 
 **How is it different from Spec Kit or Superpowers?** [Spec Kit](https://github.com/github/spec-kit) gives many agents a
-common spec format; elam uses that format and adds gates. [Superpowers](https://github.com/obra/superpowers) is a much
-broader set of skills and works with many agents. elam does less: one path, only for Claude Code, with the approval and
+common spec format; ctlpnv uses that format and adds gates. [Superpowers](https://github.com/obra/superpowers) is a much
+broader set of skills and works with many agents. ctlpnv does less: one path, only for Claude Code, with the approval and
 the failing test checked by a script.
 
 **Does it replace code review?** No. You should understand the change, and a second person should still review the pull
 request.
 
 **How mature is it?** Young. It has been tried from setup to review in demo projects on Linux, in scripted sessions. Windows is
-not supported yet. [Reports of sessions that went wrong](https://github.com/TranBaDat2607/elam/issues) are very welcome.
+not supported yet. [Reports of sessions that went wrong](https://github.com/TranBaDat2607/ctlpnv/issues) are very welcome.
 
 ## More
 

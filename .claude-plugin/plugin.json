@@ -1,11 +1,11 @@
 {
-  "name": "elam",
-  "displayName": "elam",
-  "version": "0.2.0",
+  "name": "ctlpnv",
+  "displayName": "ctlpnv",
+  "version": "0.3.0",
   "description": "Spec-driven, test-first development for Claude Code. It interviews you until every decision is yours, waits for your approval, proves each test can fail, and explains the result in plain words.",
   "author": { "name": "TranBaDat2607", "url": "https://github.com/TranBaDat2607" },
-  "homepage": "https://github.com/TranBaDat2607/elam",
-  "repository": "https://github.com/TranBaDat2607/elam",
+  "homepage": "https://github.com/TranBaDat2607/ctlpnv",
+  "repository": "https://github.com/TranBaDat2607/ctlpnv",
   "license": "MIT",
   "keywords": ["spec-driven-development", "sdd", "tdd", "test-driven-development", "spec-kit", "code-review", "human-in-the-loop", "claude-code"],
   "engines": { "claude-code": ">=2.1.339" }

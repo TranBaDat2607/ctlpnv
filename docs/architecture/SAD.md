@@ -6,7 +6,7 @@
 | Date | 2026-12-20 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
-| Plugin name | `elam`. Commands appear here without the prefix, so `grill` means `/elam:grill`. |
+| Plugin name | `ctlpnv`. Commands appear here without the prefix, so `grill` means `/ctlpnv:grill`. |
 
 **How to read this.** Statements about Claude Code and the reference projects were checked against their docs or source on 2026-12-17 (see [Sources](#sources)). Numeric targets are proposals, not measurements. The questions raised along the way and their answers are in [section 11.3](#113-open-questions).
 

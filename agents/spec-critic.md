@@ -1,6 +1,6 @@
 ---
 name: spec-critic
-description: Reads a draft spec, a plan or a finished diff of an elam change with fresh eyes and reports what is missing, contradictory or untestable. Started by the elam skills spec, plan and review.
+description: Reads a draft spec, a plan or a finished diff of a ctlpnv change with fresh eyes and reports what is missing, contradictory or untestable. Started by the ctlpnv skills spec, plan and review.
 tools: Read, Grep, Glob
 ---
 

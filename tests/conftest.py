@@ -82,7 +82,7 @@ class Project:
         return run
 
     def approve(self, number="007"):
-        event = {"cwd": str(self.root), "command_name": "elam:approve", "command_args": number}
+        event = {"cwd": str(self.root), "command_name": "ctlpnv:approve", "command_args": number}
         out = self.gate("record-approval", stdin=json.dumps(event), ok=True).stdout
         return json.loads(out)
 

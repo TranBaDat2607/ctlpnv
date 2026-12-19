@@ -7,15 +7,15 @@ you expected and what happened, and leave out anything private.
 
 - The reasons behind the design are in [docs/architecture/SAD.md](docs/architecture/SAD.md). Section 9 lists the decisions
   and what was rejected.
-- elam stays small and general: no built-in language, test tool, CI system or industry standard. The gate is one Python
+- ctlpnv stays small and general: no built-in language, test tool, CI system or industry standard. The gate is one Python
   file with the standard library only and at most 1,000 lines.
 - Rules that must hold belong in the gate, with a test. Skills hold what needs judgement.
 
 ## Try it out
 
 ```
-git clone https://github.com/TranBaDat2607/elam
-cd elam
+git clone https://github.com/TranBaDat2607/ctlpnv
+cd ctlpnv
 python3 -m pytest tests                          # needs pytest, and Node.js for one test
 claude plugin validate .
 claude --plugin-dir .                            # use your copy in a project

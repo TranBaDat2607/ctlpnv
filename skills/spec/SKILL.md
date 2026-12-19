@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Writes the spec of a change from the answers of the grilling, with numbered requirements and testable scenarios, and has it reviewed. Run after /elam:grill.
+description: Writes the spec of a change from the answers of the grilling, with numbered requirements and testable scenarios, and has it reviewed. Run after /ctlpnv:grill.
 argument-hint: "[spec number, such as 007]"
 disable-model-invocation: true
 allowed-tools:
@@ -87,14 +87,14 @@ for `[preserve]` scenarios: a new test often cannot load before the code exists,
 
 ## 2. Review
 
-Start the `elam:spec-critic` agent with the stage "draft spec" and the paths of the spec folder and the constitution.
+Start the `ctlpnv:spec-critic` agent with the stage "draft spec" and the paths of the spec folder and the constitution.
 Give it no summary of the conversation. Wait for its report.
 
 - Text that only needs correcting: correct it.
 - Anything that changes what the user gets: ask the developer, in the form of the grilling (❓ question,
   ➡️ recommendation, "yes" accepts it). Before you ask, write each question into `spec.md` under Clarifications as
   `- [NEEDS CLARIFICATION: <question>]`; the answer replaces it. This way nobody can approve past an open question.
-- Questions about how it is built, such as libraries, interfaces or error types, wait for `/elam:plan`.
+- Questions about how it is built, such as libraries, interfaces or error types, wait for `/ctlpnv:plan`.
 
 ## 3. Check
 
@@ -110,5 +110,5 @@ Tell the developer, without file names or code:
 - each scenario in one plain sentence, first the new ones, then what stays
 - what the critic found and what became of it
 
-Next step: `/elam:plan` in the full lane. In the small lane the developer reads `spec.md` and types `/elam:approve` with
+Next step: `/ctlpnv:plan` in the full lane. In the small lane the developer reads `spec.md` and types `/ctlpnv:approve` with
 the number.

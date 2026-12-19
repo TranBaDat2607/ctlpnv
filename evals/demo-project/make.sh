@@ -1,5 +1,5 @@
 #!/bin/bash
-# Writes a small order project that is already set up for elam into the current, empty folder.
+# Writes a small order project that is already set up for ctlpnv into the current, empty folder.
 set -euo pipefail
 mkdir -p orders tests specs .specify/memory
 touch orders/__init__.py

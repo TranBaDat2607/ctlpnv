@@ -1,6 +1,6 @@
 ---
 name: status
-description: Shows where an elam change stands - what was agreed, what is done, what is open and what comes next. Use when the developer returns to a change, takes over a branch, or asks what is going on or what to do next in a repository that has specs/config.json.
+description: Shows where a ctlpnv change stands - what was agreed, what is done, what is open and what comes next. Use when the developer returns to a change, takes over a branch, or asks what is going on or what to do next in a repository that has specs/config.json.
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py status)'
@@ -12,8 +12,8 @@ allowed-tools:
 
 This is the state according to the files. Read the spec folder it names. Change nothing and run nothing else.
 
-If the repository is not set up, say that `/elam:setup` is the first step. If no change is in progress, say so in one
-sentence and name `/elam:grill`.
+If the repository is not set up, say that `/ctlpnv:setup` is the first step. If no change is in progress, say so in one
+sentence and name `/ctlpnv:grill`.
 
 Otherwise answer in at most fifteen lines, for someone who comes back after a week, without code:
 

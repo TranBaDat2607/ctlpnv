@@ -3,6 +3,10 @@
 Versions follow [semantic versioning](https://semver.org). A change that makes a gate stricter is a major version, from
 1.0.0 on.
 
+## 0.3.0 - 2026-12-20
+
+- The plugin has a new name: `ctlpnv`. All commands now start with `/ctlpnv:`. Specs and settings in projects stay valid.
+
 ## 0.2.0 - 2026-12-20
 
 First public version.

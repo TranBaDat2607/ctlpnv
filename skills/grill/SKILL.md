@@ -17,7 +17,7 @@ State of this repository:
 
 !`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status || true`
 
-If it is not set up, tell the developer to type `/elam:setup`, and stop.
+If it is not set up, tell the developer to type `/ctlpnv:setup`, and stop.
 
 **Facts are your job, decisions are theirs.** Look up everything the repository can answer. Put every choice to the
 developer, even when the answer seems obvious to you. A choice you make silently is the failure this skill exists to
@@ -84,7 +84,7 @@ who else depends on it. Ask only what changes what gets built.
 - If the developer does not know, explain the consequences in simpler words and recommend. If someone else has to
   answer, record `[NEEDS CLARIFICATION: <question> - to ask: <who>]`. It blocks the approval until it is answered, so use it only if the answer changes what is built now. A question for
   a later change is an ordinary line under Assumptions.
-- If a decision is hard to reverse and rests on a design you cannot explain, mention `/elam:design` in one line.
+- If a decision is hard to reverse and rests on a design you cannot explain, mention `/ctlpnv:design` in one line.
 
 ## 4. Record at once
 
@@ -99,4 +99,4 @@ The small lane usually needs one round. The full lane goes on until no question 
 gets built.
 
 Then summarise what you understood in at most ten lines: the flow, the rules, what stays as it is, what is left out.
-Ask whether that is right. After a yes, the next step is `/elam:spec`. Write no scenarios, plan or code here.
+Ask whether that is right. After a yes, the next step is `/ctlpnv:spec`. Write no scenarios, plan or code here.

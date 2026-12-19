@@ -1,6 +1,6 @@
 ---
 name: build
-description: Builds an approved spec test-first, one slice at a time, and explains each slice as behaviour. Run after /elam:approve, in a cleared conversation.
+description: Builds an approved spec test-first, one slice at a time, and explains each slice as behaviour. Run after /ctlpnv:approve, in a cleared conversation.
 argument-hint: "[spec number, such as 007]"
 disable-model-invocation: true
 allowed-tools:
@@ -75,10 +75,10 @@ functions, libraries or test names. At most fifteen lines:
 
 End with one line for whoever wants to check: the places that changed, as `path:line`.
 
-If `pace` in `specs/config.json` is `slice`, add the five lines for the next slice, say that `/elam:build` with the number
+If `pace` in `specs/config.json` is `slice`, add the five lines for the next slice, say that `/ctlpnv:build` with the number
 goes on, and stop; a plain "yes" counts too. If it is `spec`, go on to the next slice directly.
 
 ## At the end
 
 When the gate says that all slices are done, give the same explanation for the whole change and name the next step:
-`/elam:review`.
+`/ctlpnv:review`.

@@ -2,7 +2,7 @@
   "hooks": {
     "UserPromptExpansion": [
       {
-        "matcher": "elam:approve",
+        "matcher": "ctlpnv:approve",
         "hooks": [
           {
             "type": "command",
@@ -40,7 +40,7 @@
           },
           {
             "type": "command",
-            "if": "Bash(*elam:approve*)",
+            "if": "Bash(*ctlpnv:approve*)",
             "command": "/bin/sh",
             "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh", "check-shell"],
             "timeout": 30,

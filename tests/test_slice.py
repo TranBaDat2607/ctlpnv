@@ -232,7 +232,7 @@ def test_restore_never_overwrites_newer_work(project):
 
 
 def test_status_names_the_next_step(project):
-    assert "/elam:approve 007" in project.gate("status", ok=True).stdout
+    assert "/ctlpnv:approve 007" in project.gate("status", ok=True).stdout
     project.approve()
     assert "can-fail US1/AC2" in project.gate("status", ok=True).stdout
     project.write("tests/test_shop.py", c.TESTS_NEW)
