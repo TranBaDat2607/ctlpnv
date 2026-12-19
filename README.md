@@ -115,7 +115,7 @@ developer can switch off hooks on their own machine. That is why CI repeats the 
 The check needs the full Git history and your project's own tools:
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
   with: { fetch-depth: 0 }
 # ... install what your tests need ...
 - run: |
