@@ -1,0 +1,120 @@
+---
+name: review
+description: Reviews a finished elam change by repeating all checks, comparing the code with the approved spec, searching for bugs, and letting the developer decide on every finding. Writes a one-page summary for the pull request. Use when all slices of a spec are built, or when the developer asks to review such a change.
+argument-hint: "[spec number, such as 007]"
+allowed-tools:
+  - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py status)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py verify *)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py check-setup)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py cites *)'
+  - 'Bash(git status *)'
+  - 'Bash(git diff *)'
+---
+
+# Review the finished change
+
+Spec: $ARGUMENTS (if empty, the one of the current branch)
+
+!`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status || true`
+
+`GATE` below stands for `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py"`. Run it in exactly this form, with nothing before or
+after it: only this form is already permitted.
+
+If a slice is not done, name it and stop: the next step is `/elam:build`.
+
+**You report, the developer decides.** Change no code and no tests here. Speak about behaviour, not about code.
+
+## 1. Start from a committed state
+
+Run `git status --short`. The checks work on what is committed, like CI. If files of this change are not committed, show
+them and ask whether you may commit them on this branch. Stop and wait.
+
+`<target>` below is the `target` in `specs/config.json`.
+
+## 2. Repeat the checks
+
+Run `GATE verify --base <target>`. It repeats what CI will do: the new tests fail on the old code, all tests pass on the
+new code. If it says that elam is not set up on the target branch, run `GATE check-setup` instead, which runs the full
+suite, and say that CI can only check this after the settings have been merged.
+
+If something fails, report it as the first finding and go on.
+
+## 3. Let two reviewers look
+
+Both get the files and not your opinion of them.
+
+1. **Against the spec.** Run `git diff <target>...HEAD --output=specs/review.diff`. Start the `elam:spec-critic`
+   agent with the stage "diff", this path, and the paths of the spec folder and the constitution. Wait for its report.
+2. **For bugs.** Use the skill `code-review` with the arguments `--include-nits <target>...HEAD`. If it is not available,
+   say so in the summary; do not replace it with your own impression.
+
+Check each finding yourself: follow the path through the code, or show it with a small throwaway program outside the
+repository. Drop what you cannot support, and say how many you dropped. Drop what already stands under
+`## Accepted findings` in `tasks.md` as well, unless it turned out to be worse than it was when it was accepted.
+
+## 4. Let the developer decide
+
+Show the findings of both reviewers in two separate lists, most harmful first, at most seven per round. Number them
+through, and word each so that "yes" accepts the recommendation:
+
+```
+❓ **F1 - <what goes wrong, for whom>**
+<When it happens, and what the user sees. Who found it. Place: `path:line`>
+
+➡️ <Fix or accept, and why.>
+```
+
+- **Recommend a fix only if it is worth a new round:** a user, an operator or data would be harmed, or something agreed is
+  missing. Recommend accepting everything else. Inexact wording in `plan.md` or `tasks.md` is never a reason for a fix.
+- Put style and wording remarks together in one finding.
+- **In a repeated review** (`tasks.md` has slices from an earlier one), ask only about findings that deserve a fix. Name the
+  rest in one line and treat it as accepted unless the developer objects.
+
+If nothing needs a decision, say so and go to step 5. Otherwise stop and wait.
+
+- **Fix:** add a slice to `tasks.md`.
+  - The behaviour is wrong: name a new test for the scenario it breaks. If no scenario covers it, the spec has a gap: add
+    the scenario, and the developer approves again.
+  - The behaviour is right and only the structure changes: mark the slice `[refactor]` and list the existing tests.
+- **Accept:** write it at once into `tasks.md`, under `## Accepted findings` at the end of the file:
+  `- <finding, as behaviour>. Accepted because <reason, in the developer's words>`. The next review starts without this
+  conversation and knows only what is written there.
+
+If anything is to be fixed, name the next step and stop: `/elam:approve` if the spec changed, then `/elam:build`, then
+`/elam:review` again.
+
+## 5. Write the summary
+
+When nothing is left to fix, write `summary.md` in the spec folder, one page at most:
+
+```markdown
+# Summary: <name>
+
+## What changes and why
+
+<Three to six sentences for someone who has not followed the work.>
+
+## What is proven
+
+| Scenario, in plain words | Result |
+|---|---|
+| <what the user can now do, or what stayed as it was> | <passed, and that the test failed on the old code or with the behaviour broken on purpose> |
+
+## Decisions
+
+- <decision, reason, rejected alternative>
+
+## Accepted findings
+
+- <each entry of "Accepted findings" in tasks.md, with the reason>
+
+## For the reviewer
+
+- <changed libraries, settings, and what no test can show>
+```
+
+Take everything from the files; claim nothing that was not checked in this review. Run `GATE cites <the summary file>`.
+
+Show it to the developer as the text for the pull request. Commit it, push or open a pull request only when they ask.
+The next step is `/elam:explain`, before the pull request is opened.

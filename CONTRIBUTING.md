@@ -1,0 +1,28 @@
+# Contributing
+
+Bug reports and real sessions that went wrong are the most useful contributions. Please say which command you typed, what
+you expected and what happened, and leave out anything private.
+
+## Before you change something
+
+- The reasons behind the design are in [docs/architecture/SAD.md](docs/architecture/SAD.md). Section 9 lists the decisions
+  and what was rejected.
+- elam stays small and general: no built-in language, test tool, CI system or industry standard. The gate is one Python
+  file with the standard library only and at most 1,000 lines.
+- Rules that must hold belong in the gate, with a test. Skills hold what needs judgement.
+
+## Try it out
+
+```
+git clone https://github.com/TranBaDat2607/elam
+cd elam
+python3 -m pytest tests                          # needs pytest, and Node.js for one test
+claude plugin validate .
+claude --plugin-dir .                            # use your copy in a project
+```
+
+Changed a skill? Try it in a small throwaway project, also outside auto mode: permissions behave differently there.
+The cases in `evals/` run with `claude plugin eval . --scaffold --allow-tools Bash Write Edit --no-publish`. They use the
+model and cost money.
+
+Do not copy from projects whose licence does not allow it. Adapted MIT text needs an entry in `THIRD_PARTY_NOTICES`.

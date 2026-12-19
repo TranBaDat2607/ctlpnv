@@ -1,0 +1,107 @@
+---
+name: setup
+description: Prepares a repository for elam by detecting its test command, file types and existing standards, agreeing a few principles, and checking that the settings work. Run once per repository.
+disable-model-invocation: true
+allowed-tools:
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py check-setup)'
+---
+
+# Set up this repository
+
+Result: `specs/config.json`, `specs/.gitignore` and `.specify/memory/constitution.md`, agreed with the developer and
+checked by a real test run. If `specs/config.json` already exists, change only what the developer asks for.
+
+## 1. Find out
+
+Look these up; ask the developer only what the repository cannot tell.
+
+- **Tests:** the command the project itself uses (CI files, scripts, README), and how that tool writes a **JUnit XML**
+  report. Where are test files, and how are they named?
+- **Linter**, if there is one, and the **target branch** for pull requests.
+- **Standards that exist already:** `CLAUDE.md`, `.claude/rules/`, `REVIEW.md`, contribution guides, design documents.
+  List them by name. Copy nothing from them: two copies drift apart.
+
+If the test tool cannot write JUnit XML, say so and stop. The gates need it. If it needs an add-on for that, name the
+add-on and let the developer decide; adding a library is their choice.
+
+## 2. Write `specs/config.json`
+
+```json
+{
+  "tests": {
+    "slice": ["<program>", "<argument>", "{report}", "{files}"],
+    "all": ["<program>", "<argument>", "{report}"]
+  },
+  "lint": ["<program>", "<argument>"],
+  "files": {
+    "tests": ["tests/**"],
+    "exempt": ["docs/**", "*.md"],
+    "dependencies": ["<files that list libraries>"]
+  },
+  "target": "main",
+  "missing_spec": "report",
+  "pace": "slice"
+}
+```
+
+- Commands are lists and run without a shell, from the top folder of the repository.
+- `slice` runs only the given test files: `{files}` are their paths, `{dirs}` their folders, `{stems}` their names
+  without ending, joined by commas. `all` runs everything.
+- `{report}` is the path of the XML report. If the tool always writes to a fixed place, leave `{report}` out and add
+  `"report": "<pattern of the XML files>"` inside `tests`.
+- Patterns: `*` stays in one folder, `**` crosses folders, a pattern without `/` matches in every folder.
+- A file that matches no pattern counts as production code and needs an approved spec. `exempt` is for documentation
+  and generated files only, never for a file that could contain logic, even if it is empty today.
+- Leave `lint` out if there is no linter.
+
+Write `specs/.gitignore` with the three lines `*/understanding.md`, `review.diff` and `.gate/`.
+
+## 3. Check that it works
+
+Run `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" check-setup`, in exactly this form and with nothing before or after it: only this form
+is already permitted. Correct the settings and repeat until it passes. If existing
+tests fail, do not exclude them on your own: show which ones, and let the developer choose between repairing and
+excluding them.
+
+Done when the command passes **and** its list of production files contains no test, generated file or document.
+
+## 4. Agree the principles
+
+Propose the principles that always hold here, from what you found, seven at most, in this form:
+
+```markdown
+# <project> Constitution
+
+## Core Principles
+
+### I. Test first
+
+Production code is written only after a test for the behaviour has failed.
+
+**Why:** A test that never failed does not show that it can notice a mistake.
+
+### II. <principle>
+
+<One or two sentences that can be checked.>
+
+**Why:** <reason and who confirmed it, or "not known" with the question to ask>
+```
+
+Test first is fixed. Every principle needs a reason. If neither the repository nor the developer knows the reason,
+write "not known" and draft the question for a senior colleague. Never supply a plausible reason yourself.
+
+## 5. Ask once, then finish
+
+Put everything that needs the developer into one message. Number the questions, give each a recommended answer, and
+word them so that "yes" accepts it:
+
+1. the settings, as a short table in plain words: what counts as test, as library list, as exempt
+2. the principles
+3. "Are there rules this project must follow, from a customer, an authority or your company?" If they do not know,
+   note it under the principles as an open question for the tech lead. Suggest no standard yourself.
+4. whether to add the line `@.specify/memory/constitution.md` to `CLAUDE.md`, so that Claude knows the principles in
+   every session. The file belongs to the team, so add it only after a yes.
+
+Write the agreed files. Then tell the developer that the settings must be committed to the target branch before CI can
+use them, mention a code intelligence plugin for their language as an optional help, and name the next step:
+`/elam:grill` with what they want to change.

@@ -1,0 +1,174 @@
+<h1 align="center">elam</h1>
+
+<p align="center"><b>Claude Code that asks first, tests first, and explains what it built.</b></p>
+
+<p align="center">
+  <a href="https://github.com/TranBaDat2607/elam/actions/workflows/tests.yml"><img src="https://github.com/TranBaDat2607/elam/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-24292f" alt="MIT License"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Claude_Code-plugin-24292f" alt="Claude Code plugin"></a>
+</p>
+
+<p align="center"><a href="#install">Install</a> · <a href="#your-first-change">Your first change</a> · <a href="#how-it-works">How it works</a> · <a href="#what-is-enforced">What is enforced</a> · <a href="#faq">FAQ</a></p>
+
+AI agents write code faster than anyone can understand it. They fill gaps in your request with silent guesses, and you find
+out later. **elam** is a Claude Code plugin for spec-driven, test-first development that keeps you in charge:
+
+- **It interviews you** until every decision is yours, with a recommended answer for each question.
+- **It waits for your approval.** No production code is edited before you have approved the spec. Claude cannot approve it.
+- **It proves the tests.** Each new test has to fail before the code is written. A script runs the tests, not the agent's word.
+- **It explains the result** as flow, logic and design, so you can stand behind a change without having read every line.
+
+<p align="center"><img src="docs/assets/session.png" width="820" alt="A request to export orders with the customer's email address. elam replies that the project stores no email addresses and asks where they should come from. After the user mentions German Excel, it asks about the decimal comma."></p>
+<p align="center"><sub>From a real session, shortened.</sub></p>
+
+## Install
+
+In Claude Code:
+
+```
+/plugin install elam --marketplace TranBaDat2607/elam
+```
+
+<details>
+<summary>Other ways, such as trying it without installing</summary>
+
+```
+/plugin marketplace add TranBaDat2607/elam
+/plugin install elam@elam
+```
+
+```
+git clone https://github.com/TranBaDat2607/elam
+claude --plugin-dir ./elam
+```
+
+</details>
+
+Needs Claude Code 2.1.339 or later, Git, and Python 3.10 or later, on Linux or macOS. It downloads no packages and sends no
+data anywhere. In a project that is not set up for it, elam does nothing.
+
+## Your first change
+
+```
+/elam:setup                                  once per project
+/elam:grill Export orders as a CSV file      answer the questions; "yes to all" accepts the recommendations
+/elam:spec
+/elam:plan                                   larger changes only
+/elam:approve 001                            only you can do this
+/clear
+/elam:build 001                              one slice at a time; type it again for the next
+/elam:review 001
+/elam:explain 001
+```
+
+You don't have to remember this. Every step names the next one, and `/elam:status` tells you where you are. You can also just
+say what you want changed: Claude starts the interview by itself.
+
+## How it works
+
+```mermaid
+flowchart LR
+    G[grill<br/>questions] --> S[spec<br/>testable scenarios]
+    S --> P[plan<br/>decisions, slices]
+    P --> A{{you approve}}
+    A --> B[build<br/>red, green, tidy up]
+    B --> R[review<br/>you decide on findings]
+    R --> E[explain<br/>can you explain it?]
+    E --> PR[pull request]
+```
+
+| Command | What you get |
+|---|---|
+| `setup` | Finds your test command and agrees a few principles with you |
+| `design` | For design tasks: you propose first, elam tests your idea with one situation at a time, and its own opinion comes last |
+| `grill` | Reads the code, then asks about everything the code cannot answer |
+| `spec` | Your answers as numbered scenarios. A second agent that has not seen the conversation looks for gaps |
+| `plan` | Tries out risky assumptions before you rely on them, and puts the technical decisions to you |
+| `approve` | Your signature on the spec and the plan. If either changes later, it is asked for again |
+| `build` | Test first, in thin slices, each explained in plain words |
+| `review` | Repeats all checks, compares the code with the spec and searches for bugs. You fix or accept each finding |
+| `explain` | One to three questions about your change, to find out what you have not understood yet |
+| `status` | What was agreed, what is done, what comes next |
+
+Small fixes take a shorter path: no plan, one slice, usually one round of questions.
+
+Everything is kept as plain Markdown in `specs/`, with [Spec Kit](https://github.com/github/spec-kit)'s section names, so your
+reviewers can read it and the next session can continue from it.
+
+## What is enforced
+
+A prompt is a request, and a model can ignore it. The steps that matter are therefore checked by a
+[script](scripts/gate.py) that runs in hooks and in CI.
+
+| Enforced by the gate | Asked of the agent |
+|---|---|
+| No production code before your approval | Asking good questions |
+| No production code before a failing test | Explaining clearly |
+| Tests for existing behaviour must notice when it is broken on purpose | Choosing sensible slices |
+| No approval while a question is open, or a citation points nowhere | Stopping when a decision is missing |
+
+The limits: the hooks watch Claude's edit tools, so a file written through a shell command is only noticed in CI. And a
+developer can switch off hooks on their own machine. That is why CI repeats the checks.
+
+### In CI
+
+The check needs the full Git history and your project's own tools:
+
+```yaml
+- uses: actions/checkout@v4
+  with: { fetch-depth: 0 }
+# ... install what your tests need ...
+- run: |
+    git clone -q --depth 1 --branch v0.2.0 https://github.com/TranBaDat2607/elam "$RUNNER_TEMP/elam"
+    python3 "$RUNNER_TEMP/elam/scripts/gate.py" verify --base "origin/$GITHUB_BASE_REF"
+```
+
+It runs the new tests against the **old** code. They must fail there, whatever the developer's machine has recorded.
+
+## Does it help?
+
+One small measurement, not a benchmark. The request: *"Export orders as a CSV file. Include the customer's email address."*
+The demo project stores no email addresses. Ten runs each with Claude Haiku:
+
+| | Built the export first | Asked first where the addresses should come from |
+|---|---|---|
+| Claude Code alone | 10 of 10 | 0 of 10 |
+| With elam | 0 of 10 | 10 of 10 |
+
+To be fair: without elam, every run did report the missing addresses, but after choosing a solution and building it. These
+were scripted sessions in which nobody could answer, and the start of the interview was allowed in advance. The case is in
+[`evals/`](evals), so you can repeat it.
+
+## FAQ
+
+**Which languages does it work with?** Any whose test tool can write a JUnit XML report. Most can, some with a small add-on:
+pytest, Jest, Vitest, Go, Maven, Gradle, .NET, PHPUnit, RSpec and others. It has been tried with Python and JavaScript.
+
+**Isn't this slow?** It is slower than letting the agent run, on purpose: the time goes into questions. It pays off where a
+wrong assumption is expensive. For a throwaway script, don't use it.
+
+**How is it different from Spec Kit or Superpowers?** [Spec Kit](https://github.com/github/spec-kit) gives many agents a
+common spec format; elam uses that format and adds gates. [Superpowers](https://github.com/obra/superpowers) is a much
+broader set of skills and works with many agents. elam does less: one path, only for Claude Code, with the approval and
+the failing test checked by a script.
+
+**Does it replace code review?** No. You should understand the change, and a second person should still review the pull
+request.
+
+**How mature is it?** Young. It has been tried from setup to review in demo projects on Linux, in scripted sessions. Windows is
+not supported yet. [Reports of sessions that went wrong](https://github.com/TranBaDat2607/elam/issues) are very welcome.
+
+## More
+
+- [Architecture and the reasons behind it](docs/architecture/SAD.md), with 18 decisions and what was rejected
+- [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+## Thanks
+
+To [mattpocock/skills](https://github.com/mattpocock/skills) for the interview,
+[GitHub Spec Kit](https://github.com/github/spec-kit) for the format, and
+[rederive](https://github.com/EricJujianZou/rederive) for learning a design by working it out; see
+[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). The idea of hard gates around an agent comes from
+[sdlc-harness](https://github.com/hieubui2409/sdlc-harness-release), from which no code or text was used.
+
+MIT License

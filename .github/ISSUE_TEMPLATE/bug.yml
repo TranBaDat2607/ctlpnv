@@ -1,0 +1,16 @@
+name: Something went wrong
+description: A command, a question or a gate behaved differently from what you expected
+body:
+  - type: textarea
+    attributes:
+      label: What did you type, what did you expect, and what happened?
+      description: Please leave out private code and names.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Output of /elam:status, if a change was in progress
+  - type: input
+    attributes:
+      label: Versions
+      description: Claude Code (`claude --version`), elam, Python, operating system

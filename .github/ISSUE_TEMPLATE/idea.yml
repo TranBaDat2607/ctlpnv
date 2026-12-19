@@ -1,0 +1,8 @@
+name: Idea
+description: Something elam should do differently
+body:
+  - type: textarea
+    attributes:
+      label: In which situation would this have helped you?
+    validations:
+      required: true

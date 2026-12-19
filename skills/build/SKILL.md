@@ -1,0 +1,84 @@
+---
+name: build
+description: Builds an approved spec test-first, one slice at a time, and explains each slice as behaviour. Run after /elam:approve, in a cleared conversation.
+argument-hint: "[spec number, such as 007]"
+disable-model-invocation: true
+allowed-tools:
+  - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py status)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py red *)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py green *)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py done *)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py can-fail *)'
+---
+
+# Build the approved change
+
+Spec: $ARGUMENTS
+
+!`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status || true`
+
+`GATE` below stands for `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py"`. Run it in exactly this form, one command at a time,
+always with one of the command words below and with nothing before or after it: only this is already permitted. It prints
+the next step; follow it. `GATE status` shows the state again. If the state above says that nothing is approved, tell the developer what is missing, and stop.
+
+**Standing rules, for the whole build**
+
+- `spec.md`, `plan.md` and `tasks.md` are all you build from. What they do not say has not been agreed. The decisions in
+  `plan.md` hold from the first slice on, also where no test asks for them yet.
+- **A missing decision stops the work.** Ask, with two to four options and a recommendation, and wait. Write the answer
+  into `tasks.md` under the slice: `- Decision: <what and why> (confirmed by the developer)`. If it changes what the
+  spec or plan says, change that file too; the developer then approves again.
+- **When the gate refuses, do what its message says.** Change project files only with the Edit and Write tools, so that
+  the gate sees every change. Going around it through the shell defeats the purpose of this plugin.
+- Use the project's own style, helpers and names. Build what the slice needs and nothing for later.
+- Commit only when the developer asks.
+
+## Before a slice
+
+Read the files of the spec folder and the code this slice touches. Tell the developer in at most five lines: the
+behaviour to be added, where it fits into the flow, and how the test will prove it. For the first slice, go on directly.
+
+## One slice
+
+1. **Tests.** Write the tests that `tasks.md` names for this slice, at the boundary from `plan.md`.
+   - The expected value comes from the scenario, written out. A test that computes it the way the code does can never
+     disagree with the code.
+   - Test what can be observed from outside. Replace only what lies outside the system, such as a network service.
+   - A test must survive a change of structure that keeps the behaviour.
+2. **Show that protecting tests can fail**, for every scenario the gate names. These are `[preserve]` scenarios, and
+   new ones whose behaviour an earlier slice already brought:
+
+   ```
+   GATE can-fail US1/AC2 --file <code file> --old '<text that occurs once>' --new '<text that makes it wrong>' --what '<what is broken, in plain words>'
+   ```
+
+   Break the rule the scenario protects in a way someone could do by mistake. The gate changes the file for a moment
+   and restores it; do not edit it yourself.
+3. **Red.** `GATE red S1`. The new tests must fail because the behaviour is missing. If it reports "could not run", make
+   sure that the missing code is the only reason.
+4. **Code.** The simplest code that passes. Run the tests as often as you like.
+5. **Green.** `GATE green S1`. If a test turns out to be wrong, say so and explain why before changing it; then run
+   `red` again.
+6. **Tidy up.** Names, duplication, structure, while the tests stay green.
+7. **Done.** `GATE done S1` runs the full suite, and the linter if the project has one. Report what it printed, not more. Tick the lines of the slice in `tasks.md`.
+
+## After a slice
+
+Explain the slice to someone who knows the business but has not seen the code. Speak of orders, files and users, not of
+functions, libraries or test names. At most fifteen lines:
+
+- what the system can do now, and how the flow changed
+- why it was built this way
+- what could break, and whether a test would notice
+- decisions that were added, and what was broken on purpose to check the protecting tests
+
+End with one line for whoever wants to check: the places that changed, as `path:line`.
+
+If `pace` in `specs/config.json` is `slice`, add the five lines for the next slice, say that `/elam:build` with the number
+goes on, and stop; a plain "yes" counts too. If it is `spec`, go on to the next slice directly.
+
+## At the end
+
+When the gate says that all slices are done, give the same explanation for the whole change and name the next step:
+`/elam:review`.

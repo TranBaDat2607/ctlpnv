@@ -1,0 +1,15 @@
+{
+  "name": "elam",
+  "owner": { "name": "TranBaDat2607", "url": "https://github.com/TranBaDat2607" },
+  "description": "The elam plugin: spec-driven, test-first development with a human in charge.",
+  "plugins": [
+    {
+      "name": "elam",
+      "source": "./",
+      "description": "Interviews you before coding, waits for your approval, builds test-first with a gate that checks each step, and explains the result in plain words.",
+      "category": "development",
+      "homepage": "https://github.com/TranBaDat2607/elam",
+      "license": "MIT"
+    }
+  ]
+}
