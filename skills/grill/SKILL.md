@@ -30,6 +30,12 @@ only at the end as proof.
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
+**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
+to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
+The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
+be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
+is not available, ask the same questions as plain text, and wait.
+
 ## 1. Read before asking
 
 Find where the change lands: entry point, the path through the code, the tests that cover it. Use the Explore agent for
@@ -58,20 +64,15 @@ it passes. Then show the developer the section in plain words.
 ## 3. Ask in rounds
 
 A round contains the questions that can be answered now. A question that depends on another open question waits for a
-later round. At most five per round, the ones with the largest consequences first.
+later round. At most four per round, in one AskUserQuestion call, the ones with the largest consequences first. For each:
 
-```
-❓ **Q1 - <what is being decided>**
-<The situation in one or two sentences. What happens with each option, as behaviour.>
+- `header`: what is being decided, in a word or two
+- `question`: the situation in one or two sentences, then the question
+- options: your recommendation first, then the real alternatives, each described as what happens for the user
 
-➡️ <Your recommendation and the reason for it.>
-```
-
-Word each question so that "yes" accepts the recommendation.
-
-Before you send the round, write each question into `spec.md` under `## Clarifications` as
+Before you ask, write each question into `spec.md` under `## Clarifications` as
 `- [NEEDS CLARIFICATION: <question>]`. The gate refuses an approval while one is there, so no question can be passed
-over. Then stop and wait.
+over. Then ask, and wait for the answers.
 
 **Round one always settles the frame:** what is out of scope, whether they want the smallest change or a fuller one,
 the lane, and which existing behaviour must stay exactly as it is (your proposals for `[preserve]`, taken from the
@@ -103,4 +104,4 @@ The small lane usually needs one round. The full lane goes on until no question 
 gets built.
 
 Then summarise what you understood in at most ten lines: the flow, the rules, what stays as it is, what is left out.
-Ask whether that is right. After a yes, the next step is `/ctlpnv:spec`. Write no scenarios, plan or code here.
+Ask whether that is right, with the summary in the question itself. After a yes, the next step is `/ctlpnv:spec`. Write no scenarios, plan or code here.

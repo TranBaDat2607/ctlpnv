@@ -29,10 +29,16 @@ If a slice is not done, name it and stop: the next step is `/ctlpnv:build`.
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
+**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
+to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
+The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
+be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
+is not available, ask the same questions as plain text, and wait.
+
 ## 1. Start from a committed state
 
 Run `git status --short`. The checks work on what is committed, like CI. If files of this change are not committed, show
-them and ask whether you may commit them on this branch. Stop and wait.
+them and ask whether you may commit them on this branch. Wait for the answer.
 
 `<target>` below is the `target` in `specs/config.json`.
 
@@ -59,15 +65,13 @@ repository. Drop what you cannot support, and say how many you dropped. Drop wha
 
 ## 4. Let the developer decide
 
-Show the findings of both reviewers in two separate lists, most harmful first, at most seven per round. Number them
-through, and word each so that "yes" accepts the recommendation:
+Number the findings of both reviewers through, most harmful first, at most seven per round. Ask about them in
+AskUserQuestion calls of at most four, one question per finding:
 
-```
-❓ **F1 - <what goes wrong, for whom>**
-<When it happens, and what the user sees. Who found it. Place: `path:line`>
-
-➡️ <Fix or accept, and why.>
-```
+- `header`: its number, such as `F1`
+- `question`: what goes wrong and for whom; when it happens and what the user sees; which reviewer found it; the place
+  as `path:line`
+- options: "Fix" and "Accept", each with its reason, your recommendation first
 
 - **Recommend a fix only if it is worth a new round:** a user, an operator or data would be harmed, or something agreed is
   missing. Recommend accepting everything else. Inexact wording in `plan.md` or `tasks.md` is never a reason for a fix.
@@ -75,14 +79,15 @@ through, and word each so that "yes" accepts the recommendation:
 - **In a repeated review** (`tasks.md` has slices from an earlier one), ask only about findings that deserve a fix. Name the
   rest in one line and treat it as accepted unless the developer objects.
 
-If nothing needs a decision, say so and go to step 5. Otherwise stop and wait.
+If nothing needs a decision, say so and go to step 5. Otherwise wait for the answers.
 
 - **Fix:** add a slice to `tasks.md`.
   - The behaviour is wrong: name a new test for the scenario it breaks. If no scenario covers it, the spec has a gap: add
     the scenario, and the developer approves again.
   - The behaviour is right and only the structure changes: mark the slice `[refactor]` and list the existing tests.
 - **Accept:** write it at once into `tasks.md`, under `## Accepted findings` at the end of the file:
-  `- <finding, as behaviour>. Accepted because <reason, in the developer's words>`. The next review starts without this
+  `- <finding, as behaviour>. Accepted because <reason, in the developer's words, or the reason of the option they
+  chose>`. The next review starts without this
   conversation and knows only what is written there.
 
 If anything is to be fixed, name the next step and stop: `/ctlpnv:approve` if the spec changed, then `/ctlpnv:build`, then

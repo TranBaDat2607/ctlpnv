@@ -32,3 +32,22 @@ def test_every_skill_that_writes_files_has_the_same_language_rule():
              for name in ("setup", "design", "grill", "spec", "plan", "build", "review")}
     assert all(rules.values()), rules
     assert len({rule[0] for rule in rules.values()}) == 1
+
+
+def test_every_skill_that_puts_decisions_asks_with_the_same_rule():
+    """A question in the reply is easy to answer only in part; the question tool returns one answer per question."""
+    rules = {name: re.search(r"^\*\*Ask with the AskUserQuestion tool\*\*.*?(?=\n\n)", SKILLS[name], flags=re.S | re.M)
+             for name in ("setup", "grill", "spec", "plan", "build", "review")}
+    assert all(rules.values()), rules
+    assert len({rule[0] for rule in rules.values()}) == 1
+
+
+def test_quiz_and_design_ask_with_the_question_tool():
+    for name in ("design", "explain"):
+        assert "**Ask with the AskUserQuestion tool**" in SKILLS[name], name
+
+
+def test_no_emoji_in_what_the_plugin_tells_claude():
+    emoji = re.compile("[\U0001F000-\U0001FFFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
+    for path in [*ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("agents/*.md"), ROOT / "README.md"]:
+        assert not emoji.search(path.read_text(encoding="utf-8")), path

@@ -3,6 +3,16 @@
 Versions follow [semantic versioning](https://semver.org). A change that makes a gate stricter is a major version, from
 1.0.0 on.
 
+## 0.5.0 - 2026-12-21
+
+- Every question comes in Claude Code's question dialog (AskUserQuestion): pick an option, or choose "Other" and type
+  your own answer. The recommended option comes first. Before, questions were written into the reply and answered with
+  a new message.
+- The quiz in `/ctlpnv:explain` and the questions in `/ctlpnv:design` are now multiple choice; your own words under
+  "Other" are still welcome.
+- `/ctlpnv:build` asks after each slice whether to go on, so you no longer type the command again for the next slice.
+- No more emoji or icons in questions.
+
 ## 0.4.0 - 2026-12-21
 
 - New command `/ctlpnv-update`: updates the plugin to its latest version and shows what is new.

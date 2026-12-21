@@ -34,11 +34,16 @@ Every question
 - needs thought, and cannot be answered by repeating the spec or an earlier explanation
 
 Work out each answer from the code and the plan first, with the places that prove it. If you cannot prove an answer, do
-not ask that question.
+not ask that question. Then write two or three wrong answers: each one a misunderstanding someone could really have after
+reading the spec, not a joke, and about as long as the right one.
 
 ## 2. Ask one at a time
 
-Ask, then stop and wait. After each answer:
+**Ask with the AskUserQuestion tool**, one question per call, never as a question in your reply. The options are the
+right answer and the wrong ones, in no fixed place, none marked. The developer can always choose "Other" and answer in
+their own words, or say that they do not know. While the dialog is open, your text above it may be hidden, so the
+question includes the situation it asks about. If the tool is not available, ask the same question as plain text, and
+wait. After each answer:
 
 - **Right:** say so in one sentence and add at most one thing worth knowing.
 - **Partly right or wrong:** say which part holds. Then explain what really happens, as a short story of the flow with a
@@ -48,8 +53,9 @@ Ask, then stop and wait. After each answer:
 
 ## 3. Finish
 
-Ask the developer to describe the change in two or three sentences of their own, as they would to a colleague. Correct
-what is wrong in it. If they agree, write their text, not yours, to `understanding.md` in the spec folder. It stays on
-this computer: Git ignores it.
+Ask the developer how they would describe the change to a colleague, in two or three sentences. The options are two or
+three such descriptions, one right and the others each with one misunderstanding; the question says that their own
+words under "Other" are best. Correct what is wrong in the one they chose or wrote. If they agree, write that text to
+`understanding.md` in the spec folder. It stays on this computer: Git ignores it.
 
 Point out what they should be able to answer when the pull request is reviewed, in at most three lines.

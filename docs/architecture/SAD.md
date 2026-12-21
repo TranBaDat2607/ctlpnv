@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.14.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Status | **Draft 0.15.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
 | Date | 2026-12-20 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
@@ -561,7 +561,7 @@ flowchart TB
 
 "No opinion" means that Claude Code's normal permissions apply. The gate never grants a permission, so it can only make a session stricter.
 
-**Permissions of the skills.** Each skill lists the gate commands it needs, so Claude Code does not ask about them. The approval is in no such list. The permission ends with the turn, which is why `build` ends a slice by naming `build 007` as the way to go on: typing it renews the permission and shows the current state. A plain "yes" works too, but outside auto mode Claude Code then asks before each gate command.
+**Permissions of the skills.** Each skill lists the gate commands it needs, so Claude Code does not ask about them. The approval is in no such list. The permission ends with the turn. `build` therefore asks in Claude Code's question dialog whether to go on after each slice: the dialog does not end the turn, so the permission holds for the next slice. If the developer stops, typing `build 007` later renews it and shows the current state.
 
 ### 8.2 State lives in files
 
@@ -729,13 +729,14 @@ Grilling keeps silent guesses out of the spec. Decisions can still slip in at th
 | Point | Rule | Recorded in |
 |---|---|---|
 | **Scope** | The first round of grilling always settles what is out of scope, and whether the developer wants the smallest change or a fuller version | `spec.md`, Assumptions, where Spec Kit also keeps scope limits |
-| **Plan** | Every technical choice is listed with its reason and the alternatives. The developer confirms the list in one round of numbered questions, each with a recommendation, so that "yes" accepts it. `spec-critic` then looks for decisions that the spec does not support or that contradict a Clarification | `plan.md`, Decisions |
+| **Plan** | Every technical choice is listed with its reason and the alternatives. The developer confirms the list in one round of questions in the question dialog, each with the recommended option first. `spec-critic` then looks for decisions that the spec does not support or that contradict a Clarification | `plan.md`, Decisions |
 | **Build** | If a decision is missing, the agent stops and asks, with two to four options | `tasks.md`, under the slice |
 
 - **An open question blocks the approval.** Before `grill`, `spec` or `plan` asks something, it writes the question into `spec.md` as a clarification marker; the answer replaces it. In the first trial, a plan could be approved while three questions were still unanswered.
 - **When the answer changes the agreement.** If a decision during the build changes the spec or the plan, that file is edited, its fingerprint no longer matches, and the developer approves again. Anything smaller is only recorded.
 - **Why `tasks.md` is not fingerprinted.** It changes during the build: slices are ticked off and decisions are added.
 - **Small lane.** There is no `plan.md`. The approval covers `spec.md`, and a technical choice worth recording goes into its Clarifications.
+- **How the questions are asked.** Every skill asks through Claude Code's question dialog (the AskUserQuestion tool), with no emoji or icons in the text: at most four questions per call, two to four options each, the recommendation first, and "Other" for an answer of one's own. The answers come back one per question, so none is mixed up or left out, and the turn goes on without a new message. Each question has to stand on its own, because the dialog can hide the text above it. Without the dialog, for example in `claude -p`, the skills ask the same questions as plain text ([ADR-19](#adr-19-questions-in-claude-codes-question-dialog)).
 - **What is enforced.** Stopping to ask is an instruction. The gate enforces two cases: edits to dependency files, and edits to tests after red (8.1).
 
 ### 8.12 Design tasks
@@ -745,7 +746,7 @@ Grilling keeps silent guesses out of the spec. Decisions can still slip in at th
 | Step | What happens |
 |---|---|
 | 1. Understand the existing design | For one to three decisions in the area, the agent states the problem without the solution and adds one constraint at a time. After two failed attempts, or when the developer gets there, it shows the real design and where it lives. |
-| 2. Design | The developer proposes a solution. The agent tests it with one constraint at a time, and gives its own recommendation only at the end. |
+| 2. Design | The developer proposes a solution, by choosing from options that give nothing away or by describing their own. The agent tests it with one constraint at a time, and gives its own recommendation only at the end. |
 | 3. Prepare for the senior | The agent drafts a question for each reason it could not find, and lists the objections the design is likely to meet. |
 
 **A reason needs a source.** Code and history can suggest why something was built, but only its author knows the real reason: an outage, a deadline, a customer contract. `design` looks in comments, design documents and the local Git history. It then records one of three things: the reason with its citation (or commit), the senior's answer "(confirmed by the senior)", or "not known" together with a question. A plausible explanation is offered only inside that question, as a guess to confirm or correct.
@@ -802,9 +803,9 @@ Example questions for the order export:
 - *Logic:* "A date range contains no orders. What does the user get, and why is it not an error message?"
 - *Design:* "We rejected building the file in memory. When would that have been the better choice?"
 
-Before asking, the agent writes down the expected answer with its citations, so that it corrects against the code and not against its impression. It asks one question at a time and does not repeat what a slice brief already said. Wrong answers are corrected in the conversation and not recorded.
+Before asking, the agent writes down the expected answer with its citations, so that it corrects against the code and not against its impression. It asks one question at a time, as multiple choice in the question dialog: the right answer and two or three wrong ones, each a misunderstanding someone could really have after reading the spec, in no fixed order. The developer can also answer in their own words. It does not repeat what a slice brief already said. Wrong answers are corrected in the conversation and not recorded.
 
-**The result stays private.** `understanding.md` holds the developer's final explanation in their own words. `specs/.gitignore` keeps it out of Git.
+**The result stays private.** `understanding.md` holds the developer's final explanation, in their own words or as the description they chose and had corrected. `specs/.gitignore` keeps it out of Git.
 
 **`status`.** Claude Code's `/recap` covers the current session in at most 400 characters. `status` works from the files instead, so it also helps after `/clear`, after a week, or when a colleague takes over the branch. It runs `gate.py status` and adds a short summary of the spec, the decisions and the open points.
 
@@ -1045,6 +1046,15 @@ All decisions have status **proposed**. After agreement, move each to its own fi
   - *Build for the stack of the first team.* Faster, but its assumptions would spread into skills and script.
   - *Judge tests only by the exit code of the command.* Works with every tool, but cannot tell a failing test from a broken build or from no tests at all.
 - **Consequences:** A project whose test tool cannot produce JUnit XML cannot use the gates in v1. "General" is a claim until two different stacks have been tried, so that is a condition for the first release (QS-27).
+
+### ADR-19: Questions in Claude Code's question dialog
+
+- **Context:** Until 0.4.0 the skills wrote their questions into the reply, marked with emoji, and the developer answered with a new message such as "yes" or "Q2 no". Claude then had to work out which part of the message answered which question.
+- **Decision:** Every question goes through Claude Code's AskUserQuestion tool, in every skill, including the quiz in `explain` and the questions in `design`. No emoji or icons. Without the tool, the same questions are asked as plain text.
+- **Alternatives:**
+  - *Questions in the reply, with emoji.* Room for more context and more questions per round, but one answer can be read as accepting everything, and the emoji add nothing.
+  - *The dialog only for decisions; open questions in `design` and `explain`.* Keeps the developer from choosing among offered answers, but the developer chose one way of asking everywhere.
+- **Consequences:** At most four questions per call, so a round can take two calls. Multiple choice makes the quiz and the design questions easier to guess; the wrong options must be real misunderstandings, and "Other" stays open for the developer's own words. The pilot should show whether understanding suffers (QS-1).
 
 ---
 

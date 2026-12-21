@@ -22,6 +22,12 @@ scenarios, go back to `/ctlpnv:grill` or `/ctlpnv:spec`.
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
+**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
+to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
+The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
+be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
+is not available, ask the same questions as plain text, and wait.
+
 ## 1. Understand
 
 Read `spec.md`, `.specify/memory/constitution.md` and the code the spec cites. Find how the project already solves
@@ -44,19 +50,14 @@ Collect every technical choice that has a real alternative: structure, libraries
 the **boundaries** at which tests are written. A boundary is a public interface, as close to the user as is practical.
 Prefer existing ones, and few.
 
-Ask in one round, at most seven, the hardest to reverse first:
+Ask in one round, the hardest to reverse first: one AskUserQuestion call of at most four questions, and a second one if
+there are more, seven at most in all. Each option says what it means for flow, rules and later changes, in plain words.
+The description of your recommendation mentions the result if you tried it out.
 
-```
-❓ **Q1 - <what is being decided>**
-<What each option means for flow, rules and later changes, in plain words.>
-
-➡️ <Your recommendation and why. Mention the result if you tried it out.>
-```
-
-Word each question so that "yes" accepts it. Before you ask, here and in every later step, write each question into
+Before you ask, here and in every later step, write each question into
 `spec.md` under Clarifications as `- [NEEDS CLARIFICATION: <question>]`; the answer replaces it as
-`- Q: <question> → A: <answer>`. This way nobody can approve past an open question. Stop and wait. Choices without a real alternative are not questions; list
-them in one line each, so that nothing is hidden.
+`- Q: <question> → A: <answer>`. This way nobody can approve past an open question. Wait for the answers. Choices
+without a real alternative are not questions; list them in one line each, so that nothing is hidden.
 
 ## 4. Write `plan.md`
 

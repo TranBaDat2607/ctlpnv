@@ -15,6 +15,12 @@ checked by a real test run. If `specs/config.json` already exists, change only w
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
+**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
+to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
+The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
+be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
+is not available, ask the same questions as plain text, and wait.
+
 ## 1. Find out
 
 Look these up; ask the developer only what the repository cannot tell.
@@ -96,11 +102,12 @@ write "not known" and draft the question for a senior colleague. Never supply a 
 
 ## 5. Ask once, then finish
 
-Put everything that needs the developer into one message. Number the questions, give each a recommended answer, and
-word them so that "yes" accepts it:
+First show, in your reply, the settings as a short table in plain words (what counts as test, as library list, as
+exempt) and the principles. Then put everything that needs the developer into one AskUserQuestion call, one question
+each. The dialog may hide your reply, so each question repeats in a sentence what it is about:
 
-1. the settings, as a short table in plain words: what counts as test, as library list, as exempt
-2. the principles
+1. whether the settings are right
+2. whether the principles are right
 3. "Are there rules this project must follow, from a customer, an authority or your company?" If they do not know,
    note it under the principles as an open question for the tech lead. Suggest no standard yourself.
 4. whether to add the line `@.specify/memory/constitution.md` to `CLAUDE.md`, so that Claude knows the principles in

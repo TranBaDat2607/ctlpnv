@@ -61,7 +61,7 @@ data anywhere. In a project that is not set up for it, ctlpnv does nothing.
 /ctlpnv:explain 001
 ```
 
-In each round of questions, "yes to all" accepts the recommendations. You don't have to remember the commands. Every step names the next one, and `/ctlpnv:status` tells you where you are. You can also just
+Questions come in Claude Code's question dialog: pick an option, or choose "Other" and type your own answer. The recommended option comes first. You don't have to remember the commands. Every step names the next one, and `/ctlpnv:status` tells you where you are. You can also just
 say what you want changed: Claude starts the interview by itself.
 
 ## How it works

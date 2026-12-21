@@ -26,11 +26,17 @@ the next step; follow it. `GATE status` shows the state again. If the state abov
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
+**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
+to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
+The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
+be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
+is not available, ask the same questions as plain text, and wait.
+
 **Standing rules, for the whole build**
 
 - `spec.md`, `plan.md` and `tasks.md` are all you build from. What they do not say has not been agreed. The decisions in
   `plan.md` hold from the first slice on, also where no test asks for them yet.
-- **A missing decision stops the work.** Ask, with two to four options and a recommendation, and wait. Write the answer
+- **A missing decision stops the work.** Ask, with two to four options and your recommendation first, and wait. Write the answer
   into `tasks.md` under the slice: `- Decision: <what and why> (confirmed by the developer)`. If it changes what the
   spec or plan says, change that file too; the developer then approves again.
 - **When the gate refuses, do what its message says.** Change project files only with the Edit and Write tools, so that
@@ -79,8 +85,9 @@ functions, libraries or test names. At most fifteen lines:
 
 End with one line for whoever wants to check: the places that changed, as `path:line`.
 
-If `pace` in `specs/config.json` is `slice`, add the five lines for the next slice, say that `/ctlpnv:build` with the number
-goes on, and stop; a plain "yes" counts too. If it is `spec`, go on to the next slice directly.
+If `pace` in `specs/config.json` is `slice`, add the five lines for the next slice and ask whether to go on, with the
+options "Go on" (Recommended) and "Stop here". On "Go on", start the next slice. On "Stop here", say that `/ctlpnv:build`
+with the number goes on later, and stop. If `pace` is `spec`, go on to the next slice directly.
 
 ## At the end
 

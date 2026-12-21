@@ -22,6 +22,12 @@ Clarifications and Assumptions. A gap you find now is a question for the develop
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
+**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
+to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
+The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
+be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
+is not available, ask the same questions as plain text, and wait.
+
 ## 1. Complete `spec.md`
 
 Keep what is there and add the missing parts of this form. Leave out sections that do not apply.
@@ -95,8 +101,8 @@ Start the `ctlpnv:spec-critic` agent with the stage "draft spec" and the paths o
 Give it no summary of the conversation. Wait for its report.
 
 - Text that only needs correcting: correct it.
-- Anything that changes what the user gets: ask the developer, in the form of the grilling (❓ question,
-  ➡️ recommendation, "yes" accepts it). Before you ask, write each question into `spec.md` under Clarifications as
+- Anything that changes what the user gets: ask the developer, as in the grilling, with your recommendation as the
+  first option. Before you ask, write each question into `spec.md` under Clarifications as
   `- [NEEDS CLARIFICATION: <question>]`; the answer replaces it. This way nobody can approve past an open question.
 - Questions about how it is built, such as libraries, interfaces or error types, wait for `/ctlpnv:plan`.
 
