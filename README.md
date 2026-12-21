@@ -121,7 +121,7 @@ The check needs the full Git history and your project's own tools:
   with: { fetch-depth: 0 }
 # ... install what your tests need ...
 - run: |
-    git clone -q --depth 1 --branch v0.3.0 https://github.com/TranBaDat2607/ctlpnv "$RUNNER_TEMP/ctlpnv"
+    git clone -q --depth 1 --branch v0.4.0 https://github.com/TranBaDat2607/ctlpnv "$RUNNER_TEMP/ctlpnv"
     python3 "$RUNNER_TEMP/ctlpnv/scripts/gate.py" verify --base "origin/$GITHUB_BASE_REF"
 ```
 
