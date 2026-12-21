@@ -17,6 +17,7 @@ you expected and what happened, and leave out anything private.
 git clone https://github.com/TranBaDat2607/ctlpnv
 cd ctlpnv
 python3 -m pytest tests                          # needs pytest, and Node.js for one test
+claude plugin test .                             # the command /ctlpnv-update
 claude plugin validate .
 claude --plugin-dir .                            # use your copy in a project
 ```
@@ -24,5 +25,12 @@ claude --plugin-dir .                            # use your copy in a project
 Changed a skill? Try it in a small throwaway project, also outside auto mode: permissions behave differently there.
 The cases in `evals/` run with `claude plugin eval . --scaffold --allow-tools Bash Write Edit --no-publish`. They use the
 model and cost money.
+
+## Release
+
+Users get an update only when `version` in `.claude-plugin/plugin.json` on `main` changes. So raise it only in the commit
+that is tagged as the release, together with the changelog entry, which `/ctlpnv-update` shows.
+
+## Licences
 
 Do not copy from projects whose licence does not allow it. Adapted MIT text needs an entry in `THIRD_PARTY_NOTICES`.

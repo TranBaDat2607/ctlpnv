@@ -160,7 +160,7 @@ flowchart LR
 | Right behaviour | One short spec per change in Spec Kit's format, with testable scenarios. Open questions block approval, which covers the spec and the plan. | [ADR-2](#adr-2-one-spec-per-change-frozen-at-merge), [ADR-8](#adr-8-spec-kit-is-the-reference-format-not-a-dependency), [ADR-13](#adr-13-one-approval-after-the-plan) |
 | Trustworthy evidence | A script runs the tests and records the result. CI proves again that the new tests fail on the old code. | [ADR-1](#adr-1-instructions-guide-a-script-decides), [ADR-4](#adr-4-ci-re-proves-red-against-the-old-code), [ADR-17](#adr-17-tests-are-the-proof) |
 | Proportionate effort | Two lanes, small and full, plus file types that are exempt. | [ADR-6](#adr-6-two-lanes) |
-| Adaptability | Ten skills, one agent, one script, plain files. | [ADR-5](#adr-5-one-python-script-standard-library-only) |
+| Adaptability | Ten skills, one agent, one gate script, plain files. | [ADR-5](#adr-5-one-python-script-standard-library-only) |
 
 ### 4.3 What is taken from existing approaches
 
@@ -228,6 +228,7 @@ flowchart TB
 | `/code-review` (part of Claude Code, not of the plugin) | Finds bugs and broken project rules in the diff | Built in |
 | Hooks | Connect Claude Code events to the gate script | `hooks/hooks.json` |
 | Gate script | Decide, run tests, record evidence, verify | `scripts/gate.py` |
+| Update command | `/ctlpnv-update`: refreshes the marketplace, updates the plugin with Claude Code's own commands and shows the changelog. Runs in code, without the model, and touches neither the gate nor the project | `hooks/update.ts` |
 | Project configuration | Test command, linter command, file patterns, dependency files, pace | `specs/config.json` in the project |
 | Spec folders | Spec, plan, tasks, approval and evidence for each change; the design, if there was a design task | `specs/<number>-<short-name>/` in the project |
 | Constitution | Three to seven non-negotiable principles, each with its reason | `.specify/memory/constitution.md` in the project |

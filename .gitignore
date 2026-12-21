@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 evals/results/
+# Written by Claude Code beside a plugin it loads
+.claude-plugin/types/
+tsconfig.json

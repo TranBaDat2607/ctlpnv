@@ -90,6 +90,8 @@ flowchart LR
 | `explain` | One to three questions about your change, to find out what you have not understood yet |
 | `status` | What was agreed, what is done, what comes next |
 
+To get a new version of ctlpnv, type `/ctlpnv-update`. It shows what is new.
+
 Small fixes take a shorter path: no plan, one slice, usually one round of questions.
 
 Everything is kept as plain Markdown in `specs/`, with [Spec Kit](https://github.com/github/spec-kit)'s section names, so your
