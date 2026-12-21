@@ -11,6 +11,10 @@ allowed-tools:
 Result: `specs/config.json`, `specs/.gitignore` and `.specify/memory/constitution.md`, agreed with the developer and
 checked by a real test run. If `specs/config.json` already exists, change only what the developer asks for.
 
+**Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
+developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
+when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
+
 ## 1. Find out
 
 Look these up; ask the developer only what the repository cannot tell.

@@ -41,7 +41,8 @@ The request gives you the path of a file that contains the diff.
 
 ## Report
 
-List the findings, most harmful first, at most ten. For each one:
+Write in English, whatever the language setting says: another agent reads this report. List the findings, most harmful
+first, at most ten. For each one:
 
 1. the consequence in plain words, as behaviour: "if two people export at once, one gets an empty file"
 2. where: file and line

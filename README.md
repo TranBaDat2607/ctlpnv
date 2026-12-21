@@ -146,6 +146,10 @@ were scripted sessions in which nobody could answer, and the start of the interv
 **Which languages does it work with?** Any whose test tool can write a JUnit XML report. Most can, some with a small add-on:
 pytest, Jest, Vitest, Go, Maven, Gradle, .NET, PHPUnit, RSpec and others. It has been tried with Python and JavaScript.
 
+**Can it talk to me in my language?** Yes. Set `"language": "Vietnamese"`, or any other, in Claude Code's own
+[settings](https://code.claude.com/docs/en/settings). Questions and explanations then come in that language. Specs, plans, code
+comments and commit messages stay in English, unless your project has a rule that says otherwise.
+
 **Isn't this slow?** It is slower than letting the agent run, on purpose: the time goes into questions. It pays off where a
 wrong assumption is expensive. For a throwaway script, don't use it.
 

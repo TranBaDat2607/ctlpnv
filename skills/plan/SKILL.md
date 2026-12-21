@@ -18,6 +18,10 @@ Spec: $ARGUMENTS (if empty, the newest one that is not approved)
 If the spec is in the small lane, it needs no plan: say so and stop. If `spec.md` still has open questions or no
 scenarios, go back to `/ctlpnv:grill` or `/ctlpnv:spec`.
 
+**Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
+developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
+when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
+
 ## 1. Understand
 
 Read `spec.md`, `.specify/memory/constitution.md` and the code the spec cites. Find how the project already solves

@@ -22,6 +22,10 @@ Spec: $ARGUMENTS
 always with one of the command words below and with nothing before or after it: only this is already permitted. It prints
 the next step; follow it. `GATE status` shows the state again. If the state above says that nothing is approved, tell the developer what is missing, and stop.
 
+**Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
+developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
+when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
+
 **Standing rules, for the whole build**
 
 - `spec.md`, `plan.md` and `tasks.md` are all you build from. What they do not say has not been agreed. The decisions in

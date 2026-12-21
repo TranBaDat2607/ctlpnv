@@ -18,6 +18,10 @@ the answer away, they learn your design and not how to design. Ask one question 
 
 Speak about flow, data, responsibilities and failures. The developer does not need to read code.
 
+**Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
+developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
+when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
+
 ## 1. Prepare, without showing it
 
 Read the area the task touches: entry points, how the parts are connected, design documents, comments, earlier specs, and

@@ -26,6 +26,10 @@ prevent.
 **Speak about flow, logic and design.** The developer does not read the code. Describe behaviour, and put file names
 only at the end as proof.
 
+**Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
+developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
+when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
+
 ## 1. Read before asking
 
 Find where the change lands: entry point, the path through the code, the tests that cover it. Use the Explore agent for

@@ -646,6 +646,8 @@ The test command comes from `specs/config.json`, so a pull request could change 
 
 One skill does one job. Rules the script enforces are not repeated as long prose in skills; the skill only names the command. Long reference material goes into separate files that are loaded when needed.
 
+**Language.** The plugin has no language setting: Claude Code's own `language` decides how it talks to the developer. Files are in English, because the gate looks for fixed words such as `User Story` and `[NEEDS CLARIFICATION`, and a translated marker would let an open question pass. Every skill that writes files carries the same short rule, and a test keeps the copies equal. `understanding.md` is the exception: it holds the developer's own words and stays on their computer.
+
 ### 8.7 SDD following Spec Kit
 
 A team that knows Spec Kit should recognise the files and the order of work. This table maps its commands to this plugin:

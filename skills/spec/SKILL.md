@@ -18,6 +18,10 @@ Spec: $ARGUMENTS (if empty, the newest one that is not approved)
 Work from `spec.md` as the grilling left it. This is writing, not interviewing: everything you need is in
 Clarifications and Assumptions. A gap you find now is a question for the developer, never a place for a guess.
 
+**Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
+developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
+when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
+
 ## 1. Complete `spec.md`
 
 Keep what is there and add the missing parts of this form. Leave out sections that do not apply.

@@ -25,6 +25,10 @@ If a slice is not done, name it and stop: the next step is `/ctlpnv:build`.
 
 **You report, the developer decides.** Change no code and no tests here. Speak about behaviour, not about code.
 
+**Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
+developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
+when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
+
 ## 1. Start from a committed state
 
 Run `git status --short`. The checks work on what is committed, like CI. If files of this change are not committed, show
