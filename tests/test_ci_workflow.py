@@ -88,12 +88,10 @@ def assert_parts(github, expected):
 
 def test_suite_runs_in_parallel_parts():
     six = [(1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (6, 6)]
-    four = [(1, 4), (2, 4), (3, 4), (4, 4)]
     events = load()[True]  # YAML reads the key `on` as true
     assert "pull_request" in events and events["push"] == {"branches": ["main"]}
-    assert_parts(PULL_REQUEST, {("ubuntu", "3.10"): six, ("ubuntu", "3.13"): six, ("macos", "3.13"): four})
-    assert_parts(PUSH_TO_MAIN, {("ubuntu", "3.10"): six, ("ubuntu", "3.13"): six,
-                                ("macos", "3.10"): four, ("macos", "3.13"): four})
+    for github in (PULL_REQUEST, PUSH_TO_MAIN):
+        assert_parts(github, {("ubuntu", "3.10"): six, ("ubuntu", "3.13"): six})
     assert (c.ROOT / "tests" / "durations.json").is_file()
 
 
