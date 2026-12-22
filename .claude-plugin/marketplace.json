@@ -6,7 +6,7 @@
     {
       "name": "ctlpnv",
       "source": "./",
-      "description": "Interviews you before coding, waits for your approval, builds test-first with a gate that checks each step, and explains the result in plain words.",
+      "description": "Interviews you before coding, asks for your approval, builds test-first with a gate that checks each step, and explains the result in plain words.",
       "category": "development",
       "homepage": "https://github.com/TranBaDat2607/ctlpnv",
       "license": "MIT"

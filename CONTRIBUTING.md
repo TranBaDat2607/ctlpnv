@@ -24,7 +24,7 @@ claude --plugin-dir .                            # use your copy in a project
 ```
 
 The tests of the CI workflow need `pip install pytest-xdist pytest-split pyyaml`. With them, `python3 -m pytest tests -n auto`
-is much faster; only `test_answer_is_fast` measures speed and can fail beside other tests, so run it alone. CI splits the
+is much faster. CI splits the
 tests into parts of similar length with the times in `tests/durations.json`. A test that is missing there still runs.
 When the parts have drifted apart, measure again:
 

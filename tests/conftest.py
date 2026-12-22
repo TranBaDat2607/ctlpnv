@@ -100,16 +100,6 @@ class Project:
         out = self.gate("record-approval", stdin=json.dumps(event), ok=True).stdout
         return json.loads(out)
 
-    def edit(self, path, tool="Write"):
-        """The gate's decision for an edit: None means no opinion."""
-        key = "notebook_path" if tool == "NotebookEdit" else "file_path"
-        event = {"cwd": str(self.root), "tool_name": tool, "tool_input": {key: str(self.root / path)}}
-        out = self.gate("check-edit", stdin=json.dumps(event), ok=True).stdout
-        if not out.strip():
-            return None, ""
-        answer = json.loads(out)["hookSpecificOutput"]
-        return answer["permissionDecision"], answer["permissionDecisionReason"]
-
     def evidence(self):
         path = self.root / self.spec / "evidence.jsonl"
         return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []

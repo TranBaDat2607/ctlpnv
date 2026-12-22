@@ -1,6 +1,6 @@
 ---
 name: grill
-description: Starts every change of code in a repository that has specs/config.json, including small bug fixes. Interviews the developer until every decision is made by them, and records the answers in a spec. Use before writing any code or test there, or when the developer says "grill me".
+description: Starts a change of code in a repository that has specs/config.json, including small bug fixes. Interviews the developer until every decision is made by them, and records the answers in a spec. Use before writing any code or test there, or when the developer says "grill me". Not when the developer asks to go ahead without it.
 argument-hint: "[what you want to change]"
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
@@ -116,4 +116,6 @@ The small lane usually needs one round. The full lane goes on until no question 
 gets built.
 
 Then summarise what you understood in at most ten lines: the flow, the rules, what stays as it is, what is left out.
-Ask whether that is right, with the summary in the question itself. After a yes, the next step is `/ctlpnv:spec`. Write no scenarios, plan or code here.
+Ask whether that is right, with the summary in the question itself. After a yes, the next step is `/ctlpnv:spec`. Write no scenarios, plan or code
+here, unless the developer asks to build right away. Then say in one or two lines what is lost (no scenarios, no approval, no proof
+of the tests by the gate) and which questions are still open, and build from the Clarifications.
