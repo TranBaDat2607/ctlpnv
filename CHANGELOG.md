@@ -5,6 +5,8 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
 
 ## Unreleased
 
+- New command `/ctlpnv:analyse`: investigates an existing architecture with you, from a design document or a codebase. It
+  works out how the structure serves its functions, and backs each statement with a source or a measurement.
 - **No hook blocks edits any more.** Claude can change code without an approved spec or a failing test, for example right
   after the interview. `build`, `spec` and `plan` say what is missing and ask how to go on, instead of refusing.
   What this gives up: Claude is no longer stopped from coding too early, and is no longer made to ask before it changes a

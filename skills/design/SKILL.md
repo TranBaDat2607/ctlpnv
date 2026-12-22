@@ -53,7 +53,8 @@ For each decision:
 4. If their idea is better than what exists, say so. If you know the constraint that explains the difference, bring it up.
    If you do not, it is a question for the author.
 
-The developer can skip this part if they know the system.
+The developer can skip this part if they know the system. If they need to understand more of it than these decisions,
+mention `/ctlpnv:analyse` in one line. If there is an analysis of it already, use its results and do not ask again.
 
 ## 3. Design the new part
 
