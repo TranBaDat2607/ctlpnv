@@ -109,8 +109,8 @@ behaviour to be added, where it fits into the flow, and how the test will prove 
    - If no test notices, the test is too weak: improve it and run `red` again.
 8. **Done.** `GATE done S1` runs the full suite, or the nearby tests if the settings name a command for them, and the
    linter if the project has one, and tries the breaks again. If a
-   break of an earlier slice no longer applies, record it again. Report what it printed, not more. Tick the lines of the
-   slice in `tasks.md`.
+   break of an earlier slice no longer applies, record it again. Report what it printed, not more. The
+   gate ticks the lines of the slice in `tasks.md`; do not edit them yourself.
 
 ## After a slice
 

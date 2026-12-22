@@ -175,6 +175,14 @@ class Spec:
         text = before.rstrip("\n") + "\n\n" + "\n".join([*lines, line]) + "\n" + ("\n" + rest if rest else "")
         self.file("tasks.md").write_text(text, encoding="utf-8")
 
+    def tick(self, slice_id: str) -> None:
+        """Tick the scenarios of a finished slice in tasks.md, for whoever reads it. The gate itself never reads the ticks."""
+        text = self.text("tasks.md")
+        ticked = re.sub(rf"^##[ \t]+{slice_id}\b.*?(?=^##\s|\Z)", lambda section: re.sub(
+            r"^(\s*-\s+)\[ \](?=\s+US\d+/AC\d+:)", r"\1[x]", section[0], flags=re.M), text, flags=re.M | re.S)
+        if ticked != text:
+            self.file("tasks.md").write_text(ticked, encoding="utf-8")
+
     def break_files(self, entry: dict) -> dict[str, str | None]:
         """What the result of a break depends on: the broken file and the tests of its scenario."""
         names = [entry["file"], *test_files(self.started_tests(entry["scenario"]))]
@@ -485,6 +493,7 @@ def cmd_done(repo: Repo, slice_id: str) -> str:
     if "coverage" in spec.checks:
         notes.append("coverage is measured at review")
     spec.record("done", slice=slice_id, **result)
+    spec.tick(slice_id)
     linter = "linter passed" if repo.config.get("lint") else "no linter is set up"
     ran = "full suite" if not near else "tests of the slice" if note else "nearby tests"
     return "\n".join([f"{slice_id} is done: {ran} passed, {linter}, {replayed}.",

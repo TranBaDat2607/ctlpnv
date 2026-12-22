@@ -12,6 +12,7 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
   What this gives up: Claude is no longer stopped from coding too early, and is no longer made to ask before it changes a
   test after `red`, a dependency file or the settings. CI still checks changes that have an approved spec, and
   `"missing_spec": "block"` makes it refuse code without one.
+- `done` ticks the lines of the finished slice in `tasks.md`. Claude no longer edits them, which saves output tokens.
 - Every new test must show that it can fail: the new command `break` replaces a piece of the new code for a moment, and a
   test of the scenario has to notice. `done` refuses without it. The breaks stand in `tasks.md`, and CI tries them again.
 - Review and CI notice tests that a change deletes, renames or skips. A removal on purpose is listed in `spec.md` under
