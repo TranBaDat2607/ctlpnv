@@ -1,7 +1,7 @@
 {
   "name": "ctlpnv",
   "displayName": "ctlpnv",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Spec-driven, test-first development for Claude Code. It interviews you until every decision is yours, asks for your approval, proves each test can fail, and explains the result in plain words.",
   "author": { "name": "TranBaDat2607", "url": "https://github.com/TranBaDat2607" },
   "homepage": "https://github.com/TranBaDat2607/ctlpnv",
