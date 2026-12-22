@@ -14,7 +14,8 @@ AI agents write code faster than anyone can understand it. They fill gaps in you
 out later. **ctlpnv** is a Claude Code plugin for spec-driven, test-first development that keeps you in charge:
 
 - **It interviews you** until every decision is yours, with a recommended answer for each question.
-- **It waits for your approval.** No production code is edited before you have approved the spec. Claude cannot approve it.
+- **It asks for your approval.** You sign the spec before the build, and Claude cannot sign it for you. You can also build
+  without it: Claude then says what is missing, and you decide.
 - **It proves the tests.** Each new test has to fail before the code is written. A script runs the tests, not the agent's word.
 - **It explains the result** as flow, logic and design, so you can stand behind a change without having read every line.
 
@@ -99,19 +100,21 @@ reviewers can read it and the next session can continue from it.
 
 ## What is enforced
 
-A prompt is a request, and a model can ignore it. The steps that matter are therefore checked by a
-[script](scripts) that runs in hooks and in CI.
+Nothing stops you from leaving the path. No hook blocks edits, so you can go from the interview straight to the code.
+If you call a step without the ones before it, Claude tells you what is missing and asks how to go on.
 
-| Enforced by the gate | Asked of the agent |
+For a change that has an approved spec, a [script](scripts) checks the steps that matter, on your machine and in CI:
+
+| Checked by the gate | Asked of the agent |
 |---|---|
-| No production code before your approval | Asking good questions |
-| No production code before a failing test | Explaining clearly |
+| Every new test fails on the old code | Asking good questions, and warning when information is missing |
+| The spec has not changed since your approval | Writing the test before the code, and explaining clearly |
 | Every test must notice when the code it checks is broken on purpose | Choosing sensible slices |
 | No test disappears or is skipped without a reason in the spec | Breaking the code in a way that could really happen |
 | No approval while a question is open, or a citation points nowhere | Stopping when a decision is missing |
 
-The limits: the hooks watch Claude's edit tools, so a file written through a shell command is only noticed in CI. And a
-developer can switch off hooks on their own machine. That is why CI repeats the checks.
+The limit: that Claude keeps the order while it works is an instruction, not a guarantee. CI therefore repeats the checks.
+Code without any approved spec is a warning there. Set `"missing_spec": "block"` in `specs/config.json` to make it fail.
 
 ### In CI
 
@@ -168,7 +171,7 @@ wrong assumption is expensive. For a throwaway script, don't use it.
 **How is it different from Spec Kit or Superpowers?** [Spec Kit](https://github.com/github/spec-kit) gives many agents a
 common spec format; ctlpnv uses that format and adds gates. [Superpowers](https://github.com/obra/superpowers) is a much
 broader set of skills and works with many agents. ctlpnv does less: one path, only for Claude Code, with the approval and
-the failing test checked by a script.
+the failing test of a spec checked by a script.
 
 **Does it replace code review?** No. You should understand the change, and a second person should still review the pull
 request.
@@ -178,7 +181,7 @@ not supported yet. [Reports of sessions that went wrong](https://github.com/Tran
 
 ## More
 
-- [Architecture and the reasons behind it](docs/architecture/SAD.md), with 18 decisions and what was rejected
+- [Architecture and the reasons behind it](docs/architecture/SAD.md), with 20 decisions and what was rejected
 - [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Thanks

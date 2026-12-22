@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.16.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Status | **Draft 0.17.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
 | Date | 2026-12-22 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
@@ -21,7 +21,7 @@ The plugin makes Claude Code follow one disciplined path from idea to pull reque
 | ID | Requirement | Origin |
 |---|---|---|
 | FR-1 | **Grill.** Before anything is written, the agent interviews the developer until every open decision is settled by the developer. | Core idea, after `mattpocock/skills` |
-| FR-2 | **Spec first (SDD).** The agreed behaviour is written as a spec in Spec Kit's format, with numbered requirements and acceptance scenarios. Production code cannot start until a human approves it together with the plan. | Core idea, with `github/spec-kit` as reference |
+| FR-2 | **Spec first (SDD).** The agreed behaviour is written as a spec in Spec Kit's format, with numbered requirements and acceptance scenarios. A human approves it together with the plan before the build. The developer may skip this knowingly (ADR-20). | Core idea, with `github/spec-kit` as reference |
 | FR-3 | **Test first (TDD).** Each piece of work goes red, then green. The failing test run is recorded by a script, not claimed by the agent. | Core idea, after `sdlc-harness` |
 | FR-4 | **Traceability.** Every requirement links to an acceptance scenario, every scenario to at least one test, and every change to production code links to an approved spec. | Follows from FR-2 and FR-3 |
 | FR-5 | **Explain.** The agent briefs the developer on each step, and quizzes them on the finished change before the pull request. Both are about flow, logic and design, not about code. | Goal: developers really understand what the AI is doing |
@@ -63,8 +63,8 @@ In priority order. When two conflict, the higher one wins.
 
 | ID | Constraint | Consequence |
 |---|---|---|
-| TC-1 | Skills are instructions. The model can ignore or misread them. | Anything that must hold is enforced by a hook or by CI. |
-| TC-2 | A hook that crashes or cannot start does **not** block by default. `"onFailure": "block"` changes that, from Claude Code 2.1.295. | The edit gate sets it. |
+| TC-1 | Skills are instructions. The model can ignore or misread them. | Anything that must hold is checked by the gate script and by CI. |
+| TC-2 | A hook that crashes or cannot start does **not** block by default. `"onFailure": "block"` changes that, from Claude Code 2.1.295. | The approval hooks set it. |
 | TC-3 | Plugin hooks are active in every session where the plugin is enabled, not only when one of its skills runs. | Every hook first checks whether the repository has opted in. |
 | TC-4 | Agents shipped in a plugin cannot define their own `hooks`, `permissionMode` or `mcpServers`; those fields are ignored. | Gates live in the plugin's `hooks/hooks.json`. |
 | TC-5 | The plugin's install folder changes on every update and must not hold state. | All project state lives in the repository. |
@@ -264,7 +264,6 @@ The findings of the two stay separate in `summary.md`, so good style cannot hide
 
 | Command | Called by | Purpose |
 |---|---|---|
-| `check-edit` | Hook before `Edit`, `Write`, `NotebookEdit` | Allow, deny or ask, following the rules in 8.1 |
 | `record-approval` | Hook on the typed `approve` command | Refuse while a clarification marker is open or a citation does not resolve (8.8); in the full lane, also while `plan.md` is missing. Otherwise write the approval with a fingerprint (hash) of `spec.md` and, in the full lane, `plan.md` |
 | `cites <file>` | `design`, `spec`, `plan`, `review`, `record-approval`, `verify` | List the citations in an artifact that do not resolve (8.8) |
 | `red <slice>` | `build` | Run the slice's tests before the code changes. Tests for `new` scenarios must **not** pass; tests for `preserve` scenarios must pass |
@@ -435,7 +434,7 @@ sequenceDiagram
 
 ### 6.2 Why the agent cannot approve its own work
 
-Claude Code raises the event `UserPromptExpansion` when a **user** types a command, before Claude receives it. The approval is written by the hook on that event. The `approve` skill is closed to Claude, the gate denies agent edits to `approval.json` and `evidence.jsonl`, and it denies shell commands that would start the approval. Section 8.4 states what this does not cover.
+Claude Code raises the event `UserPromptExpansion` when a **user** types a command, before Claude receives it. The approval is written by the hook on that event. The `approve` skill is closed to Claude, and a hook denies shell commands that would start the approval. That Claude does not write `approval.json` or `evidence.jsonl` itself is an instruction (ADR-20). Section 8.4 states what this does not cover.
 
 ### 6.3 One TDD slice
 
@@ -452,8 +451,7 @@ sequenceDiagram
     G->>T: run the slice's tests
     T-->>G: JUnit XML
     G->>G: not passing, so record red and test file fingerprints
-    C->>G: edit production code (check-edit hook)
-    G-->>C: permitted, red is on record
+    C->>C: write the production code
     C->>G: green S1
     G->>T: run the same tests
     T-->>G: all pass
@@ -468,7 +466,7 @@ sequenceDiagram
     C->>D: brief: new behaviour, flow, reason, what could break
 ```
 
-If the agent tries to edit production code before red is on record, `check-edit` denies the edit and the reason tells the agent which step is missing.
+No hook watches the edits (ADR-20). If the code is written too early, `red` refuses, because the new test already passes.
 
 **New and existing behaviour are tested in separate runs** whenever the new code does not exist yet, that is in `red`, `can-fail` and CI step 4. A test for new behaviour often cannot even be loaded or compiled at that point, and would stop all other tests with it. While the `preserve` tests run, the script therefore puts back the old version of test files that hold only new tests. If both kinds stand in one file that does not compile, `red` refuses, and the tests have to be split into two files.
 
@@ -500,8 +498,8 @@ Step 4 is the strongest check in this design. It proves that the tests can detec
 | Test does not compile or import yet | Accepted as red, but recorded as `error` rather than `failure`, and shown to the reviewer. |
 | Test changed after red | The red record becomes invalid. Claude Code asks the developer before such an edit. `red` must then be proven against the code as it was when the slice started. |
 | Spec or plan changed after approval | The fingerprint no longer matches, so production edits stop until both are approved again. |
-| The build needs a decision that neither spec nor plan covers | The agent stops and asks (8.11). This is an instruction; the gate enforces it only for dependency files and for tests after red. |
-| Gate script crashes | Edits are blocked, with the error shown. |
+| The build needs a decision that neither spec nor plan covers | The agent stops and asks (8.11). This is an instruction. |
+| Gate script crashes | The approval is not recorded and the error is shown. Edits go on. |
 | Repository not set up | Hooks exit at once and express no opinion. |
 
 ---
@@ -549,26 +547,9 @@ flowchart TB
 
 ## 8. Cross-cutting Concepts
 
-### 8.1 Edit rules
+### 8.1 No edit rules
 
-`check-edit` applies the first rule that matches:
-
-| # | File or state | Decision |
-|---|---|---|
-| 1 | Repository has no `specs/config.json` | No opinion |
-| 2 | File outside the repository, such as a throwaway check or Claude's own memory | No opinion |
-| 3 | `approval.json`, `evidence.jsonl` | Deny |
-| 4 | `specs/config.json` (it defines what is exempt), `constitution.md` | Ask the developer |
-| 5 | Any other file under `specs/`, such as a draft `spec.md` | No opinion |
-| 6 | File matches an exempt pattern (documentation, generated code) | No opinion |
-| 7 | No approval is active, or a fingerprint does not match | Deny |
-| 8 | Dependency file listed in the configuration, such as `requirements.txt`, `package.json` or `pom.xml` | Ask the developer |
-| 9 | Test file, slice already red | Ask the developer |
-| 10 | Test file, otherwise | No opinion |
-| 11 | Production file, `red` has not succeeded for the current slice | Deny |
-| 12 | Production file, otherwise | No opinion |
-
-"No opinion" means that Claude Code's normal permissions apply. The gate never grants a permission, so it can only make a session stricter.
+No hook watches the edit tools; Claude Code's normal permissions apply (ADR-20). A skill that is called without the steps before it says what is missing, asks the developer how to go on, and never fills a gap with a silent guess. `build` without an approved spec skips the gate commands and claims no proof.
 
 **Permissions of the skills.** Each skill lists the gate commands it needs, so Claude Code does not ask about them. The approval is in no such list. The permission ends with the turn. `build` therefore asks in Claude Code's question dialog whether to go on after each slice: the dialog does not end the turn, so the permission holds for the next slice. If the developer stops, typing `build 007` later renews it and shows the current state.
 
@@ -578,7 +559,7 @@ There is no database and no background process. State is worked out from the spe
 
 **The build starts in a cleared conversation.** After approval, the developer types `/clear` and then `build 007`. The agent then works from the approved files and not from half-remembered discussion, as Anthropic also recommends once a spec exists. It is a test of the spec as well: if the build lacks something that was only said in the conversation, the agent stops and asks (8.11), and the answer is written down. The plugin recommends `/clear` but cannot enforce it.
 
-**Which spec is active.** The one that is approved and has unfinished slices. If there are two, code edits stop and both are named. If all slices are done, code is closed again until a slice is added, for example to fix a finding from `review`. Once a finished spec is in the target branch, it is closed for good: the next change needs a spec of its own, even a small one (ADR-2).
+**Which spec is active.** The one that is approved and has unfinished slices. If there are two, `red` refuses and names both. If all slices are done, `red` refuses until a slice is added, for example to fix a finding from `review`. Once a finished spec is in the target branch, it is closed for good: the next change needs a spec of its own, even a small one (ADR-2).
 
 ```mermaid
 stateDiagram-v2
@@ -632,8 +613,8 @@ The gates protect against **skipped steps and wishful thinking**, not against a 
 
 | Can be bypassed locally | Covered by |
 |---|---|
-| Writing files through a shell command, which `check-edit` does not see | CI steps 1 to 5 |
-| Adding a dependency through a shell command such as `npm install` | The CI report lists changed dependency files; the reviewer decides |
+| Writing code without a spec, or before red | CI; without a spec only if `missing_spec` is `block` |
+| Adding a dependency | The CI report lists changed dependency files; the reviewer decides |
 | Disabling the plugin or its hooks | CI; force-enabling in managed settings |
 | Forging an approval outside Claude Code, or through a second Claude process | Pull request review by a code owner of `specs/` |
 | A test that fails on old code for an unrelated reason | `spec-critic` and the human reviewer |
@@ -678,7 +659,7 @@ A team that knows Spec Kit should recognise the files and the order of work. Thi
 | Gaps in the request | `specify` tells the agent to "make informed guesses", with at most 3 clarification markers. `clarify` asks at most 5 questions. | No silent guesses. An assumption counts only when the developer has confirmed it. | FR-1 |
 | Tests | Optional, unless the spec or the user asks for them | Always, for every scenario | FR-3 |
 | Task structure | Within a story: tests, models, services, endpoints | Thin slices through all layers, each with its own test | Each step can be shown and explained |
-| Approval | Its workflow engine has an approve/reject gate, which applies to runs of that engine | One approval after the plan, tied to the exact content of `spec.md` and `plan.md`; edits are blocked without it | FR-2 |
+| Approval | Its workflow engine has an approve/reject gate, which applies to runs of that engine | One approval after the plan, tied to the exact content of `spec.md` and `plan.md`; the gate commands refuse without it | FR-2 |
 | Current code in the spec | The spec says what and why, not how; technical context belongs in `plan.md` | `spec.md` starts with a short, cited "Current behaviour" section | The developer decides with the real code in view, before the plan exists, and the section is approved with the spec |
 
 **Keeping specs short.** Sections that do not apply are removed, not filled with "N/A"; this is also Spec Kit's own rule. `spec-critic` reports text that carries no decision.
@@ -746,7 +727,7 @@ Grilling keeps silent guesses out of the spec. Decisions can still slip in at th
 - **Why `tasks.md` is not fingerprinted.** It changes during the build: slices are ticked off and decisions are added.
 - **Small lane.** There is no `plan.md`. The approval covers `spec.md`, and a technical choice worth recording goes into its Clarifications.
 - **How the questions are asked.** Every skill asks through Claude Code's question dialog (the AskUserQuestion tool), with no emoji or icons in the text: at most four questions per call, two to four options each, the recommendation first, and "Other" for an answer of one's own. The answers come back one per question, so none is mixed up or left out, and the turn goes on without a new message. Each question has to stand on its own, because the dialog can hide the text above it. Without the dialog, for example in `claude -p`, the skills ask the same questions as plain text ([ADR-19](#adr-19-questions-in-claude-codes-question-dialog)).
-- **What is enforced.** Stopping to ask is an instruction. The gate enforces two cases: edits to dependency files, and edits to tests after red (8.1).
+- **What is enforced.** Nothing here: stopping to ask is an instruction (ADR-20).
 
 ### 8.12 Design tasks
 
@@ -896,7 +877,7 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 ### ADR-1: Instructions guide, a script decides
 
 - **Context:** Models do not follow instructions every time (TC-1).
-- **Decision:** Skills handle judgment. Every rule that must hold is code in `gate.py`, called by hooks and CI.
+- **Decision:** Skills handle judgment. Every rule that must hold is code in `gate.py`, called by the skills, the approval hooks and CI. Since ADR-20 no hook blocks edits.
 - **Alternatives:** Skills only (simple, but nothing is guaranteed); a model acting as judge inside the hook (flexible, but slow, costly and not repeatable).
 - **Consequences:** Predictable and testable. Rules that need judgment cannot be enforced this way and stay advisory.
 
@@ -1075,6 +1056,15 @@ All decisions have status **proposed**. After agreement, move each to its own fi
   - *The dialog only for decisions; open questions in `design` and `explain`.* Keeps the developer from choosing among offered answers, but the developer chose one way of asking everywhere.
 - **Consequences:** At most four questions per call, so a round can take two calls. Multiple choice makes the quiz and the design questions easier to guess; the wrong options must be real misunderstandings, and "Other" stays open for the developer's own words. The pilot should show whether understanding suffers (QS-1).
 
+### ADR-20: Skills warn, no hook blocks edits
+
+- **Context:** Until 0.5.0 the hook `check-edit` denied every edit of code without an approved spec and a recorded red run. A developer who had settled everything in the interview could not simply have it built, except by disabling the plugin.
+- **Decision:** The hook is removed. `build`, `spec` and `plan` name what is missing and let the developer decide. The hooks for the approval stay: they only act when somebody approves.
+- **Alternatives:**
+  - *Keep the hook and shorten the small lane.* Keeps the guarantee, but still forbids what the developer explicitly asks for.
+  - *A command that unlocks edits for one change.* One more step and one more state to understand.
+- **Consequences:** The order of work and the warning rest on instructions, which a model can miss (TC-1). Claude is no longer made to ask before it changes a test after red, a dependency file or the settings, and could write the approval file itself; review of the pull request has to notice that. CI still checks every change that has an approved spec, and refuses code without one if `missing_spec` is `block`.
+
 ---
 
 ## 10. Quality Requirements
@@ -1101,10 +1091,10 @@ Targets are proposals. Adjust them after the pilot.
 | QS-2 | A new maintainer reads the plugin | Understands all skills and the gate script within half a day; `gate.py` and `proof.py` stay below 1,000 lines each |
 | QS-3 | A spec still contains an open clarification marker | Approval is refused in 100% of cases |
 | QS-4 | A pull request has a scenario without a test | CI fails and names the scenario |
-| QS-5 | Claude edits production code before red | The edit is denied and the reason names the next step |
+| QS-5 | The developer types `build` without an approved spec | Claude names what is missing and asks how to go on; nothing is blocked |
 | QS-6 | A test for a `new` scenario also passes on the old code | CI fails and names the test |
-| QS-7 | `gate.py` is deleted or crashes in a repository that is set up | Production edits are blocked, not silently permitted |
-| QS-8 | Claude edits a file | `check-edit` answers within 200 ms (95th percentile) |
+| QS-7 | `gate.py` is deleted or crashes in a repository that is set up | No approval is recorded; edits are not affected |
+| QS-8 | Claude edits a file | No program of the plugin runs |
 | QS-9 | A developer fixes a one-line bug in the small lane | At most one question round and one approval; spec fits on one screen |
 | QS-10 | The plugin is enabled in a repository without `specs/config.json` | No message, no block, no file written |
 | QS-11 | A team wants to exempt generated code | One line in `specs/config.json`, no plugin change |
@@ -1114,7 +1104,7 @@ Targets are proposals. Adjust them after the pilot.
 | QS-15 | A developer opens a spec to answer the first grilling question | "Current behaviour" fits on one screen (at most 15 lines, 5 in the small lane), and every statement carries a citation or a clarification marker |
 | QS-16 | During grilling, a question comes up that an earlier spec already answered | `grill` shows the earlier answer with its source and asks whether it still holds, instead of asking from scratch (spot check during the pilot) |
 | QS-17 | In `design`, the reason for an existing decision is not written down anywhere | `design.md` says "not known" and contains a question for the senior; it states no invented reason (evaluation: at least 9 of 10 runs) |
-| QS-18 | `plan.md` is edited after approval | Production edits are denied until it is approved again, and the message names the changed file |
+| QS-18 | `plan.md` is edited after approval | `red`, `green` and `done` refuse until it is approved again, and the message names the changed file |
 | QS-19 | A diff breaks one rule from `CLAUDE.md` and one from `.claude/rules/` | `summary.md` names both rules (evaluation: at least 9 of 10 runs) |
 | QS-20 | `explain` writes questions for a change in the full lane | Flow, logic and design are each covered once, every question is about this change, and none needs the code to be answered (evaluation: at least 9 of 10 runs) |
 | QS-21 | A colleague takes over a half-finished branch and runs `status` in a new session | Names the next step and all open points without reading another file |
@@ -1135,7 +1125,7 @@ Targets are proposals. Adjust them after the pilot.
 | ID | Risk | Countermeasure |
 |---|---|---|
 | R-1 | **Approval fatigue.** Developers approve specs without reading, and the process becomes theatre. | Short specs, the critic's findings shown beside the spec, small lane, quiz |
-| R-2 | **Python is missing or named differently**, especially on Windows. With blocking on failure, this could stop edits even in repositories that are not set up. | Built: a small shell script starts Python; if Python is missing, it blocks only where `specs/config.json` exists. Windows tested before the team stage (Q3) |
+| R-2 | **Python is missing or named differently**, especially on Windows. The approval hooks block on failure. | Built: a small shell script starts Python; if Python is missing, it refuses an approval only where `specs/config.json` exists. Windows tested before the team stage (Q3) |
 | R-3 | **Platform behaviour differs from the documentation.** Two mechanisms carry the design: approval through `UserPromptExpansion`, and `onFailure: "block"`. | **Tried on 2026-12-19** with Claude Code 2.1.353 on Linux, in non-interactive mode: typing the command recorded the approval; Claude could not start it; an open marker refused it; a crashing gate blocked the write, and without the setting the write went through. The real plugin gave the same results. Still to try: interactive sessions, Windows |
 | R-4 | **Old-code check is hard in some projects** (slow builds, database migrations, generated code) | Built: the old code is put back in place, so installed libraries and build results stay usable, and no second checkout is needed. Not built: an exception per scenario with a written reason |
 | R-5 | **Weak tests still pass the gate.** Failing first does not make a test good. | Boundaries agreed in `plan`, expected values taken from the spec, `spec-critic` and `/code-review` |

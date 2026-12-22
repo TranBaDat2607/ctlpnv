@@ -15,8 +15,9 @@ Spec: $ARGUMENTS (if empty, the newest one that is not approved)
 
 !`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status || true`
 
-If the spec is in the small lane, it needs no plan: say so and stop. If `spec.md` still has open questions or no
-scenarios, go back to `/ctlpnv:grill` or `/ctlpnv:spec`.
+If the spec is in the small lane, it needs no plan: say so and stop. If there is no `spec.md`, or it still has open
+questions or no scenarios, say what is missing and what you would have to guess. Then ask whether to go back to
+`/ctlpnv:grill` or `/ctlpnv:spec` (Recommended) or to settle the gaps here, and record the answers in `spec.md`.
 
 **Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers

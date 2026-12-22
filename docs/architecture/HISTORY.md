@@ -31,3 +31,5 @@ The drafts of [SAD.md](SAD.md), newest last. Section numbers refer to the curren
 **Changes in 0.15.** Every skill asks through Claude Code's question dialog instead of writing questions with emoji into the reply; the quiz in `explain` and the questions in `design` became multiple choice ([section 8.11](SAD.md#811-who-decides-what), [ADR-19](SAD.md#adr-19-questions-in-claude-codes-question-dialog)). `build` asks after each slice whether to go on, so the permission holds for the next slice.
 
 **Changes in 0.16.** Every new test must notice a break of the new code, and CI repeats the breaks; CI also notices tests that disappear or are skipped ([section 6.4](SAD.md#64-ci-verification), [section 8.15](SAD.md#815-proof-that-a-change-works)). A spec can switch on a checklist, coverage and reruns. Large projects can name a command for nearby tests. The gate now has two files ([ADR-5](SAD.md#adr-5-one-python-program-standard-library-only)).
+
+**Changes in 0.17.** No hook blocks edits any more. Skills warn when an earlier step is missing and let the developer decide ([ADR-20](SAD.md#adr-20-skills-warn-no-hook-blocks-edits)).

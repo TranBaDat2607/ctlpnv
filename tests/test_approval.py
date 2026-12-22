@@ -87,4 +87,4 @@ def test_windows_line_endings_do_not_change_the_fingerprint(project):
     project.approve()
     path = project.root / "specs/007-discount/spec.md"
     path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
-    assert "changed" not in project.edit("src/shop.py")[1]
+    assert "changed" not in project.gate("status", ok=True).stdout

@@ -1,6 +1,6 @@
 ---
 name: build
-description: Builds an approved spec test-first, one slice at a time, and explains each slice as behaviour. Run after /ctlpnv:approve, in a cleared conversation.
+description: Builds an approved spec test-first, one slice at a time, and explains each slice as behaviour. Best after /ctlpnv:approve, in a cleared conversation. Without an approved spec it warns about what is missing and lets the developer decide.
 argument-hint: "[spec number, such as 007]"
 disable-model-invocation: true
 allowed-tools:
@@ -13,7 +13,7 @@ allowed-tools:
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py break *)'
 ---
 
-# Build the approved change
+# Build the change
 
 Spec: $ARGUMENTS
 
@@ -21,7 +21,7 @@ Spec: $ARGUMENTS
 
 `GATE` below stands for `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py"`. Run it in exactly this form, one command at a time,
 always with one of the command words below and with nothing before or after it: only this is already permitted. It prints
-the next step; follow it. `GATE status` shows the state again. If the state above says that nothing is approved, tell the developer what is missing, and stop.
+the next step; follow it. `GATE status` shows the state again.
 
 **Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
@@ -33,6 +33,26 @@ The developer can always choose "Other" and answer in their own words. While the
 be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
 is not available, ask the same questions as plain text, and wait.
 
+## If no spec is approved
+
+Nothing blocks the build, so the warning is your job. This also holds if the repository is not set up. If a spec is
+approved, skip this section.
+
+1. Collect what is known: the request, this conversation, and `spec.md` with its Clarifications if there is one.
+2. Tell the developer in at most six lines what is missing: the steps that were left out, every open question, and each
+   decision you would have to guess. Name them as behaviour, such as "nobody has said what happens to an empty order".
+   Say also that the gate cannot prove the tests of this change and that CI may report it as a change without a spec.
+3. Ask how to go on: "Complete the spec first" (recommended if a guess could change what the user gets) or "Build now".
+   If the developer has already said in this conversation that they want to build without a spec, do not ask this again.
+4. On "Complete the spec first", name the next command and stop. On "Build now", first ask the open questions whose answer
+   changes what gets built, never fill them with a silent guess, and then build:
+   - Write a test first where the project has tests, and see it fail before you write the code. Run the project's tests at
+     the end. Skip the `GATE` commands `red`, `green`, `can-fail`, `break` and `done`: they need an approved spec.
+   - Do not claim that the change was approved or proven by the gate. End as in "After a slice", and list what was
+     decided along the way.
+
+The rest of this skill is for an approved spec.
+
 **Standing rules, for the whole build**
 
 - `spec.md`, `plan.md` and `tasks.md` are all you build from. What they do not say has not been agreed. The decisions in
@@ -40,8 +60,10 @@ is not available, ask the same questions as plain text, and wait.
 - **A missing decision stops the work.** Ask, with two to four options and your recommendation first, and wait. Write the answer
   into `tasks.md` under the slice: `- Decision: <what and why> (confirmed by the developer)`. If it changes what the
   spec or plan says, change that file too; the developer then approves again.
-- **When the gate refuses, do what its message says.** Change project files only with the Edit and Write tools, so that
-  the gate sees every change. Going around it through the shell defeats the purpose of this plugin.
+- **When a `GATE` command refuses, do what its message says.** Never write `approval.json` or `evidence.jsonl` yourself:
+  they are the gate's record.
+- **No hook watches your edits, so keep the order yourself:** production code only after `red` has succeeded for the slice.
+- Ask before you change a dependency file, `specs/config.json` or the constitution.
 - Use the project's own style, helpers and names. Build what the slice needs and nothing for later.
 - Commit only when the developer asks.
 

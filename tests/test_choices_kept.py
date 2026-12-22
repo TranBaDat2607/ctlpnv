@@ -7,10 +7,8 @@ def test_checklist_and_flaky_need_no_setting(project):
     assert "is approved" in project.approve().get("systemMessage", "")
 
 
-def test_changed_choice_closes_the_code_again(project):
+def test_changed_choice_needs_a_new_approval(project):
     project.write(f"{project.spec}/spec.md", c.spec_with("flaky"))
     project.to_red()
-    assert project.edit("src/shop.py")[0] is None
     project.write(f"{project.spec}/spec.md", c.SPEC)
-    decision, reason = project.edit("src/shop.py")
-    assert decision == "deny" and "approve" in reason
+    assert "approves again" in project.gate("green", "S1", ok=False).stderr

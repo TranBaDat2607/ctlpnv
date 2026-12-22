@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ctlpnv gate: decides what is allowed, runs the tests itself and records the result.
+"""ctlpnv gate: records the approval, runs the tests itself and records the result.
 
 Standard library only. The same file runs in the hooks, on the command line and in CI. It holds the commands, the hooks
 and the reading of spec folders; proof.py next to it runs the tests and replaces code for a moment.
@@ -19,11 +19,10 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # `python3 -I` leaves this folder out
 from proof import (  # noqa: E402, F401
-    CONFIG, STATE, GateError, Repo, Test, break_once, broken_code, check_listed, compare_tests, content, fails_anyway,
+    CONFIG, GateError, Repo, Test, break_once, broken_code, check_listed, compare_tests, content, fails_anyway,
     fingerprint, line_ranges, measure_coverage, old_code, recover, replaced, run_again, run_before, run_broken,
     run_coverage, run_near, run_suite, run_tests, save_for_restore, target_base, test_files, without_new_tests)
 
-CONSTITUTION = ".specify/memory/constitution.md"
 CHECKS = ("checklist", "coverage", "flaky")  # what a spec can switch on
 DIMENSIONS = ("boundary values", "empty, one and many", "invalid input", "failure halfway", "no permission",
               "done twice or at the same time", "old data")
@@ -322,8 +321,7 @@ def all_specs(repo: Repo) -> list[Spec]:
     return [Spec(repo, name) for name in folders]
 
 
-NEW_CHANGE = ("A new change starts with an interview: use the skill ctlpnv:grill now, before writing any code or tests. "
-              "The developer can also type /ctlpnv:grill.")
+NEW_CHANGE = "A new change usually starts with an interview: the skill ctlpnv:grill."
 
 
 def active_spec(repo: Repo) -> Spec:
@@ -714,22 +712,6 @@ def cmd_cites(repo: Repo, file: str) -> str:
 
 # -------------------------------------------------------------------------- hooks
 
-def check_edit(event: dict) -> None:
-    """PreToolUse hook. Prints a decision, or nothing for "no opinion". Rules: SAD 8.1."""
-    inputs = event["tool_input"]
-    file = pathlib.Path(os.path.realpath(inputs.get("file_path") or inputs["notebook_path"]))
-    try:
-        repo = open_repo(file.parent)
-        if not repo:
-            return
-        recover(repo)
-        decision, reason = judge(repo, file.relative_to(repo.root).as_posix())
-    except GateError as error:
-        decision, reason = "deny", str(error)
-    if decision:
-        decide(decision, reason)
-
-
 def decide(decision: str, reason: str) -> None:
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision,
                                              "permissionDecisionReason": f"ctlpnv: {reason}"}}))
@@ -741,26 +723,6 @@ def check_shell(event: dict) -> None:
     starts = re.search(r"(gate\.py|hook\.sh)\W+record-approval|\bclaude\b.*ctlpnv:approve", command, flags=re.S)
     if starts and git_root(pathlib.Path(os.path.realpath(event["cwd"]))):
         decide("deny", "Only the developer approves, by typing /ctlpnv:approve with the number of the spec.")
-
-
-def judge(repo: Repo, path: str) -> tuple[str | None, str]:
-    if re.fullmatch(r"specs/[^/]+/(approval\.json|evidence\.jsonl)", path) or path.startswith(STATE + "/"):
-        return "deny", f"{path} is written by the gate only."
-    if path in (CONFIG, CONSTITUTION):
-        return "ask", f"{path} defines the rules of this project."
-    kind = repo.kind(path)
-    if kind in ("specs", "exempt"):
-        return None, ""
-    spec = active_spec(repo)
-    if kind == "dependencies":
-        return "ask", f"{path} lists the project's libraries. Should this dependency change?"
-    if kind == "tests":
-        if spec.open_slice():
-            return "ask", f"{path} is a test and red is already recorded. Changing it now can hide a mistake."
-        return None, ""
-    if not spec.open_slice():
-        return "deny", f"Production code waits for a failing test. {next_step(spec)}"
-    return None, ""
 
 
 def record_approval(event: dict) -> None:
@@ -939,7 +901,7 @@ def verify_old_code(repo: Repo, old: str, tests: list[tuple[Spec, Test]]) -> lis
 def main() -> int:
     parser = argparse.ArgumentParser(prog="gate.py", description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("check-edit", "check-shell", "record-approval", "check-setup", "status"):
+    for name in ("check-shell", "record-approval", "check-setup", "status"):
         commands.add_parser(name)
     for name in ("red", "green", "done"):
         commands.add_parser(name).add_argument("slice")
@@ -965,7 +927,7 @@ def main() -> int:
     if args.command == "break" and not args.restore and (args.old is None or args.new is None):
         broken.error("--old and --new belong together")
 
-    hooks = {"check-edit": check_edit, "check-shell": check_shell, "record-approval": record_approval}
+    hooks = {"check-shell": check_shell, "record-approval": record_approval}
     if args.command in hooks:
         hooks[args.command](json.load(sys.stdin))
         return 0

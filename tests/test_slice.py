@@ -24,7 +24,7 @@ def test_red_refuses_a_test_that_already_passes(project):
     project.can_fail(ok=True)
     run = project.gate("red", "S1", ok=False)
     assert "test_discount" in run.stderr and "already passes" in run.stderr
-    assert project.edit("src/shop.py")[0] == "deny"
+    assert all(entry["event"] != "red" for entry in project.evidence())
 
 
 def test_red_refuses_a_test_that_does_not_exist(project):
@@ -152,7 +152,6 @@ def test_refactor_slice_needs_tests_that_pass_before_and_after(project):
     project.write("specs/007-discount/tasks.md",
                   c.TASKS + "\n## S2 [refactor] - Tidy up\n\n- US1/AC1: `tests/test_shop.py::test_discount`\n")
     project.gate("red", "S2", ok=True)
-    assert project.edit("src/shop.py")[0] is None
     project.gate("green", "S2", ok=True)
     project.gate("done", "S2", ok=True)
 
@@ -222,7 +221,7 @@ def test_interrupted_run_is_restored_by_the_next_command(project):
 
 def test_running_check_is_not_disturbed(project):
     interrupted(project, pid=os.getpid())
-    assert project.edit("src/shop.py")[0] == "deny"
+    assert "A check is running" in project.gate("status", ok=False).stderr
     assert "max" in project.read("src/shop.py")
 
 

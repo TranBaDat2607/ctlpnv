@@ -5,6 +5,11 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
 
 ## Unreleased
 
+- **No hook blocks edits any more.** Claude can change code without an approved spec or a failing test, for example right
+  after the interview. `build`, `spec` and `plan` say what is missing and ask how to go on, instead of refusing.
+  What this gives up: Claude is no longer stopped from coding too early, and is no longer made to ask before it changes a
+  test after `red`, a dependency file or the settings. CI still checks changes that have an approved spec, and
+  `"missing_spec": "block"` makes it refuse code without one.
 - Every new test must show that it can fail: the new command `break` replaces a piece of the new code for a moment, and a
   test of the scenario has to notice. `done` refuses without it. The breaks stand in `tasks.md`, and CI tries them again.
 - Review and CI notice tests that a change deletes, renames or skips. A removal on purpose is listed in `spec.md` under

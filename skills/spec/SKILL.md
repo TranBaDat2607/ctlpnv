@@ -18,6 +18,11 @@ Spec: $ARGUMENTS (if empty, the newest one that is not approved)
 Work from `spec.md` as the grilling left it. This is writing, not interviewing: everything you need is in
 Clarifications and Assumptions. A gap you find now is a question for the developer, never a place for a guess.
 
+**If there was no grilling**, or it left out what you need, do not refuse. Say in a few lines what is missing, and ask
+whether to run `/ctlpnv:grill` first (Recommended) or to settle the gaps here. If here, create the spec folder if there
+is none, as `specs/<next number, three digits>-<short-name>/spec.md`, ask the questions whose answers change what gets
+built, and record them under Clarifications.
+
 **Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.

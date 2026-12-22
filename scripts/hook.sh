@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts the gate. If Python is missing, only projects that are set up are blocked.
+# Starts the gate. If Python is missing, an approval cannot be recorded in a project that is set up.
 if command -v python3 >/dev/null 2>&1; then
   exec python3 -I "${0%/*}/gate.py" "$@"
 fi

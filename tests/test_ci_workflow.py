@@ -13,7 +13,6 @@ import yaml
 import conftest as c
 
 WORKFLOW = c.ROOT / ".github" / "workflows" / "tests.yml"
-SPEED_TEST = "tests/test_edit.py::test_answer_is_fast"
 PULL_REQUEST = {"event_name": "pull_request", "workflow": "tests", "ref": "refs/pull/7/merge", "run_id": 100,
                 "event": {"pull_request": {"number": 7}}}
 PUSH_TO_MAIN = {"event_name": "push", "workflow": "tests", "ref": "refs/heads/main", "run_id": 200, "event": {}}
@@ -74,24 +73,16 @@ def option(command, name):
     return command[command.index(name) + 1] if name in command else None
 
 
-def is_speed_test(command):
-    return SPEED_TEST in command and option(command, "--deselect") != SPEED_TEST
-
-
 def assert_parts(github, expected):
     parts = collections.defaultdict(list)
     for system, python, commands in jobs(github):
-        suite = [command for command in commands if not is_speed_test(command)]
-        assert len(suite) == 1, f"{system} {python} runs the suite {len(suite)} times in one job"
+        assert len(commands) == 1, f"{system} {python} runs the suite {len(commands)} times in one job"
+        suite = commands
         assert option(suite[0], "--group"), f"{system} {python} does not split the suite"
         group = int(option(suite[0], "--group"))
         parts[system, python].append((group, int(option(suite[0], "--splits"))))
         assert option(suite[0], "-n") == "auto"
         assert option(suite[0], "--durations-path") == "tests/durations.json"
-        assert option(suite[0], "--deselect") == SPEED_TEST
-        alone = [command for command in commands if is_speed_test(command)]
-        assert len(alone) == (1 if group == 1 else 0), "The speed test runs in part 1 only"
-        assert all("-n" not in command for command in alone)
     assert {key: sorted(value) for key, value in parts.items()} == expected
 
 
@@ -133,7 +124,7 @@ def listed(command):
 
 def test_parts_hold_every_test_exactly_once():
     suite = collections.Counter(listed(("python3", "-m", "pytest", "tests")))
-    assert suite[SPEED_TEST] == 1
+    assert suite
     for github in (PULL_REQUEST, PUSH_TO_MAIN):
         found, commands_seen = collections.defaultdict(collections.Counter), collections.Counter()
         for system, python, commands in jobs(github):
