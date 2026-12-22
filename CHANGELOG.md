@@ -3,6 +3,20 @@
 Versions follow [semantic versioning](https://semver.org). A change that makes a gate stricter is a major version, from
 1.0.0 on.
 
+## Unreleased
+
+- Every new test must show that it can fail: the new command `break` replaces a piece of the new code for a moment, and a
+  test of the scenario has to notice. `done` refuses without it. The breaks stand in `tasks.md`, and CI tries them again.
+- Review and CI notice tests that a change deletes, renames or skips. A removal on purpose is listed in `spec.md` under
+  `## Removed tests` with a reason.
+- A spec can switch on optional checks: a checklist of edge cases, coverage of the changed lines, and reruns that find
+  tests which pass by chance.
+- Large projects can name a command for the tests near a change. Each slice then runs those, and review and CI run
+  everything.
+- Fixed: on rare occasions Python ran the unbroken code during `can-fail`, so a good test looked as if it noticed nothing.
+- **Note for changes in progress:** a spec that is not merged yet needs breaks for its new tests as well. Settings files stay
+  valid as they are.
+
 ## 0.5.0 - 2026-12-21
 
 - Every question comes in Claude Code's question dialog (AskUserQuestion): pick an option, or choose "Other" and type

@@ -76,7 +76,19 @@ over. Then ask, and wait for the answers.
 
 **Round one always settles the frame:** what is out of scope, whether they want the smallest change or a fuller one,
 the lane, and which existing behaviour must stay exactly as it is (your proposals for `[preserve]`, taken from the
-tests you found).
+tests you found). It also asks which optional checks to switch on, with your recommendation by risk, such as money,
+personal data, or code that is hard to undo:
+
+- `checklist`: the spec answers seven kinds of edge cases, each with a scenario or a reason
+- `coverage`: review measures how many of the changed lines the tests run through. Offer it only if
+  `specs/config.json` has a `coverage` command
+- `flaky`: each slice runs its tests several more times to find those that pass by chance
+
+Write the choice under the lane as `**Checks**: checklist, flaky`. Without the line, none is on. If four questions are not
+enough for round one, ask the rest in a second call at once.
+
+**Behaviour without a test.** When existing behaviour that will change has no test, propose a `[preserve]` scenario for
+what must stay, so that a test protects it before the code is touched.
 
 **Later rounds follow the consequences.** Walk through the change as its user and look for what nobody has decided yet:
 nothing there, very much there, done twice, done by two people at once, not allowed, interrupted halfway, old data,

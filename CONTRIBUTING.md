@@ -7,8 +7,9 @@ you expected and what happened, and leave out anything private.
 
 - The reasons behind the design are in [docs/architecture/SAD.md](docs/architecture/SAD.md). Section 9 lists the decisions
   and what was rejected.
-- ctlpnv stays small and general: no built-in language, test tool, CI system or industry standard. The gate is one Python
-  file with the standard library only and at most 1,000 lines.
+- ctlpnv stays small and general: no built-in language, test tool, CI system or industry standard. The gate is two
+  Python files with the standard library only and at most 1,000 lines each: `gate.py` decides, `proof.py` runs tests and
+  replaces code for a moment.
 - Rules that must hold belong in the gate, with a test. Skills hold what needs judgement.
 
 ## Try it out

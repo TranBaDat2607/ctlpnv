@@ -1,0 +1,23 @@
+{
+  "tests": {
+    "slice": ["python3", "-m", "pytest", "-q", "--junitxml={report}", "{files}"],
+    "all": ["python3", "-m", "pytest", "tests", "-q", "--junitxml={report}"]
+  },
+  "files": {
+    "tests": ["tests/**", "evals/**", "*.test.ts"],
+    "exempt": [
+      "docs/**",
+      "README.md",
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES",
+      ".github/ISSUE_TEMPLATE/**",
+      ".claude-plugin/icon.png"
+    ],
+    "dependencies": []
+  },
+  "target": "main",
+  "missing_spec": "report",
+  "pace": "slice"
+}

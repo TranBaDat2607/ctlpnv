@@ -88,6 +88,8 @@ def test_citation_into_code_that_the_change_removed(project):
     project.approve()
     project.write("src/shop.py", "def total(prices):\n    return sum(prices)\ndiscount = lambda p: p * 0.9\n")
     project.write("tests/test_shop.py", c.TESTS_NEW)
+    entry = {"scenario": "US1/AC1", "file": "src/shop.py", "old": "p * 0.9", "new": "p * 0.8", "what": "wrong discount"}
+    project.write("specs/007-discount/tasks.md", f"{c.TASKS}\n## Breaks\n\n- {json.dumps(entry)}\n")
     verify(project, ok=True)
 
 
@@ -131,5 +133,6 @@ def test_same_path_in_javascript(tmp_path):
     p.gate("red", "S1", ok=True)
     p.write("src/shop.js", total + "export function discount(price) {\n  return price * 0.9;\n}\n")
     p.gate("green", "S1", ok=True)
+    p.record_break(("src/shop.js", "price * 0.9", "price * 0.8"))
     p.gate("done", "S1", ok=True)
     verify(p, ok=True)

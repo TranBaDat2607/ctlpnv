@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.15.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
-| Date | 2026-12-20 |
+| Status | **Draft 0.16.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Date | 2026-12-22 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
 | Plugin name | `ctlpnv`. Commands appear here without the prefix, so `grill` means `/ctlpnv:grill`. |
@@ -160,7 +160,7 @@ flowchart LR
 | Right behaviour | One short spec per change in Spec Kit's format, with testable scenarios. Open questions block approval, which covers the spec and the plan. | [ADR-2](#adr-2-one-spec-per-change-frozen-at-merge), [ADR-8](#adr-8-spec-kit-is-the-reference-format-not-a-dependency), [ADR-13](#adr-13-one-approval-after-the-plan) |
 | Trustworthy evidence | A script runs the tests and records the result. CI proves again that the new tests fail on the old code. | [ADR-1](#adr-1-instructions-guide-a-script-decides), [ADR-4](#adr-4-ci-re-proves-red-against-the-old-code), [ADR-17](#adr-17-tests-are-the-proof) |
 | Proportionate effort | Two lanes, small and full, plus file types that are exempt. | [ADR-6](#adr-6-two-lanes) |
-| Adaptability | Ten skills, one agent, one gate script, plain files. | [ADR-5](#adr-5-one-python-script-standard-library-only) |
+| Adaptability | Ten skills, one agent, one gate script, plain files. | [ADR-5](#adr-5-one-python-program-standard-library-only) |
 
 ### 4.3 What is taken from existing approaches
 
@@ -227,7 +227,7 @@ flowchart TB
 | Review agent | Read-only criticism from a fresh context | `agents/spec-critic.md` |
 | `/code-review` (part of Claude Code, not of the plugin) | Finds bugs and broken project rules in the diff | Built in |
 | Hooks | Connect Claude Code events to the gate script | `hooks/hooks.json` |
-| Gate script | Decide, run tests, record evidence, verify | `scripts/gate.py` |
+| Gate script | Decide, run tests, record evidence, verify | `scripts/gate.py` for commands, hooks and specs; `scripts/proof.py` for running tests and replacing code |
 | Update command | `/ctlpnv-update`: refreshes the marketplace, updates the plugin with Claude Code's own commands and shows the changelog. Runs in code, without the model, and touches neither the gate nor the project | `hooks/update.ts` |
 | Project configuration | Test command, linter command, file patterns, dependency files, pace | `specs/config.json` in the project |
 | Spec folders | Spec, plan, tasks, approval and evidence for each change; the design, if there was a design task | `specs/<number>-<short-name>/` in the project |
@@ -270,8 +270,9 @@ The findings of the two stay separate in `summary.md`, so good style cannot hide
 | `red <slice>` | `build` | Run the slice's tests before the code changes. Tests for `new` scenarios must **not** pass; tests for `preserve` scenarios must pass |
 | `green <slice>` | `build` | Run the same, unchanged tests; succeed only if they all pass |
 | `can-fail <scenario>` | `build` | Break the behaviour for a moment, require the test to fail, restore the code (8.15). For `preserve` scenarios, and for `new` ones that an earlier slice already brought (6.5) |
+| `break <scenario>` | `build` | After green: break the new code for a moment, require a test of the scenario to fail, restore the code, and write the break into `tasks.md` (8.15) |
 | `check-setup` | `setup` | Run the full suite and the linter with the new settings, and list the files by kind, so that mistakes in the patterns are seen |
-| `done <slice>` | `build` | Run the full suite and the project's linter after refactoring, and close the slice |
+| `done <slice>` | `build` | Run the full suite, or the project's command for nearby tests, and the linter; repeat the tests if the spec asks for `flaky`; try the breaks again that this slice could have affected; close the slice |
 | `status` | Any skill, developer | Show the current state and the next permitted step |
 | `verify` | CI | Repeat the checks independently (see 6.4) |
 
@@ -316,6 +317,7 @@ The settings in `specs/config.json`, here for a Python project:
 - Commands are lists, so no shell is involved. `{report}` becomes the path of the XML report, `{files}` the test files of the slice. For tools that expect something else there are `{dirs}` (their folders) and `{stems}` (their names without ending). Tools with a fixed report location name it in `tests.report`, such as `target/surefire-reports/*.xml`.
 - Every file that matches no pattern is production code. A forgotten pattern therefore makes the gate stricter, not weaker.
 - `missing_spec` is `report` during the pilot and `block` afterwards.
+- Optional: `tests.near`, a command for the tests near a change, where `{changed}` stands for the changed files; `coverage` with `command`, `floor` and `report`; `flaky` with `reruns` and `max`; `verify` with `"compare": false` to switch off the comparison with the old tests.
 
 Files marked `*` use Spec Kit's names and locations. Spec Kit's further files (`research.md`, `data-model.md`, `contracts/`, `quickstart.md`) are written only when a change needs them.
 
@@ -457,8 +459,12 @@ sequenceDiagram
     T-->>G: all pass
     G->>G: fingerprints unchanged, so record green
     C->>C: refactor
+    C->>G: break US1/AC1
+    G->>T: run the scenario's tests on broken code
+    T-->>G: a test fails
+    G->>G: restore the code, write the break into tasks.md
     C->>G: done S1
-    G->>T: full test suite and linter
+    G->>T: full test suite and linter, breaks again
     C->>D: brief: new behaviour, flow, reason, what could break
 ```
 
@@ -476,6 +482,9 @@ CI does not read `evidence.jsonl` to decide. It works the result out again:
 4. **On the old code** (the merge base, with only the pull request's test files added): tests for `new` scenarios do not pass; tests for `preserve` scenarios pass.
 5. **On the new code:** all of them pass.
 6. The project's linter passes, if one is configured.
+7. **Every break in `tasks.md`** still applies, replaces only lines that this change touched, and is noticed by a test of its scenario. Every test of a `new` scenario notices at least one.
+8. **No test is gone.** The test files that the change modified or deleted run in their old version on the merge base and in their new version now, with the same command. A test that ran there and is missing or skipped now fails the check, unless `spec.md` lists it under `## Removed tests` with a reason. The project can switch this comparison off.
+9. If the spec asks for `coverage`: the changed lines that the tests run through, from a Cobertura XML report. It fails only below a floor in the settings.
 
 The report also lists changed dependency files, so that the reviewer sees a new library even if it was added through a shell command.
 
@@ -835,6 +844,13 @@ Before asking, the agent writes down the expected answer with its citations, so 
 
 The agent could choose a break that is too obvious, so the brief says in plain words what was broken. CI does not repeat this check.
 
+**Tests for new behaviour must be able to fail as well.** Such a test fails on the old code, but perhaps only because a function does not exist there. A test that calls the function and checks nothing would pass every other step. Therefore, after green, `gate.py break` breaks the *new* code, and each test of a `new` scenario must notice at least one break.
+
+- Only lines that this change touched may be replaced, or those next to a deletion. A deleted file is brought back.
+- The gate writes each break into `tasks.md`, as file, old text and new text. CI reads only that and works the result out again.
+- `done` repeats the breaks of its slice, and those whose code file or test files changed since they were last noticed. `verify` repeats all.
+- Limit: a break that makes the code crash is noticed even by a test without a check. The brief asks for a wrong result instead, and `review` lists every break for the developer.
+
 **Throwaway checks before the plan.** In the full lane, `plan` tries out at most three assumptions on which the plan depends and which could be wrong. The code for it lives in a temporary folder outside the repository, never touches production systems or data, and is deleted afterwards. `plan.md` keeps what was run and the result. If an assumption fails, the plan changes before the developer sees it, or the question goes back to them.
 
 **Findings.** `review` explains each finding as behaviour, for example "if two users export at once, one of them gets an empty file". The developer chooses:
@@ -903,10 +919,10 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 - **Alternatives:** Trust `evidence.jsonl`; check commit order (easily broken by squashing or rebasing); mutation testing (stronger, but much slower).
 - **Consequences:** Robust and independent of developer machines. The script puts the old code back for one run and then restores the new one, so one checkout is enough. In compiled languages, a test that does not compile on the old code counts as "not passing", which is weaker evidence.
 
-### ADR-5: One Python script, standard library only
+### ADR-5: One Python program, standard library only
 
 - **Context:** The same code must run on laptops and in CI without downloads (OC-4).
-- **Decision:** A single Python 3 program with no third-party packages. Configuration is JSON, which the standard library can read.
+- **Decision:** A single Python 3 program with no third-party packages, in two files of at most 1,000 lines: `gate.py` with the commands, the hooks and the reading of specs, and `proof.py` with everything that runs tests or replaces code. `gate.py` builds on `proof.py`, never the other way round. Configuration is JSON, which the standard library can read.
 - **Alternatives:** Node.js (equally plausible where it is installed); a compiled binary (no runtime needed, but harder to read, sign and adapt); shell scripts (poor on Windows).
 - **Consequences:** Easy to audit. Python must be present on every machine ([Q3](#113-open-questions)).
 
@@ -1079,7 +1095,7 @@ Targets are proposals. Adjust them after the pilot.
 | ID | Situation | Expected result |
 |---|---|---|
 | QS-1 | A reviewer asks the author about a change made with the plugin | The author explains purpose, approach and main risk without asking the AI (spot check: 9 of 10 changes) |
-| QS-2 | A new maintainer reads the plugin | Understands all skills and the gate script within half a day; `gate.py` stays below 1,000 lines |
+| QS-2 | A new maintainer reads the plugin | Understands all skills and the gate script within half a day; `gate.py` and `proof.py` stay below 1,000 lines each |
 | QS-3 | A spec still contains an open clarification marker | Approval is refused in 100% of cases |
 | QS-4 | A pull request has a scenario without a test | CI fails and names the scenario |
 | QS-5 | Claude edits production code before red | The edit is denied and the reason names the next step |
@@ -1138,7 +1154,9 @@ Targets are proposals. Adjust them after the pilot.
 - Old specs are not linked to later changes that replace them.
 - Knowledge between changes stays on each developer's machine. There is no shared glossary or decision record beyond the specs (ADR-12).
 - Test tools without JUnit XML output are not supported.
-- `can-fail` runs only on the developer's machine; CI does not repeat it.
+- `can-fail` runs only on the developer's machine; CI does not repeat it. Breaks of the new code are repeated.
+- Tests are told apart by the class name and name in the report. If a tool gives tests of different files the same class name, a deleted test with a twin of the same name goes unnoticed.
+- A test that is skipped through a shared settings file, and not in its own file, goes unnoticed.
 - If a test for existing behaviour is changed while a slice is open, its `can-fail` proof from before the change still counts. The developer is asked before such an edit.
 - `done` requires the whole suite to pass. A project whose suite already fails must repair or exclude those tests first.
 - Windows is not supported yet.
