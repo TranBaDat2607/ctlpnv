@@ -31,3 +31,25 @@ jobs:
           python3 -m pytest tests -q -n auto
           --splits 6 --group ${{ matrix.part }}
           --splitting-algorithm least_duration --durations-path tests/durations.json
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # Pinned: a new version brings new rules, and those should not turn an unrelated change red
+      - run: python3 -m pip install ruff==0.17.6
+      - run: ruff check . --output-format github
+  # Claude Code reads the plugin as it does for users. Needs no login.
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+      # Without --strict, a misspelt hook event or manifest field only gives a warning
+      - run: claude plugin validate . --strict
+      - run: claude plugin test .
