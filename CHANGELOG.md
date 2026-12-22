@@ -17,6 +17,7 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
 - `check-setup` also tries the coverage command, and shows its output when it writes no usable report.
 - Fixed: a file that became a folder, or a moved submodule, stopped `verify` and blocked every later command.
 - Fixed: on rare occasions the gate missed a change that kept the size of a file and came right after a checkout.
+- Fixed: tests listed with their class or group, such as `file::TestClass::test_name`, were not found.
 - **Note for changes in progress:** a spec that is not merged yet needs breaks for its new tests as well. Settings files stay
   valid as they are.
 

@@ -410,7 +410,7 @@ def cmd_red(repo: Repo, slice_id: str) -> str:
                         f"`{GATE} can-fail {test.scenario} --file <code file> --old <text> --new <text> --what <what is broken>`")
     tree = spec.last(slice_id, "red")[1]["tree"] if again else repo.snapshot()
     start = old_code(repo, tree, repo.snapshot()) if again else {}
-    states, output = run_before(repo, [(test, spec.must_pass_before(part, test)) for test in part.tests], start)
+    states, output = run_before(repo, [(test, spec.must_pass_before(part, test)) for test in part.tests], start, tree)
     wrong = []
     for test in part.tests:
         state = states[test.id]
@@ -467,7 +467,7 @@ def cmd_done(repo: Repo, slice_id: str) -> str:
         raise GateError(f"No green is recorded after red. Run `{GATE} green {slice_id}` first.")
     near, replayed, notes = "near" in repo.config["tests"], "", []
     if near:
-        wrong, note = run_near(repo, part.tests, change_base(repo))
+        wrong, note = run_near(repo, part.tests, target_base(repo) or "HEAD")
         notes += [note] if note else []
         notes.append("the full suite runs at review")
     else:
@@ -540,7 +540,7 @@ def cmd_break(repo: Repo, entry: dict) -> str:
     if not tests:
         raise GateError(f"No slice that has started lists a test of {scenario}")
     check_listed(repo, tests)
-    tree, base = repo.snapshot(), change_base(repo)
+    tree, base = repo.snapshot(), break_base(spec)
     noticed, problem = try_break(repo, entry, broken_code(repo, base, tree, entry), tests, base)
     problem = problem or fails_anyway(repo, tests)
     if problem:
@@ -554,14 +554,19 @@ def cmd_break(repo: Repo, entry: dict) -> str:
             f"{spec.relative('tasks.md')}{replaced_text}.\n{next_step(spec)}")
 
 
-def change_base(repo: Repo) -> str:
+def break_base(spec: Spec) -> str:
+    """The state before the change. On the target branch itself, a commit would move the merge base past the new code."""
+    repo = spec.repo
+    branch = (repo.git("symbolic-ref", "--short", "-q", "HEAD", check=False) or b"").decode().strip()
+    if branch == repo.config.get("target", "main"):
+        return next((entry["tree"] for entry in spec.evidence if entry["event"] == "red"), "HEAD")
     return target_base(repo) or "HEAD"
 
 
 def try_break(repo: Repo, entry: dict, broken: dict[str, bytes | None], tests: list[Test],
               base: str) -> tuple[list[str], str]:
     """The tests that fail under a break, and what is wrong with it. An error is no proof, only a failure is."""
-    states, results = run_broken(repo, broken, tests, base)
+    states, results = run_broken(repo, broken, tests, base if entry.get("restore") else None)
     noticed = [name for name, state in states.items() if state == "failed"]
     if noticed:
         return noticed, ""
@@ -600,7 +605,7 @@ def replay_breaks(spec: Spec, part: Slice) -> tuple[list[str], str]:
     and what was done.
     """
     needed, seen, wrong, replayed, waiting = spec.new_tests(part), set(), [], 0, 0
-    own, base, tree = {test.scenario for test in part.tests}, change_base(spec.repo), spec.repo.snapshot()
+    own, base, tree = {test.scenario for test in part.tests}, break_base(spec), spec.repo.snapshot()
     ran = {test.id for test in part.tests}  # `done` has just seen these pass
     for entry in spec.breaks():
         if entry["scenario"] not in own and spec.still_noticed(entry):
@@ -918,7 +923,7 @@ def verify_old_code(repo: Repo, old: str, tests: list[tuple[Spec, Test]]) -> lis
         except GateError as error:
             return [f"{spec.folder}: {error}"]
     pairs = [(test, spec.scenarios[test.scenario] == "preserve") for spec, test in tests]
-    states, _ = run_before(repo, pairs, old_code(repo, old, "HEAD"))
+    states, _ = run_before(repo, pairs, old_code(repo, old, "HEAD"), old)
     wrong = []
     for spec, test in tests:
         state, kind = states[test.id], spec.scenarios[test.scenario]
@@ -950,7 +955,8 @@ def main() -> int:
     broken.add_argument("--file", required=True, help="the file with the new code to break for a moment")
     broken.add_argument("--old", help="text on lines that this spec changed, occurring exactly once in the file")
     broken.add_argument("--new", help="what to put there instead, so that the result is wrong")
-    broken.add_argument("--restore", action="store_true", help="instead of --old and --new: bring a deleted file back")
+    broken.add_argument("--restore", action="store_true", help="instead of --old and --new: bring back the old "
+                        "version of a deleted or changed file")
     broken.add_argument("--what", required=True, help="what is broken, in plain words")
     commands.add_parser("verify").add_argument("--base", required=True, help="the target branch, such as origin/main")
     args = parser.parse_args()

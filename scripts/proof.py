@@ -213,12 +213,12 @@ def recover(repo: Repo) -> None:
 
 @contextlib.contextmanager
 def replaced(repo: Repo, new: dict[str, bytes | None], base: str | None = None):
-    """`base` is where files that do not exist now come from; a program among them can then be run."""
+    """`base` is the earlier state the files come from, if they do; they then get their file mode from there as well."""
     if not new:
         yield
         return
-    back = [path for path, data in new.items() if base and data is not None and not repo.path(path).exists()]
-    modes = {path: 0o755 for path in back if repo.mode(base, path) == "100755"}
+    kept = {path: repo.mode(base, path) for path, data in new.items() if base and data is not None}
+    modes = {path: {"100755": 0o755, "100644": 0o644}.get(mode) for path, mode in kept.items()}
     save_for_restore(repo, new)
     try:
         write_files(repo, new, modes)
@@ -263,7 +263,7 @@ def changed_lines(repo: Repo, base: str, tree: str, path: str, beside_deletions:
     Everything that a personal Git setting could change is fixed here, so that every machine and CI agree.
     """
     diff = repo.git("diff", "-U0", "--inter-hunk-context=0", "--diff-algorithm=myers", "--indent-heuristic", "--no-color",
-                    "--no-ext-diff", "--no-textconv", "--no-renames", base, tree, "--", f":(literal){path}")
+                    "--text", "--no-ext-diff", "--no-textconv", "--no-renames", base, tree, "--", f":(literal){path}")
     lines: set[int] = set()
     for hunk in re.finditer(rb"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", diff, flags=re.M):
         first, count = int(hunk[1]), int(hunk[2] or 1)
@@ -280,8 +280,10 @@ def broken_code(repo: Repo, base: str, tree: str, entry: dict) -> dict[str, byte
         raise GateError(f"A break may only change production and dependency files of this project, not {path}")
     if entry.get("restore"):
         old = repo.at(base, path)
-        if file.exists() or old is None:
-            raise GateError(f"{path} is not a file that this spec deleted, so it cannot be brought back")
+        if old is None or path not in repo.changed(base, tree):
+            raise GateError(f"{path} is not a file that this spec deleted or changed, so it cannot be brought back")
+        if not replaceable(repo, base, path):
+            raise GateError(f"{path} cannot be brought back, because a folder, a link or a file is in its place now")
         return {path: old}
     if not file.is_file():
         raise GateError(f"{path} does not exist. If this spec deleted it, use `--restore` in place of `--old` and `--new`")
@@ -296,7 +298,9 @@ def broken_code(repo: Repo, base: str, tree: str, entry: dict) -> dict[str, byte
     return broken
 
 
-def run_broken(repo: Repo, broken: dict[str, bytes | None], tests: list[Test], base: str) -> tuple[dict[str, str], Results]:
+def run_broken(repo: Repo, broken: dict[str, bytes | None], tests: list[Test],
+               base: str | None) -> tuple[dict[str, str], Results]:
+    """`base` is given if the break brings an old version back."""
     with replaced(repo, broken, base):
         results = run_tests(repo, "slice", test_files(tests))
     return {test.id: results.status(test) for test in tests}, results
@@ -314,15 +318,23 @@ def fails_anyway(repo: Repo, tests: list[Test]) -> str:
 
 # ------------------------------------------------------------------ running tests
 
+# One part between `::`. Inside brackets, `::` belongs to the name, as in `test_x[a::b]` or `handles [a::b] well`.
+NAME_PART = re.compile(r"""(?:^|::)((?:
+    \[(?:[^\[\]]|\[[^\[\]]*\])*\] | \((?:[^()]|\([^()]*\))*\)   # brackets that are closed again
+    | (?<=[^\s:])(?:\[.*?\]|\(.*?\))(?=::|$)                    # a case with a single bracket in it, `test_x[a[::b]`
+    | (?!::).
+    )*)""", flags=re.X)
+
+
 class Test:
-    """One test of one scenario, as listed in tasks.md: `path/to/file::test name`."""
+    """One test of one scenario, as listed in tasks.md: `path/to/file::test name`, perhaps `file::TestClass::test name`."""
 
     def __init__(self, scenario: str, identifier: str):
         self.scenario, self.id = scenario, identifier
         self.file, _, rest = identifier.partition("::")
-        middle = re.findall(r"(?:(?<=[^\s:])(?:\[.*?\]|\(.*?\))(?=::|$)|(?!::).)+", rest)  # `test_x[a::b]` is one name
-        self.group = middle[0] if len(middle) > 1 else ""
-        self.name = middle[-1] if middle else ""
+        parts = NAME_PART.findall(rest)
+        self.group = parts[0] if len(parts) > 1 else ""
+        self.name = parts[-1]
 
 
 class Results:
@@ -478,14 +490,15 @@ def without_new_tests(repo: Repo, tests: list[tuple[Test, bool]]) -> dict[str, b
             if not must_pass and test.file not in shared and repo.path(test.file).is_file()}
 
 
-def run_before(repo: Repo, tests: list[tuple[Test, bool]], start: dict[str, bytes | None]) -> tuple[dict, str]:
-    """Run tests against the code before the change. `True` marks a test that must pass there."""
+def run_before(repo: Repo, tests: list[tuple[Test, bool]], start: dict[str, bytes | None],
+               base: str) -> tuple[dict, str]:
+    """Run tests against the code before the change, `start`, which comes from `base`. `True` marks a test that must pass."""
     states, output = {}, []
     for wanted in (False, True):
         group = [test for test, must_pass in tests if must_pass == wanted]
         if not group:
             continue
-        with replaced(repo, {**start, **(without_new_tests(repo, tests) if wanted else {})}):
+        with replaced(repo, {**start, **(without_new_tests(repo, tests) if wanted else {})}, base):
             results = run_tests(repo, "slice", test_files(group))
         states.update({test.id: results.status(test) for test in group})
         output.append(results.tail())
@@ -612,8 +625,11 @@ class Coverage:
         self.unmeasured: list[str] = []
 
 
-def run_coverage(repo: Repo) -> dict[str, dict[int, bool]]:
-    """Run the coverage command. For each file of the project in its report: the executable lines, and whether they ran."""
+def run_coverage(repo: Repo) -> dict[str, dict[int, bool] | None]:
+    """Run the coverage command. For each file of the project in its report: the executable lines, and whether they ran.
+
+    None stands for a file whose lines cannot be told from those of a file with the same name.
+    """
     settings = repo.config["coverage"]
     found, code, output = run_with_report(repo, settings["command"], settings.get("report"), "the coverage command needs "
                                           "`{report}`, or `coverage.report` must name the XML files", {}, read_coverage)
@@ -621,14 +637,42 @@ def run_coverage(repo: Repo) -> dict[str, dict[int, bool]]:
     if not found or None in found:
         raise GateError(f"the coverage report is missing or cannot be read, so the coverage is not known. {ended}")
     lines: dict[str, dict[int, bool]] = {}
-    for sources, name, hits in (entry for entries in found for entry in entries):
-        path = resolve_source(repo, sources, name)
-        if path:
-            known = lines.setdefault(path, {})  # also for a file without executable lines
-            known.update({number: hit or known.get(number, False) for number, hit in hits.items()})
-    if not any(lines.values()):
+    unclear: set[str] = set()
+    for entries in found:
+        named: dict[tuple[str, ...], list[dict[int, bool]]] = {}
+        for sources, name, hits in entries:
+            named.setdefault(tuple(resolve_source(repo, sources, name)), []).append(hits)
+        for paths, parts in named.items():
+            for path, hits in zip(which_files(repo, paths, parts), parts):
+                if path:
+                    known = lines.setdefault(path, {})  # also for a file without executable lines
+                    known.update({number: hit or known.get(number, False) for number, hit in hits.items()})
+                else:
+                    unclear.update(paths)
+    if not any(lines.values()) and not unclear:
         raise GateError(f"the coverage report names no file of this project, so the coverage is not known. {ended}")
-    return lines
+    return {**lines, **dict.fromkeys(unclear)}
+
+
+def which_files(repo: Repo, paths: tuple[str, ...], parts: list[dict[int, bool]]) -> list[str | None]:
+    """The file that each part of a report means, if all of them have the same name; None if that is not clear.
+
+    A part means the only file that has all its lines, or the only one left after the other parts are settled. The
+    latter needs one part per file at most: some tools report a file in several parts.
+    """
+    if len(paths) < 2:
+        return [paths[0] if paths else None] * len(parts)
+    texts = {path: repo.path(path).read_bytes().split(b"\n") for path in paths}
+    fits = [{path for path, text in texts.items()
+             if all(0 < number <= len(text) and text[number - 1].strip() for number in hits)} for hits in parts]
+    settled: set[str] = set()
+    while len(parts) <= len(paths):
+        new = {next(iter(fit)) for fit in fits if len(fit) == 1} - settled
+        if not new:
+            break
+        settled |= new
+        fits = [fit if len(fit) == 1 else fit - settled for fit in fits]
+    return [next(iter(fit)) if len(fit) == 1 else None for fit in fits]
 
 
 def measure_coverage(repo: Repo, base: str, code: list[str]) -> Coverage:
@@ -637,6 +681,9 @@ def measure_coverage(repo: Repo, base: str, code: list[str]) -> Coverage:
     result, endings = Coverage(), {pathlib.PurePosixPath(path).suffix for path in lines}
     for path in code:
         changed = changed_lines(repo, base, "HEAD", path, beside_deletions=False)
+        if path in lines and lines[path] is None:
+            result.unmeasured.append(path)
+            continue
         if path in lines:
             hits = {number: hit for number, hit in lines[path].items() if number in changed}
         elif pathlib.PurePosixPath(path).suffix in endings:
@@ -670,13 +717,15 @@ def read_coverage(file: pathlib.Path) -> list[tuple[list[str], str, dict[int, bo
         return None
 
 
-def resolve_source(repo: Repo, sources: list[str], name: str) -> str | None:
+def resolve_source(repo: Repo, sources: list[str], name: str) -> list[str]:
+    """The files of the project with this name in the source folders, or else in the project's own folder."""
     root = repo.root.resolve()
-    for source in [*sources, ""]:
-        file = (root / source / name).resolve()
-        if file.is_file() and root in file.parents:
-            return file.relative_to(root).as_posix()
-    return None
+    for folders in (sources, [""]):
+        files = [(root / folder / name).resolve() for folder in folders]
+        found = {file.relative_to(root).as_posix() for file in files if file.is_file() and root in file.parents}
+        if found:
+            return sorted(found)
+    return []
 
 
 def line_ranges(numbers: list[int]) -> str:

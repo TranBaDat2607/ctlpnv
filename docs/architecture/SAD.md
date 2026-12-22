@@ -484,7 +484,7 @@ CI does not read `evidence.jsonl` to decide. It works the result out again:
 6. The project's linter passes, if one is configured.
 7. **Every break in `tasks.md`** still applies, replaces only lines that this change touched, and is noticed by a test of its scenario. Every test of a `new` scenario notices at least one.
 8. **No test is gone.** The test files that the change modified or deleted run in their old version on the merge base and in their new version now, with the same command. A test that ran there and is missing or skipped now fails the check, unless `spec.md` lists it under `## Removed tests` with a reason. A changed test file that does not run on the merge base fails as well, unless it is listed there by its path. Without a spec, both follow `missing_spec`. The project can switch this comparison off.
-9. If the spec asks for `coverage`: the changed lines that the tests run through, from a Cobertura XML report. It fails only below a floor in the settings.
+9. If the spec asks for `coverage`: the changed lines that the tests run through, from a Cobertura XML report. It fails only below a floor in the settings. If a name in the report exists in several source folders, the reported lines decide which file is meant; if they do not, these files are only named.
 
 The report also lists changed dependency files, so that the reviewer sees a new library even if it was added through a shell command.
 
@@ -846,7 +846,8 @@ The agent could choose a break that is too obvious, so the brief says in plain w
 
 **Tests for new behaviour must be able to fail as well.** Such a test fails on the old code, but perhaps only because a function does not exist there. A test that calls the function and checks nothing would pass every other step. Therefore, after green, `gate.py break` breaks the *new* code, and each test of a `new` scenario must notice at least one break.
 
-- Only lines that this change touched may be replaced, or those next to a deletion. A deleted file is brought back.
+- Only lines that this change touched may be replaced, or those next to a deletion. For a deleted file, or a change without a changed line such as the file mode, the old version is brought back.
+- What the change touched is measured from the merge base; for work directly on the target branch, from the state at the first `red` of the spec.
 - The tests must pass again on the restored code. A test that fails anyway proves nothing about the break.
 - A break whose scenario was dropped, or is `preserve` now, is refused until its line is deleted from `tasks.md`.
 - The gate writes each break into `tasks.md`, as file, old text and new text. CI reads only that and works the result out again.
