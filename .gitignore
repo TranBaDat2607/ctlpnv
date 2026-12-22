@@ -7,3 +7,5 @@ evals/results/
 # Written by Claude Code beside a plugin it loads
 .claude-plugin/types/
 tsconfig.json
+# The specs of this project stay on the machine of the developer
+specs/
