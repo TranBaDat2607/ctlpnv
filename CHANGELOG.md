@@ -3,7 +3,7 @@
 Versions follow [semantic versioning](https://semver.org). A change that makes a gate stricter is a major version, from
 1.0.0 on.
 
-## Unreleased
+## 0.6.0 - 2026-12-23
 
 - New command `/ctlpnv:analyse`: investigates an existing architecture with you, from a design document or a codebase. It
   works out how the structure serves its functions, and backs each statement with a source or a measurement.
