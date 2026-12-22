@@ -19,9 +19,9 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # `python3 -I` leaves this folder out
 from proof import (  # noqa: E402, F401
-    CONFIG, STATE, GateError, Repo, Test, break_once, broken_code, check_listed, compare_tests, content, fingerprint,
-    line_ranges, measure_coverage, old_code, recover, replaced, run_again, run_before, run_broken, run_near, run_suite,
-    run_tests, save_for_restore, target_base, test_files, without_new_tests)
+    CONFIG, STATE, GateError, Repo, Test, break_once, broken_code, check_listed, compare_tests, content, fails_anyway,
+    fingerprint, line_ranges, measure_coverage, old_code, recover, replaced, run_again, run_before, run_broken,
+    run_coverage, run_near, run_suite, run_tests, save_for_restore, target_base, test_files, without_new_tests)
 
 CONSTITUTION = ".specify/memory/constitution.md"
 CHECKS = ("checklist", "coverage", "flaky")  # what a spec can switch on
@@ -240,13 +240,18 @@ class Spec:
                    for entry in self.evidence)
 
     def started_tests(self, scenario: str) -> list[Test]:
-        """The tests of a scenario that exist by now; those of later slices may not be written yet."""
+        """The tests of a [new] scenario that exist by now; those of later slices may not be written yet."""
         return [test for name, part in self.slices.items() if self.last(name, "red")[1]
-                for test in part.tests if test.scenario == scenario]
+                for test in self.tests_to_break(part) if test.scenario == scenario]
+
+    def tests_to_break(self, part: Slice) -> list[Test]:
+        return [test for test in part.tests if self.scenarios.get(test.scenario) == "new"]
 
     def new_tests(self, part: Slice) -> list[Test]:
-        """The tests that need a break. Those of a refactoring have theirs from the slice that brought them."""
-        return [] if part.refactor else [test for test in part.tests if self.scenarios.get(test.scenario) == "new"]
+        """The tests that need a break. In a refactoring, those of earlier slices have theirs already."""
+        parts = list(self.slices.values())
+        earlier = {test.id for other in parts[:parts.index(part)] for test in other.tests} if part.refactor else set()
+        return [test for test in self.tests_to_break(part) if test.id not in earlier]
 
     def without_break(self, part: Slice) -> list[Test]:
         """New tests for which no noticed break is recorded. `done` does not rely on this and tries the breaks again."""
@@ -274,9 +279,10 @@ class Spec:
         found += [f"requirement {name} has no acceptance scenario" for name in self.uncovered]
         found += [f"the optional check {name} does not exist; known are: {', '.join(CHECKS)}"
                   for name in self.checks if name not in CHECKS]
-        found += [f"the removed test `{test.id}` " + ("needs a reason after its name" if test.name
-                                                      else "is not written as `file::name` with a reason")
-                  for test, reason in self.removed if not test.name or not reason]
+        found += [f"the removed test `{test.id}` " + ("needs a reason after its name" if test.name else
+                                                      "is not written as `file::name`, or as the path of a file, with a reason")
+                  for test, reason in self.removed if not reason or not (
+                      test.name or self.repo.path(test.file).is_file() or old and self.repo.mode(old, test.file))]
         found += self.edge_case_problems() if "checklist" in self.checks else []
         if not self.slices:
             found.append("tasks.md is missing or has no slices (`## S1 - name`)")
@@ -482,7 +488,8 @@ def cmd_done(repo: Repo, slice_id: str) -> str:
         notes.append("coverage is measured at review")
     spec.record("done", slice=slice_id, **result)
     linter = "linter passed" if repo.config.get("lint") else "no linter is set up"
-    return "\n".join([f"{slice_id} is done: {'nearby tests' if near else 'full suite'} passed, {linter}, {replayed}.",
+    ran = "full suite" if not near else "tests of the slice" if note else "nearby tests"
+    return "\n".join([f"{slice_id} is done: {ran} passed, {linter}, {replayed}.",
                       *(f"note: {note}" for note in notes), next_step(spec)])
 
 
@@ -533,12 +540,13 @@ def cmd_break(repo: Repo, entry: dict) -> str:
     if not tests:
         raise GateError(f"No slice that has started lists a test of {scenario}")
     check_listed(repo, tests)
-    tree = repo.snapshot()
-    noticed, problem = try_break(repo, entry, broken_code(repo, change_base(repo), tree, entry), tests)
+    tree, base = repo.snapshot(), change_base(repo)
+    noticed, problem = try_break(repo, entry, broken_code(repo, base, tree, entry), tests, base)
+    problem = problem or fails_anyway(repo, tests)
     if problem:
         raise GateError(problem)
     outdated = [old for old in spec.breaks() if old["scenario"] == scenario and old != entry
-                and not spec.still_noticed(old) and try_again(repo, old, tests, change_base(repo), tree)[1]]
+                and not spec.still_noticed(old) and try_again(repo, old, tests, base, tree)[1]]
     spec.write_break(entry, outdated)
     spec.record_break(entry, noticed)
     replaced_text = f" in place of {len(outdated)} outdated" if outdated else ""
@@ -550,9 +558,10 @@ def change_base(repo: Repo) -> str:
     return target_base(repo) or "HEAD"
 
 
-def try_break(repo: Repo, entry: dict, broken: dict[str, bytes | None], tests: list[Test]) -> tuple[list[str], str]:
+def try_break(repo: Repo, entry: dict, broken: dict[str, bytes | None], tests: list[Test],
+              base: str) -> tuple[list[str], str]:
     """The tests that fail under a break, and what is wrong with it. An error is no proof, only a failure is."""
-    states, results = run_broken(repo, broken, tests)
+    states, results = run_broken(repo, broken, tests, base)
     noticed = [name for name, state in states.items() if state == "failed"]
     if noticed:
         return noticed, ""
@@ -566,13 +575,14 @@ def try_break(repo: Repo, entry: dict, broken: dict[str, bytes | None], tests: l
 def try_again(repo: Repo, entry: dict, tests: list[Test], base: str, tree: str) -> tuple[list[str], str]:
     """Like try_break, for a break that already stands in tasks.md."""
     if not tests:
-        return [], f"tasks.md holds a break of {entry['scenario']}, but no slice that has started lists a test of it."
+        return [], (f"tasks.md holds a break of {entry['scenario']}, but no slice that has started lists a test of it as "
+                    f"[new] behaviour. Delete this line under `## Breaks` in tasks.md:\n- {json.dumps(entry, ensure_ascii=False)}")
     try:
         broken = broken_code(repo, base, tree, entry)
     except GateError as error:
         noticed, problem = [], f"The break of {entry['scenario']} ({entry['what']}) no longer applies: {error}"
     else:
-        noticed, problem = try_break(repo, entry, broken, tests)
+        noticed, problem = try_break(repo, entry, broken, tests, base)
     if problem:
         problem += f"\nRecord it again: `{GATE} break {entry['scenario']} {BREAK_FORM}`"
     return noticed, problem
@@ -591,12 +601,15 @@ def replay_breaks(spec: Spec, part: Slice) -> tuple[list[str], str]:
     """
     needed, seen, wrong, replayed, waiting = spec.new_tests(part), set(), [], 0, 0
     own, base, tree = {test.scenario for test in part.tests}, change_base(spec.repo), spec.repo.snapshot()
+    ran = {test.id for test in part.tests}  # `done` has just seen these pass
     for entry in spec.breaks():
         if entry["scenario"] not in own and spec.still_noticed(entry):
             waiting += 1
             continue
         replayed += 1
-        noticed, problem = try_again(spec.repo, entry, spec.started_tests(entry["scenario"]), base, tree)
+        tests = spec.started_tests(entry["scenario"])
+        noticed, problem = try_again(spec.repo, entry, tests, base, tree)
+        problem = problem or fails_anyway(spec.repo, [test for test in tests if test.id not in ran])
         seen.update(noticed)
         if problem:
             wrong.append(problem)
@@ -679,6 +692,8 @@ def cmd_check_setup(repo: Repo) -> str:
     if wrong:
         raise GateError("The settings do not work yet:\n" + "\n".join(wrong))
     lines = [f"The full run passed and reported {len(results.cases)} test(s)."]
+    if repo.config.get("coverage", {}).get("command"):
+        lines.append(f"The coverage command works; its report names {len(run_coverage(repo))} file(s) of this project.")
     for kind in ("production", "tests", "dependencies", "exempt"):
         names = kinds.get(kind, [])
         lines.append(f"{kind}: {len(names)} files, such as {', '.join(names[:8])}" if names else f"{kind}: none")
@@ -837,7 +852,7 @@ def cmd_verify(root: pathlib.Path, base: str) -> int:
 
 def verify_breaks(spec: Spec, old: str) -> list[str]:
     """Try every break in tasks.md, whatever the local evidence says, and print those that were noticed."""
-    listed = [test for part in spec.slices.values() for test in part.tests]
+    listed = [test for part in spec.slices.values() for test in spec.tests_to_break(part)]
     seen, wrong = set(), []
     for entry in spec.breaks():
         tests = [test for test in listed if test.scenario == entry["scenario"]]
@@ -847,12 +862,11 @@ def verify_breaks(spec: Spec, old: str) -> list[str]:
             wrong.append(problem)
         else:
             print(f"break of {entry['scenario']} in {entry['file']} ({entry['what']}): noticed by {', '.join(noticed)}")
-    new = {test.id: test for test in listed if spec.scenarios[test.scenario] == "new"}
-    return wrong + asks_for_break(list(new.values()), seen)
+    return wrong + asks_for_break(list({test.id: test for test in listed}.values()), seen)
 
 
 def verify_no_test_is_gone(repo: Repo, old: str, specs: list[Spec]) -> list[str]:
-    """Tests that ran on the merge base must still run, unless the approved spec lists them as removed."""
+    """Tests that ran on the merge base must still run, unless the approved spec lists them, or their file, as removed."""
     if repo.config.get("verify", {}).get("compare") is False:
         print("note: the missing-test check did not run, because the settings switch it off.")
         return []
@@ -860,16 +874,17 @@ def verify_no_test_is_gone(repo: Repo, old: str, specs: list[Spec]) -> list[str]
     if result.empty:
         print(f"note: changed test files that hold no tests on the merge base: {', '.join(result.empty)}")
     for text in result.excused:
-        print(f"removed or skipped on purpose: {text}")
+        print(f"accepted, because spec.md lists it: {text}")
     wrong = [f"{path} could not be compared with the merge base, because it does not run there. Whether a test of it "
-             "disappeared is not known." for path in result.broken]
-    missing = [f"{name} ran before this change and is now gone or skipped. If that is intended, spec.md lists it under "
-               "`## Removed tests` with a reason." for name in result.missing]
+             "disappeared is not known. If that is accepted, spec.md lists the file under `## Removed tests` with a reason."
+             for path in result.broken]
+    wrong += [f"{name} ran before this change and is now gone or skipped. If that is intended, spec.md lists it under "
+              "`## Removed tests` with a reason." for name in result.missing]
     if specs or repo.config.get("missing_spec", "report") == "block":
-        return wrong + missing
-    for text in missing:
+        return wrong
+    for text in wrong:
         print(f"warning: {text}")
-    return wrong
+    return []
 
 
 def verify_coverage(repo: Repo, old: str, base: str, code: list[str]) -> list[str]:
@@ -877,9 +892,10 @@ def verify_coverage(repo: Repo, old: str, base: str, code: list[str]) -> list[st
     if not settings.get("command"):
         print(f"note: coverage was skipped, because the settings on {base} name no coverage command.")
         return []
-    result = measure_coverage(repo, old, [path for path in code if repo.path(path).is_file()])
-    if not result:
-        return ["the coverage report is missing or cannot be read, so the coverage is not known"]
+    try:
+        result = measure_coverage(repo, old, [path for path in code if repo.path(path).is_file()])
+    except GateError as error:
+        return [str(error)]
     if result.unmeasured:
         print(f"note: not measured: {', '.join(result.unmeasured)}")
     if not result.total:

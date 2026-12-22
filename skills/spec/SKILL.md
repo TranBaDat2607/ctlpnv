@@ -93,7 +93,7 @@ Keep what is there and add the missing parts of this form. Leave out sections th
 
 - **A test that this change deletes, renames or skips on purpose** is listed under `## Removed tests`, one per line:
   ``- `tests/test_orders.py::test_total` - replaced by test_total_rounding``. Review and CI fail for every other test that
-  disappears.
+  disappears. A changed test file that does not run on the old code is listed there by its path alone, with a reason.
 
 In the **small lane** also write `tasks.md` with a single slice:
 

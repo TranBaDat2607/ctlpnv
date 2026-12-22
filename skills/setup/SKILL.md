@@ -55,6 +55,8 @@ add-on and let the developer decide; adding a library is their choice.
 ```
 
 - Commands are lists and run without a shell, from the top folder of the repository.
+- Choose commands that really run the tests every time instead of repeating a stored result, or the gate judges code that
+  never ran. Some tools need an option for that, such as `--rerun-tasks` for Gradle.
 - `slice` runs only the given test files: `{files}` are their paths, `{dirs}` their folders, `{stems}` their names
   without ending, joined by commas. `all` runs everything.
 - `{report}` is the path of the XML report. If the tool always writes to a fixed place, leave `{report}` out and add
@@ -89,7 +91,7 @@ recommended answer and what it means in daily work. Leave out of the file what i
 ## 4. Check that it works
 
 Run `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" check-setup`, in exactly this form and with nothing before or after it: only this form
-is already permitted. Correct the settings and repeat until it passes. If existing
+is already permitted. It also tries the coverage command, if there is one. Correct the settings and repeat until it passes. If existing
 tests fail, do not exclude them on your own: show which ones, and let the developer choose between repairing and
 excluding them.
 

@@ -82,7 +82,8 @@ behaviour to be added, where it fits into the flow, and how the test will prove 
      checks nothing. Pick a mistake someone could make.
    - It may only replace lines that this spec changed, or those directly next to a deletion. For a file that this spec
      deleted, give `--restore` in place of `--old` and `--new`.
-   - The gate restores the code and writes the break into `tasks.md`, where CI reads it. Do not edit it there.
+   - The gate restores the code and writes the break into `tasks.md`, where CI reads it. Delete a line there only when the
+     gate asks for it, and change nothing else there.
    - If no test notices, the test is too weak: improve it and run `red` again.
 8. **Done.** `GATE done S1` runs the full suite, or the nearby tests if the settings name a command for them, and the
    linter if the project has one, and tries the breaks again. If a
