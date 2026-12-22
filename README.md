@@ -100,13 +100,14 @@ reviewers can read it and the next session can continue from it.
 ## What is enforced
 
 A prompt is a request, and a model can ignore it. The steps that matter are therefore checked by a
-[script](scripts/gate.py) that runs in hooks and in CI.
+[script](scripts) that runs in hooks and in CI.
 
 | Enforced by the gate | Asked of the agent |
 |---|---|
 | No production code before your approval | Asking good questions |
 | No production code before a failing test | Explaining clearly |
-| Tests for existing behaviour must notice when it is broken on purpose | Choosing sensible slices |
+| Every test must notice when the code it checks is broken on purpose | Choosing sensible slices |
+| No test disappears or is skipped without a reason in the spec | Breaking the code in a way that could really happen |
 | No approval while a question is open, or a citation points nowhere | Stopping when a decision is missing |
 
 The limits: the hooks watch Claude's edit tools, so a file written through a shell command is only noticed in CI. And a
@@ -125,7 +126,18 @@ The check needs the full Git history and your project's own tools:
     python3 "$RUNNER_TEMP/ctlpnv/scripts/gate.py" verify --base "origin/$GITHUB_BASE_REF"
 ```
 
-It runs the new tests against the **old** code. They must fail there, whatever the developer's machine has recorded.
+It runs the new tests against the **old** code. They must fail there, whatever the developer's machine has recorded. It
+also repeats every break of the new code, and compares the changed test files with their old version.
+
+### Optional checks
+
+Each spec chooses which of these it needs, and the interview recommends some by risk:
+
+| Check | What it adds |
+|---|---|
+| `checklist` | The spec answers seven kinds of edge cases, each with a scenario or a reason |
+| `coverage` | Review and CI measure how many of the changed lines the tests run through. Needs a tool that writes a Cobertura XML report |
+| `flaky` | Each slice repeats its tests to find those that pass by chance |
 
 ## Does it help?
 

@@ -45,8 +45,14 @@ them and ask whether you may commit them on this branch. Wait for the answer.
 ## 2. Repeat the checks
 
 Run `GATE verify --base <target>`. It repeats what CI will do: the new tests fail on the old code, all tests pass on the
-new code. If it says that ctlpnv is not set up on the target branch, run `GATE check-setup` instead, which runs the full
-suite, and say that CI can only check this after the settings have been merged.
+new code, every break in `tasks.md` is noticed, and no test has disappeared that `spec.md` does not list. With `coverage`
+on, it measures the changed lines. Report what it notes about removed tests and uncovered lines too. If it says that ctlpnv is not set up on the target branch, run
+`GATE check-setup` instead, which runs the full suite, and say that CI can only check this after the settings have been
+merged.
+
+List every break under `## Breaks` in `tasks.md` for the developer: the scenario, what it changed in the code, and which
+test noticed it. Point out a break that only makes the code crash, because that is noticed even by a test that checks
+nothing.
 
 If something fails, report it as the first finding and go on.
 
@@ -121,6 +127,8 @@ When nothing is left to fix, write `summary.md` in the spec folder, one page at 
 ## For the reviewer
 
 - <changed libraries, settings, and what no test can show>
+- <tests removed or skipped on purpose, with the reason; the coverage of the changed lines if it was measured; flaky tests
+  and how often they passed, from the `done` entries in `evidence.jsonl`>
 ```
 
 Take everything from the files; claim nothing that was not checked in this review. Run `GATE cites <the summary file>`.

@@ -76,6 +76,24 @@ Keep what is there and add the missing parts of this form. Leave out sections th
 - **Requirements** say what, not how. Each is named in at least one scenario, in brackets at its end.
 - Every answer in Clarifications that affects behaviour appears in a scenario or a requirement.
 - What must be fast, large or secure gets a number.
+- **Optional checks** stand under the lane if the developer switched any on: `**Checks**: checklist, coverage, flaky`.
+- **With `checklist` on**, add `## Edge cases` with exactly these seven lines, each with a scenario or a reason:
+
+  ```markdown
+  ## Edge cases
+
+  - boundary values: US1/AC3
+  - empty, one and many: US1/AC4, US1/AC5
+  - invalid input: US1/AC6
+  - failure halfway: does not apply - nothing is written
+  - no permission: does not apply - <reason>
+  - done twice or at the same time: US1/AC7
+  - old data: does not apply - <reason>
+  ```
+
+- **A test that this change deletes, renames or skips on purpose** is listed under `## Removed tests`, one per line:
+  ``- `tests/test_orders.py::test_total` - replaced by test_total_rounding``. Review and CI fail for every other test that
+  disappears. A changed test file that does not run on the old code is listed there by its path alone, with a reason.
 
 In the **small lane** also write `tasks.md` with a single slice:
 

@@ -44,12 +44,26 @@ SHOP_DONE = SHOP + "\n\ndef discount(price):\n    return price * 0.9\n"
 TESTS_OLD = "import shop\n\n\ndef test_total():\n    assert shop.total([1, 2]) == 3\n"
 TESTS_NEW = TESTS_OLD + "\n\ndef test_discount():\n    assert shop.discount(100) == 90\n"
 BREAK = ("src/shop.py", "sum(prices)", "max(prices)")
+BREAK_NEW = ("src/shop.py", "price * 0.9", "price * 0.8")
 PYTEST = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--junitxml={report}"]
 CONFIG = {
     "tests": {"slice": PYTEST + ["{files}"], "all": PYTEST},
     "files": {"tests": ["tests/**"], "exempt": ["docs/**", "*.md"], "dependencies": ["requirements.txt"]},
     "target": "main",
 }
+
+EDGE_CASES = {
+    "boundary values": "US1/AC1", "empty, one and many": "US1/AC2", "invalid input": "does not apply - prices are checked before",
+    "failure halfway": "does not apply - nothing is written", "no permission": "does not apply - there are no roles",
+    "done twice or at the same time": "US1/AC1, US1/AC2", "old data": "does not apply - nothing is stored",
+}
+
+
+def spec_with(checks, edge_cases=None):
+    """The demo spec with a line of optional checks and the checklist."""
+    text = SPEC.replace("**Lane**: full\n", f"**Lane**: full\n**Checks**: {checks}\n")
+    return text + "".join(["\n## Edge cases\n\n", *(f"- {name}: {answer}\n" for name, answer in edge_cases.items())]
+                          if edge_cases else "")
 
 
 class Project:
@@ -105,16 +119,50 @@ class Project:
         return self.gate("can-fail", scenario, "--file", file, "--old", old, "--new", new,
                          "--what", "returns the largest price", ok=ok)
 
+    def on_main(self, files):
+        """Files that already exist before the change."""
+        self.git("checkout", "-q", "main")
+        for path, text in files.items():
+            self.write(path, text)
+            self.git("add", path)
+        self.git("commit", "-q", "-m", "earlier work")
+        self.git("checkout", "-q", "discount")
+        self.git("merge", "-q", "main")
+
+    def settings(self, **more):
+        """Settings on the target branch, which verify reads."""
+        self.on_main({"specs/config.json": json.dumps(dict(CONFIG, **more))})
+
+    def verify(self, ok):
+        self.commit()
+        run = self.gate("verify", "--base", "main", ok=ok)
+        assert self.git("status", "--porcelain") == ""
+        return run.stdout + run.stderr
+
     def to_red(self):
         self.approve()
         self.write("tests/test_shop.py", TESTS_NEW)
         self.can_fail(ok=True)
         return self.gate("red", "S1", ok=True)
 
-    def to_done(self):
+    def break_code(self, change=BREAK_NEW, scenario="US1/AC1", ok=None):
+        file, old, new = change
+        return self.gate("break", scenario, "--file", file, "--old", old, "--new", new,
+                         "--what", "the discount is wrong", ok=ok)
+
+    def record_break(self, *args, **kwargs):
+        """A step on the way to `done`. The gate before this command existed goes on without it."""
+        if self.gate("break", "--help").returncode == 0:
+            self.break_code(*args, ok=True, **kwargs)
+
+    def to_green(self):
         self.to_red()
         self.write("src/shop.py", SHOP_DONE)
-        self.gate("green", "S1", ok=True)
+        return self.gate("green", "S1", ok=True)
+
+    def to_done(self):
+        self.to_green()
+        self.record_break()
         return self.gate("done", "S1", ok=True)
 
 

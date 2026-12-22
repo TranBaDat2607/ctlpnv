@@ -55,6 +55,8 @@ add-on and let the developer decide; adding a library is their choice.
 ```
 
 - Commands are lists and run without a shell, from the top folder of the repository.
+- Choose commands that really run the tests every time instead of repeating a stored result, or the gate judges code that
+  never ran. Some tools need an option for that, such as `--rerun-tasks` for Gradle.
 - `slice` runs only the given test files: `{files}` are their paths, `{dirs}` their folders, `{stems}` their names
   without ending, joined by commas. `all` runs everything.
 - `{report}` is the path of the XML report. If the tool always writes to a fixed place, leave `{report}` out and add
@@ -66,16 +68,36 @@ add-on and let the developer decide; adding a library is their choice.
 
 Write `specs/.gitignore` with the three lines `*/understanding.md`, `review.diff` and `.gate/`.
 
-## 3. Check that it works
+## 3. Offer the optional settings
+
+Look first at what the project can offer: how long the full suite takes, whether its tools can pick the tests near a
+change, whether a coverage tool is installed. Then ask with AskUserQuestion, one question per setting, each with a
+recommended answer and what it means in daily work. Leave out of the file what is not wanted; everything works without.
+
+- **Command for nearby tests**, `tests.near`, written like `all`: each slice then runs only these tests, and the full suite
+  runs at review and in CI. `{changed}` stands for the files changed so far; leave it out if the tool finds them itself.
+  Recommend it only if the full suite takes longer than a few minutes. The price: a failure far away shows later.
+- **Coverage command**, `coverage`, as `{"command": ["<program>", "{report}"], "floor": 80}`: it writes a Cobertura XML
+  report. If the tool always writes to a fixed place, add `"report": "<pattern>"` instead of `{report}`. Recommend it if
+  the tool is there already.
+- **Floor for coverage**, `floor`, in percent of the changed lines: below it, review and CI fail. Recommend none at first,
+  so that coverage is only reported.
+- **Reruns**, `flaky`, as `{"reruns": 3, "max": 0}`: `reruns` is how often a slice repeats its tests when a spec asks for
+  it. Recommend 3, which is also the default.
+- **Floor for flaky tests**, `max`: more flaky tests than this stop a slice. Recommend none at first.
+- **Comparison with the old tests**, `verify`, as `{"compare": false}`: review and CI run the changed test files on the old
+  code too, to find tests that disappeared. Recommend leaving `compare` on; switch it off only if the tests cannot run there.
+
+## 4. Check that it works
 
 Run `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" check-setup`, in exactly this form and with nothing before or after it: only this form
-is already permitted. Correct the settings and repeat until it passes. If existing
+is already permitted. It also tries the coverage command, if there is one. Correct the settings and repeat until it passes. If existing
 tests fail, do not exclude them on your own: show which ones, and let the developer choose between repairing and
 excluding them.
 
 Done when the command passes **and** its list of production files contains no test, generated file or document.
 
-## 4. Agree the principles
+## 5. Agree the principles
 
 Propose the principles that always hold here, from what you found, seven at most, in this form:
 
@@ -100,7 +122,7 @@ Production code is written only after a test for the behaviour has failed.
 Test first is fixed. Every principle needs a reason. If neither the repository nor the developer knows the reason,
 write "not known" and draft the question for a senior colleague. Never supply a plausible reason yourself.
 
-## 5. Ask once, then finish
+## 6. Ask once, then finish
 
 First show, in your reply, the settings as a short table in plain words (what counts as test, as library list, as
 exempt) and the principles. Then put everything that needs the developer into one AskUserQuestion call, one question

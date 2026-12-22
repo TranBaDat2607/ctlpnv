@@ -10,6 +10,7 @@ allowed-tools:
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py green *)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py done *)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py can-fail *)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py break *)'
 ---
 
 # Build the approved change
@@ -71,7 +72,23 @@ behaviour to be added, where it fits into the flow, and how the test will prove 
 5. **Green.** `GATE green S1`. If a test turns out to be wrong, say so and explain why before changing it; then run
    `red` again.
 6. **Tidy up.** Names, duplication, structure, while the tests stay green.
-7. **Done.** `GATE done S1` runs the full suite, and the linter if the project has one. Report what it printed, not more. Tick the lines of the slice in `tasks.md`.
+7. **Break the new code**, until every test of a `[new]` scenario has noticed a break. One break may serve several tests:
+
+   ```
+   GATE break US1/AC1 --file <code file> --old '<text that occurs once>' --new '<text that makes it wrong>' --what '<what is broken, in plain words>'
+   ```
+
+   - Choose a break that makes the result wrong instead of crashing the code: a crash is noticed even by a test that
+     checks nothing. Pick a mistake someone could make.
+   - It may only replace lines that this spec changed, or those directly next to a deletion. For a file that this spec
+     deleted, or whose file mode alone it changed, give `--restore` in place of `--old` and `--new`.
+   - The gate restores the code and writes the break into `tasks.md`, where CI reads it. Delete a line there only when the
+     gate asks for it, and change nothing else there.
+   - If no test notices, the test is too weak: improve it and run `red` again.
+8. **Done.** `GATE done S1` runs the full suite, or the nearby tests if the settings name a command for them, and the
+   linter if the project has one, and tries the breaks again. If a
+   break of an earlier slice no longer applies, record it again. Report what it printed, not more. Tick the lines of the
+   slice in `tasks.md`.
 
 ## After a slice
 
@@ -81,7 +98,7 @@ functions, libraries or test names. At most fifteen lines:
 - what the system can do now, and how the flow changed
 - why it was built this way
 - what could break, and whether a test would notice
-- decisions that were added, and what was broken on purpose to check the protecting tests
+- decisions that were added, and what was broken on purpose to check the tests
 
 End with one line for whoever wants to check: the places that changed, as `path:line`.
 

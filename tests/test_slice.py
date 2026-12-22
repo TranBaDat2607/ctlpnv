@@ -61,6 +61,7 @@ def test_new_test_that_cannot_be_loaded_does_not_stop_can_fail_or_ci(project):
     assert project.read("tests/test_new.py") == new
     project.write("src/shop.py", c.SHOP_DONE)
     project.gate("green", "S1", ok=True)
+    project.record_break()
     project.gate("done", "S1", ok=True)
     project.commit()
     project.gate("verify", "--base", "main", ok=True)
@@ -127,6 +128,7 @@ def test_done_runs_the_whole_suite(project):
     project.to_red()
     project.write("src/shop.py", c.SHOP_DONE)
     project.gate("green", "S1", ok=True)
+    project.record_break()
     assert "test_names" in project.gate("done", "S1", ok=False).stderr
 
 
@@ -135,6 +137,7 @@ def test_done_runs_the_linter(project):
     project.to_red()
     project.write("src/shop.py", c.SHOP_DONE)
     project.gate("green", "S1", ok=True)
+    project.record_break()
     assert "bad style" in project.gate("done", "S1", ok=False).stderr
 
 
@@ -242,6 +245,7 @@ def test_status_names_the_next_step(project):
     assert "green S1" in project.gate("status", ok=True).stdout
     project.write("src/shop.py", c.SHOP_DONE)
     project.gate("green", "S1", ok=True)
+    project.record_break()
     assert "done S1" in project.gate("status", ok=True).stdout
     project.gate("done", "S1", ok=True)
     assert "review" in project.gate("status", ok=True).stdout
@@ -264,6 +268,7 @@ def test_behaviour_that_an_earlier_slice_already_brought(project):
     project.can_fail(("src/shop.py", "price * 0.9", "price * 0.9 + 1"), scenario="US1/AC1", ok=True)
     project.gate("red", "S2", ok=True)
     project.gate("green", "S2", ok=True)
+    project.record_break(("src/shop.py", "price * 0.9", "price * 0.9 + 1"))
     project.gate("done", "S2", ok=True)
     project.commit()
     project.gate("verify", "--base", "main", ok=True)
