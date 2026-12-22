@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.17.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
-| Date | 2026-12-22 |
+| Status | **Draft 0.18.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Date | 2026-12-23 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
 | Plugin name | `ctlpnv`. Commands appear here without the prefix, so `grill` means `/ctlpnv:grill`. |
@@ -171,7 +171,9 @@ flowchart LR
 | **GitHub Spec Kit** (SDD reference) | Order of steps, spec template, file layout, requirement IDs, the project constitution, `[NEEDS CLARIFICATION]` markers, the `## Clarifications` record of answers | Guessing to fill gaps, tests as an option, its command-line tool (see 8.7 and ADR-8) |
 | **OpenSpec** | Thinking in changes to an existing system, not only new features | Merging each change into a permanent master spec (deferred, see ADR-2) |
 | **Superpowers** | "Evidence before claims": no success statement without a fresh test run | Long unattended runs by subagents |
-| **addyosmani/agent-skills** | Listing assumptions openly; watching the diff for weakened tests | 26 skills, and an autonomous mode with a single approval (see ADR-9) |
+| **addyosmani/agent-skills** | Listing assumptions openly; watching the diff for weakened tests | 26 skills (see also ADR-21), and an autonomous mode with a single approval (see ADR-9) |
+| **ponytail** | Taking the first option that fully works, from existing code to new code; a list of what is never left out (8.17) | "The shortest working diff wins"; being active for the whole session (see ADR-21) |
+| **Engineering guides of Google and Amazon** | Clear before short, small separate changes, finding users before a change, releases that can be taken back (8.17) | Rules for single languages; tools that search a whole company's code |
 | **rederive** | The developer works out a design from the problem, with constraints added one at a time; pointing to where the design lives in the code | Never showing the answer; a decision map of the whole repository; publishing sketches as an artifact and the ready-made post on X, which take project details off the machine (see ADR-14) |
 | **Research on code comprehension**: Questions about Learners' Code, the Block Model, Bloom's revised taxonomy | How to write quiz questions about a person's own code, and which levels they should cover (8.14) | Automatic scoring and questions that only test recall of names |
 | **Anthropic's guidance** (Claude Code best practices, skill authoring, reducing hallucinations) | Evidence as the command plus its output; a source for every claim, or the claim is withdrawn; permission to say "not known"; a script that checks intermediate files; hooks only for rules without exceptions; evaluations before instructions; no architecture description for Claude, since it reads the repository itself; the built-in Explore helper and code intelligence plugins for finding code; Claude Code's auto memory and `CLAUDE.local.md` for knowledge between changes; `CLAUDE.md`, path-scoped rules and `/code-review` for standards | Nothing rejected |
@@ -224,6 +226,7 @@ flowchart TB
 | Building block | Responsibility | Location |
 |---|---|---|
 | Skills | Guide the agent through each step | `skills/<name>/SKILL.md` |
+| References | Detail that a skill needs only for some changes; the skill names the file and when to read it | `references/<topic>.md` |
 | Review agent | Read-only criticism from a fresh context | `agents/spec-critic.md` |
 | `/code-review` (part of Claude Code, not of the plugin) | Finds bugs and broken project rules in the diff | Built in |
 | Hooks | Connect Claude Code events to the gate script | `hooks/hooks.json` |
@@ -246,8 +249,8 @@ flowchart TB
 | `spec` | Typed only | Writes the spec from the grilling using Spec Kit's sections, then has `spec-critic` attack it. In the small lane, also writes the single slice | `spec.md`; `tasks.md` in the small lane |
 | `plan` | Typed only | Full lane only. Cuts the spec into thin end-to-end slices, tries out the riskiest assumptions (8.15), lists the technical decisions and has the developer confirm them with the test boundaries, checks the plan against the constitution, then has `spec-critic` review it (8.11). Adds a before/after diagram when three or more parts interact | `plan.md`, `tasks.md` |
 | `approve` | Typed only | Records the human's approval of spec and plan (see 6.2), then names the next two steps: `/clear` and `build` (8.2) | `approval.json` |
-| `build` | Typed only | Runs the red, green, refactor loop for one slice at a time, with a brief before and after. Stops and asks when a decision is missing (8.11) | Tests, code, evidence |
-| `review` | Developer or Claude | Runs the full test suite again, then `spec-critic` and the built-in `/code-review --include-nits`. Explains each finding as behaviour, and the developer decides on it. Drafts the pull request text (8.15) | `summary.md` |
+| `build` | Typed only | Runs the red, green, refactor loop for one slice at a time, with a brief before and after. Stops and asks when a decision is missing (8.11). Writes the code by a few general rules (8.17) | Tests, code, evidence |
+| `review` | Developer or Claude | Runs the full test suite again, then `spec-critic` and the built-in `/code-review --include-nits`, and looks itself for repeated code, needless abstractions and incompatible changes (8.17). Explains each finding as behaviour, and the developer decides on it. Drafts the pull request text (8.15) | `summary.md` |
 | `explain` | Developer or Claude | Writes questions about the finished change by the rules in 8.14, asks them one at a time and corrects misunderstandings | `understanding.md` (not committed) |
 | `status` | Developer or Claude | Reads the spec folder and says what was agreed, what is done, what is open and what comes next (8.14) | Nothing |
 
@@ -600,7 +603,7 @@ These are the moments:
 | Before the spec | Grilling. The agent may not settle a decision on its own. |
 | Before approval | The plan's decisions, confirmed in one round of questions (8.11) |
 | During a slice | The agent stops when it needs a decision nobody made |
-| Before each slice | A brief of at most five lines: the behaviour to be added, where it fits in the flow, and how the test will prove it |
+| Before each slice | A short brief: the behaviour to be added, where it fits in the flow, and how the test will prove it |
 | After each slice | What the system now does, how the flow changed, why this way, what could break, and which decisions were added. No code |
 | Before the pull request | Questions about the flow, logic and design of the change, written by the agent by fixed rules and answered in the developer's own words (8.14) |
 | Coming back after a break | `status` (8.14) |
@@ -634,7 +637,7 @@ The test command comes from `specs/config.json`, so a pull request could change 
 
 ### 8.6 Writing rules for skills
 
-One skill does one job. Rules the script enforces are not repeated as long prose in skills; the skill only names the command. Long reference material goes into separate files that are loaded when needed.
+One skill does one job. Rules the script enforces are not repeated as long prose in skills; the skill only names the command. Long reference material goes into separate files that are loaded when needed. The rule itself stays in the skill, because Claude can forget to read a file, or may not be allowed to; the file holds only the detail. A skill names the file directly, and the file leads to no further one. The plugin lies outside the project, so the skill also needs the permission to read it (`allowed-tools`); a test checks this and the length.
 
 **Language.** The plugin has no language setting: Claude Code's own `language` decides how it talks to the developer. Files are in English, because the gate looks for fixed words such as `User Story` and `[NEEDS CLARIFICATION`, and a translated marker would let an open question pass. Every skill that writes files carries the same short rule, and a test keeps the copies equal. `understanding.md` is the exception: it holds the developer's own words and stays on their computer.
 
@@ -749,7 +752,7 @@ Grilling keeps silent guesses out of the spec. Decisions can still slip in at th
 
 ### 8.13 Shared standards
 
-Most projects already have standards. The plugin finds and uses them; it does not bring a rule system of its own.
+Most projects already have standards. The plugin finds and uses them; it does not bring a rule system of its own. The few general rules `build` follows where the project says nothing are in 8.17.
 
 | Kind of rule | Where it lives | Applied by |
 |---|---|---|
@@ -858,7 +861,7 @@ The plugin supplies the method. Everything specific comes from the project and i
 |---|---|---|
 | Language and build | Not needed | Nothing |
 | Tests | Test command and file patterns in `specs/config.json` | The result can be written as JUnit XML, a format that test tools of many languages support directly or through an add-on |
-| Code style | Linter command in `specs/config.json`, rules in `CLAUDE.md` (8.13) | Nothing; the linter is optional |
+| Code style | Linter command in `specs/config.json`, rules in `CLAUDE.md` (8.13) | Nothing about style; the linter is optional. Five general rules on how to write code (8.17) |
 | CI and Git server | The project calls `gate.py verify` from its own pipeline | A command line and the full Git history |
 | Industry standards and regulation | Principles in `constitution.md`, each with its reason | Nothing |
 
@@ -867,6 +870,22 @@ The plugin supplies the method. Everything specific comes from the project and i
 **What this does not give.** Writing a standard's rules into the constitution makes the agent follow them as instructions. It does not replace what some standards demand in addition, such as independent verification, assessment of the tools used, or keeping records for years.
 
 **Keeping it general.** Skills and `gate.py` contain no names of languages, test tools or CI systems. `setup` may recognise common ones in order to suggest values. The examples in this document use Python only for illustration.
+
+### 8.17 How `build` writes code
+
+What the spec and the plan decided comes first, then the project's own rules and style, then five rules that hold in every language. If a decision contradicts one of the first two, `build` asks.
+
+| Rule | Prevents | After |
+|---|---|---|
+| What others depend on keeps working | Breaking users nobody thought of; a release that cannot be taken back | Hyrum's Law (*Software Engineering at Google*), Amazon on rollback safety, Parallel Change |
+| Never leave out checks of outside input, protection against data loss, security, accessibility | "Simple" code that is only incomplete | ponytail |
+| Reuse before you write | A second helper for something the project already has | Google's Go style guide ("least mechanism"), ponytail |
+| Clear beats short, and nothing for later | Dense one-liners; options and wrappers nobody needs | Google's Go style guide and code review guide, Anthropic's `code-simplifier` |
+| Stay inside the change; restructuring is a slice of its own | Changes too mixed to review | Google's guide on small changes |
+
+**Compatibility has a file of its own,** `references/compatibility.md`, because most changes do not need it. `plan` and `build` read it when a public interface, stored data or messages between services change. `build` needs the rule too: a change in the small lane has no plan.
+
+**What this does not give.** These are instructions, not gates: no script can show that code is clear or a release can be taken back. A search finds users in this repository only. Tests run one version at a time and do not show that two versions work side by side.
 
 ---
 
@@ -1065,6 +1084,17 @@ All decisions have status **proposed**. After agreement, move each to its own fi
   - *A command that unlocks edits for one change.* One more step and one more state to understand.
 - **Consequences:** The order of work and the warning rest on instructions, which a model can miss (TC-1). Claude is no longer made to ask before it changes a test after red, a dependency file or the settings, and could write the approval file itself; review of the pull request has to notice that. CI still checks every change that has an approved spec, and refuses code without one if `missing_spec` is `block`.
 
+### ADR-21: Five general rules for code, and one reference file
+
+- **Context:** `build` said only "the simplest code that passes" and "nothing for later". That does not stop an agent from writing a helper a second time, from choosing short over clear, or from changing stored data in one step.
+- **Decision:** Five rules in `build`, after the project's own rules (8.17). The detail on compatibility is in one reference file. `review` looks for what the rules should have prevented. This narrows ADR-15: the plugin still ships no rules on style, naming or a language.
+- **Alternatives:**
+  - *Install ponytail beside the plugin.* It stays active for the whole session and has its own rules for tests, replies and scope, which would compete with the spec and the red step. "The shortest working diff wins" is also the wrong choice where compatibility needs more code.
+  - *Merge existing skills, such as four from addyosmani/agent-skills, into `build`.* About 51,000 characters. After compaction only the first 5,000 tokens of a skill return, so the last steps, `break` and `done`, would be lost.
+  - *Skills of their own.* They have no use outside `plan` and `build`, and would spread one flow over several places.
+  - *All rules in one reference file.* Four of the five are needed in every slice; a file would only add the risk that it is not read.
+- **Consequences:** `build` grows by about a sixth. Whether the code gets better is not measured. In a few trial sessions `build` and `plan` read the file and asked before a change to stored data, and `build` reused an existing helper; that proves little (R-16). The new part of `review` has not been tried.
+
 ---
 
 ## 10. Quality Requirements
@@ -1139,6 +1169,7 @@ Targets are proposals. Adjust them after the pilot.
 | R-13 | **Mistakes inside the code go unnoticed**, because the developer does not read it (ADR-16) | Tests from the approved scenarios, full suite and linter, `/code-review`, CI, and a person who reviews the pull request |
 | R-14 | **All tests pass, but the assembled application fails**, for example through configuration or wiring (ADR-17) | Agree a boundary close to the user in `plan`, at least one scenario that runs through all layers; `/run` or `/verify` when useful |
 | R-15 | **A project relies on the plugin for compliance** with a standard it does not cover | Stated in 2.3 and 8.16; `setup` asks about compulsory rules and passes unknowns to the tech lead |
+| R-16 | **The rules for code (8.17) are ignored, or bring nothing** | `review` looks for repeated code and incompatible changes. Compare size, findings and understanding with and without the rules on real changes during the pilot |
 
 ### 11.2 Accepted technical debt in v1
 
@@ -1232,3 +1263,7 @@ Checked on 2026-12-17 unless a later date is given.
 | Shen and Tamkin, [arXiv:2601.20245](https://arxiv.org/abs/2601.20245), with [Anthropic's summary](https://www.anthropic.com/research/AI-assistance-coding-skills) | Online version |
 | Balepur and others, [(Im)Paired Programming: Coding Agents Improve Productivity but Harm Understanding, arXiv:2607.26375](https://arxiv.org/abs/2607.26375) | Preprint, read on 2026-12-19 |
 | Questions about Learners' Code and the Block Model, as described in [Automatically Generating Questions About Scratch Programs, arXiv:2510.11658](https://arxiv.org/abs/2510.11658) and the [Raspberry Pi Foundation's summary](https://static.raspberrypi.org/files/curriculum/quickreads/12-Pedagogy_Summary_Block_Model_V3_2023.pdf) | Read on 2026-12-19. The original papers (Lehtinen and others 2021, Schulte 2008, Krathwohl 2002) were **not** read |
+| [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Version 5, `skills/ponytail/SKILL.md`, MIT, read on 2026-12-23 |
+| Google: [Go style guide](https://google.github.io/styleguide/go/guide), [code review guide](https://google.github.io/eng-practices/review/), [small changes](https://google.github.io/eng-practices/review/developer/small-cls.html), [Software Engineering at Google, chapter 1](https://abseil.io/resources/swe-book/html/ch01.html) | Online version, 2026-12-23 |
+| Amazon, [Ensuring rollback safety during deployments](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/); [Parallel Change](https://www.martinfowler.com/bliki/ParallelChange.html) | Online version, 2026-12-23 |
+| Anthropic's [code-simplifier](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/code-simplifier/agents/code-simplifier.md) agent | Read on 2026-12-23 |

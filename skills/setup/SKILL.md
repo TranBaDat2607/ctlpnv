@@ -62,8 +62,10 @@ add-on and let the developer decide; adding a library is their choice.
 - `{report}` is the path of the XML report. If the tool always writes to a fixed place, leave `{report}` out and add
   `"report": "<pattern of the XML files>"` inside `tests`.
 - Patterns: `*` stays in one folder, `**` crosses folders, a pattern without `/` matches in every folder.
-- A file that matches no pattern counts as production code and needs an approved spec. `exempt` is for documentation
-  and generated files only, never for a file that could contain logic, even if it is empty today.
+- A file that matches no pattern counts as production code. `exempt` is for documentation and generated files only,
+  never for a file that could contain logic, even if it is empty today.
+- `missing_spec` says what CI does when production code changes without an approved spec: `report` warns, `block` fails.
+- `pace` says when `/ctlpnv:build` pauses for the developer: `slice` after every slice, `spec` only at the end.
 - Leave `lint` out if there is no linter.
 
 Write `specs/.gitignore` with the three lines `*/understanding.md`, `review.diff` and `.gate/`.
@@ -122,11 +124,11 @@ Production code is written only after a test for the behaviour has failed.
 Test first is fixed. Every principle needs a reason. If neither the repository nor the developer knows the reason,
 write "not known" and draft the question for a senior colleague. Never supply a plausible reason yourself.
 
-## 6. Ask once, then finish
+## 6. Confirm, then finish
 
 First show, in your reply, the settings as a short table in plain words (what counts as test, as library list, as
-exempt) and the principles. Then put everything that needs the developer into one AskUserQuestion call, one question
-each. The dialog may hide your reply, so each question repeats in a sentence what it is about:
+exempt) and the principles. Then put what is still open into one AskUserQuestion call, one question each. The dialog
+may hide your reply, so each question repeats in a sentence what it is about:
 
 1. whether the settings are right
 2. whether the principles are right

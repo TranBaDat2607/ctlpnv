@@ -12,7 +12,8 @@ import conftest as c
 
 SKILLS = sorted(c.ROOT.glob("skills/*/SKILL.md"))
 AGENTS = sorted(c.ROOT.glob("agents/*.md"))
-TEXTS = sorted({*c.ROOT.glob("skills/**/*.md"), *AGENTS})
+REFERENCES = sorted(c.ROOT.glob("references/*.md"))
+TEXTS = sorted({*c.ROOT.glob("skills/**/*.md"), *AGENTS, *REFERENCES})
 
 SKILL_FIELDS = {
     "name", "description", "when_to_use", "argument-hint", "arguments", "disable-model-invocation", "user-invocable",
@@ -34,6 +35,7 @@ SAYS_WHEN = re.compile(r"\b(when|whenever|before|after)\b|\buse (it |this )?(for
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 DATED = re.compile(rf"\b(before|after|until|by|as of|since) ({MONTHS}) 20\d\d\b")
 BACKSLASH_PATH = re.compile(r"(?<![\\\w])[\w.-]+(\\[\w.-]+)+\.(py|md|sh|json|jsonl|txt|yaml|toml)\b")
+REFERENCE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/(references/[\w.-]+)")
 LINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)]*)?\)")
 
 
@@ -93,10 +95,31 @@ def test_skills_that_claude_may_start_say_when_and_stay_short():
     assert sum(map(len, texts.values())) <= LISTING_LIMIT
 
 
-@each(SKILLS)
+@each(SKILLS + REFERENCES)
 def test_skill_is_short_enough(path):
     text = path.read_text(encoding="utf-8")
     assert len(text.splitlines()) < 500 and len(text) <= SKILL_LIMIT
+
+
+def test_references_are_the_files_that_skills_name():
+    """A wrong path fails only when Claude needs the file, and a file that no skill names is never read."""
+    named = {name for path in SKILLS for name in REFERENCE.findall(path.read_text(encoding="utf-8"))}
+    assert named == {relative(path) for path in REFERENCES}
+
+
+def test_skills_that_name_a_reference_may_read_it():
+    """The plugin lies outside the project, so without this Claude Code asks first, or refuses in a session without a user."""
+    naming = [path for path in SKILLS if REFERENCE.search(path.read_text(encoding="utf-8"))]
+    assert naming
+    for path in naming:
+        assert "Read(/${CLAUDE_PLUGIN_ROOT}/references/**)" in header(path)["allowed-tools"], relative(path)
+
+
+@each(REFERENCES)
+def test_reference_leads_to_no_further_file(path):
+    """Claude may read a file that it reaches through another one only in part."""
+    text = path.read_text(encoding="utf-8")
+    assert not LINK.search(text) and "references/" not in text
 
 
 @each(TEXTS)

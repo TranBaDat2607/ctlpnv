@@ -100,7 +100,8 @@ Keep what is there and add the missing parts of this form. Leave out sections th
   ``- `tests/test_orders.py::test_total` - replaced by test_total_rounding``. Review and CI fail for every other test that
   disappears. A changed test file that does not run on the old code is listed there by its path alone, with a reason.
 
-In the **small lane** also write `tasks.md` with a single slice:
+In the **small lane** also write `tasks.md` with a single slice, S1. The form is the same as in the full lane; leave out
+its S2 here:
 
 ```markdown
 # Tasks: <name>

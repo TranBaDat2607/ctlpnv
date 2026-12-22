@@ -33,3 +33,5 @@ The drafts of [SAD.md](SAD.md), newest last. Section numbers refer to the curren
 **Changes in 0.16.** Every new test must notice a break of the new code, and CI repeats the breaks; CI also notices tests that disappear or are skipped ([section 6.4](SAD.md#64-ci-verification), [section 8.15](SAD.md#815-proof-that-a-change-works)). A spec can switch on a checklist, coverage and reruns. Large projects can name a command for nearby tests. The gate now has two files ([ADR-5](SAD.md#adr-5-one-python-program-standard-library-only)).
 
 **Changes in 0.17.** No hook blocks edits any more. Skills warn when an earlier step is missing and let the developer decide ([ADR-20](SAD.md#adr-20-skills-warn-no-hook-blocks-edits)).
+
+**Changes in 0.18.** `build` follows five general rules for code where the project says nothing, and `plan` and `build` read a reference file when a change affects what others depend on ([section 8.17](SAD.md#817-how-build-writes-code), [ADR-21](SAD.md#adr-21-five-general-rules-for-code-and-one-reference-file)).

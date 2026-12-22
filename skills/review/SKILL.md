@@ -56,14 +56,19 @@ nothing.
 
 If something fails, report it as the first finding and go on.
 
-## 3. Let two reviewers look
+## 3. Let two reviewers look, then look yourself
 
-Both get the files and not your opinion of them.
+The two reviewers get the files and not your opinion of them.
 
 1. **Against the spec.** Run `git diff <target>...HEAD --output=specs/review.diff`. Start the `ctlpnv:spec-critic`
    agent with the stage "diff", this path, and the paths of the spec folder and the constitution. Wait for its report.
 2. **For bugs.** Use the skill `code-review` with the arguments `--include-nits <target>...HEAD`. If it is not available,
    say so in the summary; do not replace it with your own impression.
+3. **For what the two do not look for.** Read the diff yourself:
+   - code that repeats what the project already has; name the place that could have been used
+   - an option, wrapper or abstraction that nothing in the spec needs
+   - a changed public interface, stored data or message that the old version or an existing user cannot handle, and that
+     `plan.md` or a decision in `tasks.md` does not settle
 
 Check each finding yourself: follow the path through the code, or show it with a small throwaway program outside the
 repository. Drop what you cannot support, and say how many you dropped. Drop what already stands under
@@ -71,11 +76,11 @@ repository. Drop what you cannot support, and say how many you dropped. Drop wha
 
 ## 4. Let the developer decide
 
-Number the findings of both reviewers through, most harmful first, at most seven per round. Ask about them in
+Number the findings of both reviewers and your own through, most harmful first, at most seven per round. Ask about them in
 AskUserQuestion calls of at most four, one question per finding:
 
 - `header`: its number, such as `F1`
-- `question`: what goes wrong and for whom; when it happens and what the user sees; which reviewer found it; the place
+- `question`: what goes wrong and for whom; when it happens and what the user sees; who found it; the place
   as `path:line`
 - options: "Fix" and "Accept", each with its reason, your recommendation first
 
