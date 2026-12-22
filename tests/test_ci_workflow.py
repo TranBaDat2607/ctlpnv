@@ -44,9 +44,11 @@ def load():
 
 
 def jobs(github):
-    """(system, Python version, pytest commands) of every job that an event starts."""
+    """(system, Python version, pytest commands) of every job with the suite that an event starts."""
     started = []
     for job in load()["jobs"].values():
+        if not any("-m pytest" in step.get("run", "") for step in job["steps"]):
+            continue
         axes = dict(job["strategy"]["matrix"])
         excluded = [{key: evaluate(value, github=github) for key, value in entry.items()}
                     for entry in axes.pop("exclude", [])]
@@ -93,6 +95,12 @@ def test_suite_runs_in_parallel_parts():
     for github in (PULL_REQUEST, PUSH_TO_MAIN):
         assert_parts(github, {("ubuntu", "3.10"): six, ("ubuntu", "3.13"): six})
     assert (c.ROOT / "tests" / "durations.json").is_file()
+
+
+def test_code_and_plugin_are_checked_once():
+    commands = [step.get("run", "") for job in load()["jobs"].values() if "strategy" not in job for step in job["steps"]]
+    for expected in ("ruff check .", "claude plugin validate . --strict", "claude plugin test ."):
+        assert sum(command.startswith(expected) for command in commands) == 1, expected
 
 
 def test_only_runs_of_the_same_pull_request_cancel_each_other():

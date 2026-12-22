@@ -18,14 +18,15 @@ you expected and what happened, and leave out anything private.
 git clone https://github.com/TranBaDat2607/ctlpnv
 cd ctlpnv
 python3 -m pytest tests                          # needs pytest and the packages below, and Node.js for one test
+ruff check .                                     # needs ruff, in the version that tests.yml names
 claude plugin test .                             # the command /ctlpnv-update
-claude plugin validate .
+claude plugin validate . --strict
 claude --plugin-dir .                            # use your copy in a project
 ```
 
-The tests of the CI workflow need `pip install pytest-xdist pytest-split pyyaml`. With them, `python3 -m pytest tests -n auto`
-is much faster. CI splits the
-tests into parts of similar length with the times in `tests/durations.json`. A test that is missing there still runs.
+The tests of the CI workflow and of the skills' form need `pip install pytest-xdist pytest-split pyyaml`. With them,
+`python3 -m pytest tests -n auto` is much faster. CI splits the tests into parts of similar length with the times in
+`tests/durations.json`. A test that is missing there still runs.
 When the parts have drifted apart, measure again:
 
 ```
