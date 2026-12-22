@@ -141,6 +141,23 @@ def test_done_runs_the_linter(project):
     assert "bad style" in project.gate("done", "S1", ok=False).stderr
 
 
+def test_done_ticks_only_the_lines_of_its_slice(project):
+    rest = ("- Decision: keep [ ] as it is (confirmed by the developer)\n\n## S10 - Later\n\n"
+            "- [ ] US1/AC1: `tests/test_shop.py::test_discount`\n\n## Notes\n\n- [ ] US1/AC2: ask again\n")
+    project.write("specs/007-discount/tasks.md", c.TASKS + rest)
+    project.to_done()
+    text = project.read("specs/007-discount/tasks.md")
+    assert text.startswith(c.TASKS.replace("[ ]", "[x]") + rest)
+
+
+def test_refused_done_ticks_nothing(project):
+    project.to_red()
+    project.write("src/shop.py", c.SHOP_DONE)
+    project.gate("green", "S1", ok=True)
+    project.gate("done", "S1", ok=False)
+    assert project.read("specs/007-discount/tasks.md") == c.TASKS
+
+
 def test_one_slice_at_a_time(project):
     project.write("specs/007-discount/tasks.md", c.TASKS + "\n## S2 - More\n\n- US1/AC1: `tests/test_shop.py::test_more`\n")
     project.to_red()

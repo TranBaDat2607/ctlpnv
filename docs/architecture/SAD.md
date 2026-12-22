@@ -271,7 +271,7 @@ The findings of the two stay separate in `summary.md`, so good style cannot hide
 | `can-fail <scenario>` | `build` | Break the behaviour for a moment, require the test to fail, restore the code (8.15). For `preserve` scenarios, and for `new` ones that an earlier slice already brought (6.5) |
 | `break <scenario>` | `build` | After green: break the new code for a moment, require a test of the scenario to fail, restore the code, and write the break into `tasks.md` (8.15) |
 | `check-setup` | `setup` | Run the full suite and the linter with the new settings, and list the files by kind, so that mistakes in the patterns are seen |
-| `done <slice>` | `build` | Run the full suite, or the project's command for nearby tests, and the linter; repeat the tests if the spec asks for `flaky`; try the breaks again that this slice could have affected; close the slice |
+| `done <slice>` | `build` | Run the full suite, or the project's command for nearby tests, and the linter; repeat the tests if the spec asks for `flaky`; try the breaks again that this slice could have affected; close the slice and tick its lines in `tasks.md` |
 | `status` | Any skill, developer | Show the current state and the next permitted step |
 | `verify` | CI | Repeat the checks independently (see 6.4) |
 
@@ -724,7 +724,7 @@ Grilling keeps silent guesses out of the spec. Decisions can still slip in at th
 
 - **An open question blocks the approval.** Before `grill`, `spec` or `plan` asks something, it writes the question into `spec.md` as a clarification marker; the answer replaces it. In the first trial, a plan could be approved while three questions were still unanswered.
 - **When the answer changes the agreement.** If a decision during the build changes the spec or the plan, that file is edited, its fingerprint no longer matches, and the developer approves again. Anything smaller is only recorded.
-- **Why `tasks.md` is not fingerprinted.** It changes during the build: slices are ticked off and decisions are added.
+- **Why `tasks.md` is not fingerprinted.** It changes during the build: the gate ticks off finished slices and decisions are added. The ticks are only for readers; whether a slice is done follows from the recorded evidence.
 - **Small lane.** There is no `plan.md`. The approval covers `spec.md`, and a technical choice worth recording goes into its Clarifications.
 - **How the questions are asked.** Every skill asks through Claude Code's question dialog (the AskUserQuestion tool), with no emoji or icons in the text: at most four questions per call, two to four options each, the recommendation first, and "Other" for an answer of one's own. The answers come back one per question, so none is mixed up or left out, and the turn goes on without a new message. Each question has to stand on its own, because the dialog can hide the text above it. Without the dialog, for example in `claude -p`, the skills ask the same questions as plain text ([ADR-19](#adr-19-questions-in-claude-codes-question-dialog)).
 - **What is enforced.** Nothing here: stopping to ask is an instruction (ADR-20).

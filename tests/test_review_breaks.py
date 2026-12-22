@@ -58,7 +58,7 @@ def dropped(project):
     spec, tasks = project.read(f"{project.spec}/spec.md"), project.read(f"{project.spec}/tasks.md")
     start = spec.index("1. [new]")
     project.write(f"{project.spec}/spec.md", spec[:start] + spec[spec.index("2. [preserve]"):])
-    project.write(f"{project.spec}/tasks.md", tasks.replace("- [ ] US1/AC1: `tests/test_shop.py::test_discount`\n", ""))
+    project.write(f"{project.spec}/tasks.md", tasks.replace("- [x] US1/AC1: `tests/test_shop.py::test_discount`\n", ""))
 
 
 def protected(project):
