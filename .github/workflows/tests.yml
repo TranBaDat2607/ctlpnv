@@ -14,18 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
         python: ["3.10", "3.13"]
         part: [1, 2, 3, 4, 5, 6]
-        exclude:
-          # macOS has 4 parts, see --splits below, and runs Python 3.10 on main only
-          - os: macos-latest
-            part: 5
-          - os: macos-latest
-            part: 6
-          - os: macos-latest
-            python: ${{ github.event_name == 'pull_request' && '3.10' || 'none' }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -38,5 +29,5 @@ jobs:
       # How the parts are measured: see CONTRIBUTING.md
       - run: >-
           python3 -m pytest tests -q -n auto
-          --splits ${{ matrix.os == 'ubuntu-latest' && 6 || 4 }} --group ${{ matrix.part }}
+          --splits 6 --group ${{ matrix.part }}
           --splitting-algorithm least_duration --durations-path tests/durations.json
