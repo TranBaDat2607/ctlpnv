@@ -81,6 +81,7 @@ flowchart LR
 | Command | What you get |
 |---|---|
 | `setup` | Finds your test command and agrees a few principles with you |
+| `analyse` | Investigates an existing design or codebase with you: how its structure serves its functions, with a source or a measurement for each statement |
 | `design` | For design tasks: you propose first, ctlpnv tests your idea with one situation at a time, and its own opinion comes last |
 | `grill` | Reads the code, then asks about everything the code cannot answer |
 | `spec` | Your answers as numbered scenarios. A second agent that has not seen the conversation looks for gaps |
