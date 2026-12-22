@@ -18,6 +18,8 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
 - Fixed: a file that became a folder, or a moved submodule, stopped `verify` and blocked every later command.
 - Fixed: on rare occasions the gate missed a change that kept the size of a file and came right after a checkout.
 - Fixed: tests listed with their class or group, such as `file::TestClass::test_name`, were not found.
+- Checks that replace code for a moment are faster: the gate no longer waits for the next second. A replaced file can carry
+  a time that lies slightly in the future.
 - **Note for changes in progress:** a spec that is not merged yet needs breaks for its new tests as well. Settings files stay
   valid as they are.
 
