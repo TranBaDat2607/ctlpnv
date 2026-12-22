@@ -58,4 +58,4 @@ three such descriptions, one right and the others each with one misunderstanding
 words under "Other" are best. Correct what is wrong in the one they chose or wrote. If they agree, write that text to
 `understanding.md` in the spec folder. It stays on this computer: Git ignores it.
 
-Point out what they should be able to answer when the pull request is reviewed, in at most three lines.
+Point out the main things they should be able to answer when the pull request is reviewed.

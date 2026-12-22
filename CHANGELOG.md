@@ -12,6 +12,13 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
   What this gives up: Claude is no longer stopped from coding too early, and is no longer made to ask before it changes a
   test after `red`, a dependency file or the settings. CI still checks changes that have an approved spec, and
   `"missing_spec": "block"` makes it refuse code without one.
+- `build` follows five short rules for code, after the project's own: keep working what others depend on, never leave out
+  safety, reuse before writing, clear before short, stay inside the change. For changes to interfaces, stored data or
+  messages, `plan` and `build` also settle how the old and the new version work side by side and whether a release can be
+  taken back. `review` looks for repeated code, needless abstractions and incompatible changes.
+- Explanations, briefs and summaries no longer have a fixed number of lines. They cover what the change needs.
+- `plan` lists the technical choices it does not ask about, with its recommendation, and lets you decide them yourself.
+- `setup` explains what `missing_spec` and `pace` do. `spec` no longer suggests a second slice in the small lane.
 - `done` ticks the lines of the finished slice in `tasks.md`. Claude no longer edits them, which saves output tokens.
 - Every new test must show that it can fail: the new command `break` replaces a piece of the new code for a moment, and a
   test of the scenario has to notice. `done` refuses without it. The breaks stand in `tasks.md`, and CI tries them again.

@@ -15,7 +15,7 @@ This is the state according to the files. Read the spec folder it names. Change 
 If the repository is not set up, say that `/ctlpnv:setup` is the first step. If no change is in progress, say so in one
 sentence and name `/ctlpnv:grill`.
 
-Otherwise answer in at most fifteen lines, for someone who comes back after a week, without code:
+Otherwise answer for someone who comes back after a week and wants to continue quickly, without code:
 
 - **What it is about:** the change and its purpose, in two sentences
 - **Agreed:** the two or three decisions that shape it

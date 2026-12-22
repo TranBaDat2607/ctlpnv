@@ -7,6 +7,7 @@ allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py status)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py cites *)'
+  - 'Read(/${CLAUDE_PLUGIN_ROOT}/references/**)'
 ---
 
 # Plan the change
@@ -51,9 +52,15 @@ Collect every technical choice that has a real alternative: structure, libraries
 the **boundaries** at which tests are written. A boundary is a public interface, as close to the user as is practical.
 Prefer existing ones, and few.
 
+If the change touches a public interface, stored data or messages between services, read
+`${CLAUDE_PLUGIN_ROOT}/references/compatibility.md` first. Who depends on it, how the old and the new version work side by
+side, and whether the release can be taken back are then decisions too, and belong into `plan.md`.
+
 Ask in one round, the hardest to reverse first: one AskUserQuestion call of at most four questions, and a second one if
 there are more, seven at most in all. Each option says what it means for flow, rules and later changes, in plain words.
-The description of your recommendation mentions the result if you tried it out.
+The description of your recommendation mentions the result if you tried it out. If more than seven choices remain, list
+the others with your recommendation and its reason, and ask in the last question whether the developer wants to decide
+any of them.
 
 Before you ask, here and in every later step, write each question into
 `spec.md` under Clarifications as `- [NEEDS CLARIFICATION: <question>]`; the answer replaces it as

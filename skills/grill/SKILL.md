@@ -115,7 +115,8 @@ After every answer, before the next round, update `spec.md`:
 The small lane usually needs one round. The full lane goes on until no question is left whose answer would change what
 gets built.
 
-Then summarise what you understood in at most ten lines: the flow, the rules, what stays as it is, what is left out.
+Then summarise what you understood, so that it can be checked at a glance: the flow, the rules, what stays as it is,
+what is left out.
 Ask whether that is right, with the summary in the question itself. After a yes, the next step is `/ctlpnv:spec`. Write no scenarios, plan or code
 here, unless the developer asks to build right away. Then say in one or two lines what is lost (no scenarios, no approval, no proof
 of the tests by the gate) and which questions are still open, and build from the Clarifications.

@@ -30,7 +30,8 @@ subject of `/ctlpnv:design`.
 ## Evidence
 
 **Whatever can be confirmed needs a source or a measurement, in every step, in the conversation as well as in the
-file.** Open the source again before you state something from it.
+file.** State nothing from memory: if the passage is no longer in this conversation, or may have changed, open the
+source again.
 
 | Statement | Evidence it needs |
 |---|---|
@@ -62,7 +63,7 @@ source gives, and which direction to take next. For a direction, put your recomm
 none, and accept "not known". The developer can always choose "Other". While the dialog is open, your text above it may
 be hidden, so each question says on its own what it is about. If the tool is not available, ask as plain text, and wait.
 
-End each step with its output, then in at most three lines: concepts worth knowing here, and what deserves a closer
+End each step with its output, then briefly: concepts worth knowing here, and what deserves a closer
 look, with the reason. Then ask for the direction. Do not run through several steps in one message, unless the developer
 asks for it.
 

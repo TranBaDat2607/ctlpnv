@@ -14,7 +14,7 @@ allowed-tools:
 The task: $ARGUMENTS
 
 This is the opposite of `/ctlpnv:grill`: **the developer proposes first, and your recommendation comes last.** If you give
-the answer away, they learn your design and not how to design. Keep messages short.
+the answer away, they learn your design and not how to design.
 
 **Ask with the AskUserQuestion tool**, one question at a time, never as a question in your reply. Until the developer
 has proposed, the options give nothing away: two to four designs a sensible developer might choose, the real one or
