@@ -17,10 +17,19 @@ you expected and what happened, and leave out anything private.
 ```
 git clone https://github.com/TranBaDat2607/ctlpnv
 cd ctlpnv
-python3 -m pytest tests                          # needs pytest, and Node.js for one test
+python3 -m pytest tests                          # needs pytest and the packages below, and Node.js for one test
 claude plugin test .                             # the command /ctlpnv-update
 claude plugin validate .
 claude --plugin-dir .                            # use your copy in a project
+```
+
+The tests of the CI workflow need `pip install pytest-xdist pytest-split pyyaml`. With them, `python3 -m pytest tests -n auto`
+is much faster; only `test_answer_is_fast` measures speed and can fail beside other tests, so run it alone. CI splits the
+tests into parts of similar length with the times in `tests/durations.json`. A test that is missing there still runs.
+When the parts have drifted apart, measure again:
+
+```
+python3 -m pytest tests -n auto --store-durations --clean-durations --durations-path tests/durations.json
 ```
 
 Changed a skill? Try it in a small throwaway project, also outside auto mode: permissions behave differently there.

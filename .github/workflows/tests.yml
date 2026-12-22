@@ -5,6 +5,10 @@ on:
   pull_request:
 permissions:
   contents: read
+# A new push to a pull request cancels its older run. Every push to main has a group of its own.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
   gate:
     strategy:
@@ -12,6 +16,15 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.10", "3.13"]
+        part: [1, 2, 3, 4, 5, 6]
+        exclude:
+          # macOS has 4 parts, see --splits below, and runs Python 3.10 on main only
+          - os: macos-latest
+            part: 5
+          - os: macos-latest
+            part: 6
+          - os: macos-latest
+            python: ${{ github.event_name == 'pull_request' && '3.10' || 'none' }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -21,5 +34,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: python3 -m pip install pytest
-      - run: python3 -m pytest tests -q
+      - run: python3 -m pip install pytest pytest-xdist pytest-split pyyaml
+      # How the parts are measured: see CONTRIBUTING.md
+      - run: >-
+          python3 -m pytest tests -q -n auto
+          --splits ${{ matrix.os == 'ubuntu-latest' && 6 || 4 }} --group ${{ matrix.part }}
+          --splitting-algorithm least_duration --durations-path tests/durations.json
+          --deselect tests/test_edit.py::test_answer_is_fast
+      # Measures speed, so nothing else may run beside it
+      - if: matrix.part == 1
+        run: python3 -m pytest tests/test_edit.py::test_answer_is_fast -q

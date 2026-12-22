@@ -135,7 +135,8 @@ def save_for_restore(repo: Repo, new: dict[str, bytes | None]) -> None:
         if old is not None:
             (state / "originals" / str(number)).write_bytes(old)
         entries.append({"path": path, "old": digest(old), "new": digest(data), "original": str(number),
-                        "mode": file.stat().st_mode & 0o777 if old is not None else None})
+                        "mode": file.stat().st_mode & 0o777 if old is not None else None,
+                        "time": file.stat().st_mtime_ns if old is not None else None})
     parents = {parent for path, data in new.items() if data is not None for parent in pathlib.PurePosixPath(path).parents}
     folders = [str(folder) for folder in parents if not repo.path(folder).exists() and repo.path(folder.parent).exists()]
     temporary = state / "restore.tmp"
@@ -143,17 +144,17 @@ def save_for_restore(repo: Repo, new: dict[str, bytes | None]) -> None:
     temporary.replace(state / "restore.json")
 
 
-def write_files(repo: Repo, new: dict[str, bytes | None], modes: dict[str, int | None] | None = None) -> None:
-    """Compiled files are often reused when time (in seconds) and size match, so the time must move on.
+def write_files(repo: Repo, new: dict[str, bytes | None], modes: dict[str, int | None] | None = None,
+                times: dict[str, int | None] | None = None) -> None:
+    """Compiled files are often reused when time (in seconds) and size match, so every version gets a later second.
 
-    The time a file gets can lag some milliseconds behind the clock, so the wait ends a little after the full second.
+    That second may lie slightly in the future; waiting for it would make every check slower. `times` holds the earlier
+    times (in nanoseconds) of files that may have been deleted since.
     """
-    files = {repo.path(path): data for path, data in new.items()}
-    latest = max((int(file.stat().st_mtime) for file in files if file.exists()), default=0)
-    while latest - 5 < int(time.time() - 0.05) <= latest:
-        time.sleep(0.05)
+    second = 10 ** 9
     for path, data in new.items():
         file = repo.path(path)
+        latest = max(file.stat().st_mtime_ns if file.exists() else 0, (times or {}).get(path) or 0)
         if data is None:
             file.unlink(missing_ok=True)
             continue
@@ -161,20 +162,22 @@ def write_files(repo: Repo, new: dict[str, bytes | None], modes: dict[str, int |
         file.write_bytes(data)
         if modes and modes.get(path) is not None:
             file.chmod(modes[path])
+        written = max(time.time_ns(), (latest // second + 1) * second)
+        os.utime(file, ns=(written, written))
 
 
 def restore(repo: Repo) -> None:
     state = repo.path(STATE)
     saved = json.loads((state / "restore.json").read_text())
-    entries, old, modes = saved["files"], {}, {}
+    entries, old, modes, times = saved["files"], {}, {}, {}
     for entry in entries:
         path = entry["path"]
         if digest(content(repo.path(path))) not in (entry["old"], entry["new"]):
             raise GateError(f"{path} was changed while a check had replaced it. Its original is "
                             f"{STATE}/originals/{entry['original']}. Keep the version you want, then delete {STATE}.")
         old[path] = None if entry["old"] is None else (state / "originals" / entry["original"]).read_bytes()
-        modes[path] = entry["mode"]
-    write_files(repo, old, modes)
+        modes[path], times[path] = entry["mode"], entry.get("time")  # an older version of the gate saved no time
+    write_files(repo, old, modes, times)
     for entry in entries:
         if digest(content(repo.path(entry["path"]))) != entry["old"]:
             raise GateError(f"{entry['path']} could not be restored. Its original is in {STATE}/originals.")
