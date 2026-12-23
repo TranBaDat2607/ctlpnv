@@ -3,7 +3,7 @@
 Versions follow [semantic versioning](https://semver.org). A change that makes a gate stricter is a major version, from
 1.0.0 on.
 
-## Unreleased
+## 0.7.0 - 2026-12-24
 
 - **Far fewer questions.** `grill`, `spec` and `plan` together ask at most 4 questions for a small change and 8 for a large one,
   and more only if data, money, security or privacy is at stake. Claude decides the rest, records it with its reasons,
