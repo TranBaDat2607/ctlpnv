@@ -80,8 +80,11 @@ Keep what is there and add the missing parts of this form. Leave out sections th
   outside. Write concrete values: "the file contains 3 rows", not "the export is correct". The test will take its
   expected value from here.
 - Mark every scenario. `[new]`: does not happen today. `[preserve]`: happens today and must not change.
+- **More than about 12 scenarios** are usually two changes. If the stories are useful apart, propose to keep the first ones
+  and to give the others a spec of their own later. The developer decides; this counts as a question.
 - **Requirements** say what, not how. Each is named in at least one scenario, in brackets at its end.
-- Every answer in Clarifications that affects behaviour appears in a scenario or a requirement.
+- Every answer in Clarifications that affects behaviour appears in a scenario, a requirement or an assumption: `build` is
+  not shown the Clarifications.
 - What must be fast, large or secure gets a number.
 - **Optional checks** stand under the lane if the developer switched any on: `**Checks**: checklist, coverage, flaky`.
 - **With `checklist` on**, add `## Edge cases` with exactly these seven lines, each with a scenario or a reason:

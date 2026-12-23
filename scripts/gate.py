@@ -58,6 +58,12 @@ def items(text: str, title: str) -> list[str]:
     return [line[2:].strip() for line in section[1].splitlines() if line.startswith("- ")] if section else []
 
 
+def section(text: str, start: str) -> str:
+    """The part of a file from the `## ` heading that matches to the next one."""
+    found = re.search(rf"^## {start}.*?(?=^## |\Z)", text, flags=re.M | re.S)
+    return found[0].strip() if found else ""
+
+
 class Slice:
     def __init__(self, identifier: str, refactor: bool):
         self.id, self.refactor, self.tests = identifier, refactor, []
@@ -119,6 +125,7 @@ class Spec:
                 covered[current] = item[2]
             elif current:
                 covered[current] += line
+        self.wording = covered
         self.unmarked = [name for name, mark in self.scenarios.items() if not mark]
         required = re.findall(r"\bFR-\d{3}\b", text)
         named = re.findall(r"\bFR-\d{3}\b", " ".join(covered.values()))
@@ -691,6 +698,28 @@ def cmd_status(repo: Repo) -> str:
     return "\n".join(lines)
 
 
+def cmd_brief(repo: Repo, slice_id: str) -> str:
+    """What one slice needs from the spec folder. The files as a whole would stay in the conversation until its end."""
+    spec = active_spec(repo)
+    names = dict.fromkeys(test.scenario for test in get_slice(spec, slice_id).tests)
+    text, plan, tasks = spec.text("spec.md"), spec.text("plan.md"), BREAKS.sub("", spec.text("tasks.md"))
+    needed, own = " ".join(spec.wording[name] for name in names), section(tasks, rf"{slice_id}\b")
+    entry = r"^- .*(?:\n(?![-#]).*)*"  # a list item with its further lines
+    rules = [rule.strip() for rule in re.findall(entry, section(text, "Requirements"), flags=re.M)
+             if not (named := re.search(r"\bFR-\d{3}\b", rule)) or named[0] in needed]
+    decided = [line.strip() for line in re.findall(entry, tasks.replace(own, ""), flags=re.M) if line.startswith("- Decision:")]
+    shown = ("Requirements", "Assumptions", "Summary", "Decisions", "Test boundaries")
+    hidden = [f"{spec.relative(name)}:{number} {line[3:].strip()}" for name in ("spec.md", "plan.md", "tasks.md")
+              for number, line in enumerate(spec.text(name).splitlines(), 1)
+              if line.startswith("## ") and not line[3:].startswith(shown) and not re.match(r"## S\d+\b", line)]
+    parts = [own, "## Scenarios\n\n" + "\n".join(f"- {name}: {' '.join(spec.wording[name].split())}" for name in names),
+             "## Requirements\n\n" + "\n".join(rules) if rules else "", section(text, "Assumptions"),
+             *(section(plan, title) for title in shown[2:]),
+             "## Decided in other slices\n\n" + "\n".join(decided) if decided else "",
+             "The parts above are complete, so do not open these files for them. Not shown, for open questions only:\n" + "\n".join(hidden) if hidden else "", next_step(spec)]
+    return "\n\n".join(part for part in parts if part)
+
+
 def cmd_check_setup(repo: Repo) -> str:
     """Try the settings out, so that mistakes show up now and not in the middle of a change."""
     files = [name for name in repo.git("ls-files", "-co", "--exclude-standard", "-z").decode().split("\0") if name]
@@ -912,7 +941,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("check-shell", "record-approval", "check-setup", "status"):
         commands.add_parser(name)
-    for name in ("red", "green", "done"):
+    for name in ("brief", "red", "green", "done"):
         commands.add_parser(name).add_argument("slice")
     commands.add_parser("cites").add_argument("file")
     can_fail = commands.add_parser("can-fail")
@@ -950,7 +979,7 @@ def main() -> int:
         recover(repo)
         actions = {"status": lambda: cmd_status(repo), "check-setup": lambda: cmd_check_setup(repo),
                    "cites": lambda: cmd_cites(repo, args.file),
-                   "red": lambda: cmd_red(repo, args.slice), "green": lambda: cmd_green(repo, args.slice),
+                   "brief": lambda: cmd_brief(repo, args.slice), "red": lambda: cmd_red(repo, args.slice), "green": lambda: cmd_green(repo, args.slice),
                    "done": lambda: cmd_done(repo, args.slice),
                    "can-fail": lambda: cmd_can_fail(repo, args.scenario, (args.file, args.old, args.new), args.what),
                    "break": lambda: cmd_break(repo, {

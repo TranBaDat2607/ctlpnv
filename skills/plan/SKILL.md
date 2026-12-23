@@ -102,7 +102,7 @@ Before you ask, here and in every later step, write each question into
 | <what could be wrong> | <command or script, in words> | <holds or fails, with the number or message that shows it> |
 ```
 
-Every decision has a reason and an alternative. Statements about the code carry a citation with a line number. Check the
+Every decision has a reason and an alternative, each in one or two sentences: `build` reads all of them for every slice. Statements about the code carry a citation with a line number. Check the
 result against each principle of the constitution; a conflict goes to the developer.
 
 ## 5. Write `tasks.md`

@@ -15,6 +15,12 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
 - **Reviews end.** `review` asks only about serious findings and lists the others. A later review covers only the fixes, and
   after three reviews it asks whether to rethink the approach.
 - `grill` also starts for "please fix it", and looks for everything else the cause of a bug harms.
+- **Fewer tokens.** `build` no longer reads the whole spec folder: the new gate command `brief` prints what one slice needs,
+  with every decision. It reads only the code the slice touches, and recommends `/clear` from the second slice of a
+  conversation on.
+- `grill` records answers in one or two lines, and `spec` proposes to split a change of more than about 12 scenarios.
+- The agent `spec-critic` runs on Sonnet instead of the model of your session. It also reports an answer that no scenario,
+  requirement or assumption contains.
 
 ## 0.6.0 - 2026-12-23
 

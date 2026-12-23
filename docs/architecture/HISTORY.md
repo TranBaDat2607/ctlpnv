@@ -37,3 +37,5 @@ The drafts of [SAD.md](SAD.md), newest last. Section numbers refer to the curren
 **Changes in 0.18.** `build` follows five general rules for code where the project says nothing, and `plan` and `build` read a reference file when a change affects what others depend on ([section 8.17](SAD.md#817-how-build-writes-code), [ADR-21](SAD.md#adr-21-five-general-rules-for-code-and-one-reference-file)).
 
 **Changes in 0.19.** The skills ask few questions, each with its own context, and list what they decided. `review` asks only about serious findings, later reviews cover only the fixes, and after three it asks whether to rethink the approach ([section 8.11](SAD.md#811-who-decides-what), [ADR-22](SAD.md#adr-22-few-questions-and-an-end-to-reviews)).
+
+**Changes in 0.20.** A build uses fewer tokens: the new command `brief` prints what one slice needs, `build` recommends `/clear` from the second slice on, Clarifications are short, and `spec-critic` runs on Sonnet ([section 8.2](SAD.md#82-state-lives-in-files), [ADR-23](SAD.md#adr-23-less-reading-and-a-fresh-start-between-slices)).
