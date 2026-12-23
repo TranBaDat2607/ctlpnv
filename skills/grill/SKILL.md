@@ -1,6 +1,6 @@
 ---
 name: grill
-description: Starts a change of code in a repository that has specs/config.json, including small bug fixes. Interviews the developer until every decision is made by them, and records the answers in a spec. Use before writing any code or test there, or when the developer says "grill me". Not when the developer asks to go ahead without it.
+description: Starts a change of code in a repository that has specs/config.json, including small bug fixes. Interviews the developer until every decision is made by them, and records the answers in a spec. Use before writing any code or test there, or on "grill me". "Please fix it" is not a request to skip it; skip it only if the developer says to skip the interview.
 argument-hint: "[what you want to change]"
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
@@ -43,6 +43,10 @@ wide searches. Read `.specify/memory/constitution.md`, `design.md` in the spec f
 Clarifications of earlier specs.
 
 Check the request against what you found. If it assumes something that is not true here, that is your first question.
+
+**For a bug, follow its cause forward too.** Find everything that uses the wrong value, not only the place the developer
+named, and run it where you can. Tell the developer each other part that is wrong today, and what harm that does, before
+you ask how far the fix goes.
 
 ## 2. Start the spec
 
