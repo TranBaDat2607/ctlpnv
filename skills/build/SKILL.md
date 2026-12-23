@@ -31,8 +31,9 @@ when you record them. Exceptions: texts the product shows, and a project rule th
 **Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
 to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
 The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
-be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
-is not available, ask the same questions as plain text, and wait.
+be hidden, so each question stands on its own. The question comes first, then two or three short sentences of context:
+what happens today, and what depends on the answer. Each option says what it means as behaviour. If the tool is not
+available, ask the same questions as plain text, and wait.
 
 ## If no spec is approved
 
@@ -62,7 +63,7 @@ contradicts one of the first two rules, ask before you follow it.
 
 - **What others depend on keeps working.** A change to a public interface, stored data or messages between services must
   work while the old version still runs, and leave a way back. Find who uses it before you change it. Whatever the plan
-  does not settle here is a missing decision. Before such a change, read
+  does not settle here is a missing decision that matters. Before such a change, read
   `${CLAUDE_PLUGIN_ROOT}/references/compatibility.md`.
 - **Never leave out to save code:** checks of input from outside, error handling that prevents data loss, security,
   accessibility.
@@ -78,9 +79,11 @@ contradicts one of the first two rules, ask before you follow it.
 
 - `spec.md`, `plan.md` and `tasks.md` are all you build from. What they do not say has not been agreed. The decisions in
   `plan.md` hold from the first slice on, also where no test asks for them yet.
-- **A missing decision stops the work.** Ask, with two to four options and your recommendation first, and wait. Write the answer
-  into `tasks.md` under the slice: `- Decision: <what and why> (confirmed by the developer)`. If it changes what the
-  spec or plan says, change that file too; the developer then approves again.
+- **A missing decision stops the work only if it matters:** the answer changes what the user gets or what `spec.md` or
+  `plan.md` says, or it is hard to undo. Then ask, with two to four options and your recommendation first, and wait. Write
+  the answer into `tasks.md` under the slice: `- Decision: <what and why> (confirmed by the developer)`. If it changes
+  what the spec or plan says, change that file too; the developer then approves again. Take every other decision yourself
+  and go on: `- Decision: <what and why> (decided while building)`. Name it after the slice.
 - **When a `GATE` command refuses, do what its message says.** Never write `approval.json` or `evidence.jsonl` yourself:
   they are the gate's record.
 - **No hook watches your edits, so keep the order yourself:** production code only after `red` has succeeded for the slice.

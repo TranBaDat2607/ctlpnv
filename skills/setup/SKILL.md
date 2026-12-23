@@ -18,8 +18,9 @@ when you record them. Exceptions: texts the product shows, and a project rule th
 **Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
 to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
 The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
-be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
-is not available, ask the same questions as plain text, and wait.
+be hidden, so each question stands on its own. The question comes first, then two or three short sentences of context:
+what happens today, and what depends on the answer. Each option says what it means as behaviour. If the tool is not
+available, ask the same questions as plain text, and wait.
 
 ## 1. Find out
 

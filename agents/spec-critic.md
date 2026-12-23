@@ -17,7 +17,9 @@ features.
 - **Ambiguous:** a sentence that two developers would build differently. Give both readings.
 - **Untestable:** a scenario whose result is not a concrete value or an observable state.
 - **Unconfirmed:** a decision that stands in the spec but neither in Clarifications nor marked "(confirmed by the
-  developer)".
+  developer)" or "(decided for the developer)".
+- **Decided too quietly:** a choice marked "(decided for the developer)" that loses data, money, security or privacy when it
+  is wrong. The developer has to decide it.
 - **Wrong about the code:** a citation whose lines do not say what the sentence claims.
 - **Length:** "Current behaviour" over 15 lines (small lane: 5), or text that carries no decision.
 
@@ -42,7 +44,7 @@ The request gives you the path of a file that contains the diff.
 ## Report
 
 Write in English, whatever the language setting says: another agent reads this report. List the findings, most harmful
-first, at most ten. For each one:
+first, at most ten. Leave out wording that nobody would build differently. For each one:
 
 1. the consequence in plain words, as behaviour: "if two people export at once, one gets an empty file"
 2. where: file and line

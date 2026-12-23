@@ -3,6 +3,19 @@
 Versions follow [semantic versioning](https://semver.org). A change that makes a gate stricter is a major version, from
 1.0.0 on.
 
+## Unreleased
+
+- **Far fewer questions.** `grill`, `spec` and `plan` together ask at most 4 questions for a small change and 8 for a large one,
+  and more only if data, money, security or privacy is at stake. Claude decides the rest, records it with its reasons,
+  and shows the choices that matter most under "Decided for you" before the approval.
+- The first question shows a short overview of the change, and every question brings its own short context inside the dialog.
+  In a large change, Claude asks up to two important decisions without a recommendation and gives its own view at the end
+  of the interview.
+- `build` stops only for a missing decision that changes the result or is hard to undo. It names the others after the slice.
+- **Reviews end.** `review` asks only about serious findings and lists the others. A later review covers only the fixes, and
+  after three reviews it asks whether to rethink the approach.
+- `grill` also starts for "please fix it", and looks for everything else the cause of a bug harms.
+
 ## 0.6.0 - 2026-12-23
 
 - New command `/ctlpnv:analyse`: investigates an existing architecture with you, from a design document or a codebase. It

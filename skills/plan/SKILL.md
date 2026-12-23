@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Plans an agreed spec by trying out risky assumptions, putting every technical decision to the developer, and cutting the work into thin slices with named tests. Full lane only. Run after /ctlpnv:spec.
+description: Plans an agreed spec by trying out risky assumptions, making the technical decisions and showing them to the developer, and cutting the work into thin slices with named tests. Full lane only. Run after /ctlpnv:spec.
 argument-hint: "[spec number, such as 007]"
 disable-model-invocation: true
 allowed-tools:
@@ -27,8 +27,9 @@ when you record them. Exceptions: texts the product shows, and a project rule th
 **Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
 to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
 The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
-be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
-is not available, ask the same questions as plain text, and wait.
+be hidden, so each question stands on its own. The question comes first, then two or three short sentences of context:
+what happens today, and what depends on the answer. Each option says what it means as behaviour. If the tool is not
+available, ask the same questions as plain text, and wait.
 
 ## 1. Understand
 
@@ -46,7 +47,7 @@ shape of real data, speed. Try at most three, the most dangerous first, with a s
 
 If an assumption fails, change the approach. If the failure changes what the user gets, ask the developer.
 
-## 3. Let the developer decide
+## 3. Decide, and ask what matters
 
 Collect every technical choice that has a real alternative: structure, libraries, storage, behaviour under failure, and
 the **boundaries** at which tests are written. A boundary is a public interface, as close to the user as is practical.
@@ -56,16 +57,18 @@ If the change touches a public interface, stored data or messages between servic
 `${CLAUDE_PLUGIN_ROOT}/references/compatibility.md` first. Who depends on it, how the old and the new version work side by
 side, and whether the release can be taken back are then decisions too, and belong into `plan.md`.
 
-Ask in one round, the hardest to reverse first: one AskUserQuestion call of at most four questions, and a second one if
-there are more, seven at most in all. Each option says what it means for flow, rules and later changes, in plain words.
-The description of your recommendation mentions the result if you tried it out. If more than seven choices remain, list
-the others with your recommendation and its reason, and ask in the last question whether the developer wants to decide
-any of them.
+Decide them yourself, and write each into the Decisions of `plan.md`, with "(decided for the developer)" at the end of its
+reason. How files are split or named, which command runs, and where a helper lives are never questions.
+
+Ask only if the answer changes what the user gets or is hard to undo, and the developer could reasonably choose
+differently: in one AskUserQuestion call, the hardest to reverse first. Everything before the approval has at most 8
+questions, `/ctlpnv:grill` and `/ctlpnv:spec` included; count the `- Q:` lines under Clarifications. Go over it only for
+a choice that loses data, money, security or privacy when it is wrong. Each option says what it means for flow, rules
+and later changes, in plain words. The description of your recommendation mentions the result if you tried it out.
 
 Before you ask, here and in every later step, write each question into
 `spec.md` under Clarifications as `- [NEEDS CLARIFICATION: <question>]`; the answer replaces it as
-`- Q: <question> → A: <answer>`. This way nobody can approve past an open question. Wait for the answers. Choices
-without a real alternative are not questions; list them in one line each, so that nothing is hidden.
+`- Q: <question> → A: <answer>`. This way nobody can approve past an open question. Wait for the answers.
 
 ## 4. Write `plan.md`
 
@@ -131,7 +134,8 @@ result against each principle of the constitution; a conflict goes to the develo
 ## 6. Review and check
 
 Start the `ctlpnv:spec-critic` agent with the stage "plan" and the paths of the spec folder and the constitution. Give it
-no summary of the conversation. Wait for its report. Correct what is only text; put decisions to the developer as in step 3, and wait for the answers before step 7.
+no summary of the conversation. Wait for its report. Correct what is only text; treat decisions as in step 3, and wait for any answers
+before step 7.
 
 Run `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status`, in exactly this form and with nothing before or after it: only this form is
 already permitted. Resolve what it lists, until only the approval is left.
@@ -141,7 +145,9 @@ already permitted. Resolve what it lists, until only the approval is left.
 Tell the developer, without code:
 
 - the flow after the change, and the diagram if there is one
-- the decisions and their reasons
+- **Decided for you**: a numbered list of at most seven choices marked "(decided for the developer)", those the developer
+  would notice or that are hard to undo, each in one line with its reason. Leave out what `/ctlpnv:spec` has already
+  shown. Then say how many smaller ones stand in the two files, and that they can ask "why 3?" or change any of them now
 - the slices in order, each as "after this, the system can …"
 - what you tried out and what came of it
 - what the critic found and what became of it

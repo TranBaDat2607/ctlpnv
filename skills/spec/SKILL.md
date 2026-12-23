@@ -16,7 +16,7 @@ Spec: $ARGUMENTS (if empty, the newest one that is not approved)
 !`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status || true`
 
 Work from `spec.md` as the grilling left it. This is writing, not interviewing: everything you need is in
-Clarifications and Assumptions. A gap you find now is a question for the developer, never a place for a guess.
+Clarifications and Assumptions. Fill a gap you find now by the rule in "Review" below, never silently.
 
 **If there was no grilling**, or it left out what you need, do not refuse. Say in a few lines what is missing, and ask
 whether to run `/ctlpnv:grill` first (Recommended) or to settle the gaps here. If here, create the spec folder if there
@@ -30,8 +30,9 @@ when you record them. Exceptions: texts the product shows, and a project rule th
 **Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
 to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
 The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
-be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
-is not available, ask the same questions as plain text, and wait.
+be hidden, so each question stands on its own. The question comes first, then two or three short sentences of context:
+what happens today, and what depends on the answer. Each option says what it means as behaviour. If the tool is not
+available, ask the same questions as plain text, and wait.
 
 ## 1. Complete `spec.md`
 
@@ -71,6 +72,7 @@ Keep what is there and add the missing parts of this form. Leave out sections th
 ## Assumptions
 
 - Out of scope: <what is left out>. (confirmed by the developer)
+- <choice>, because <reason>. (decided for the developer)
 ```
 
 - **Stories** are ordered by importance, and each is useful alone.
@@ -125,8 +127,12 @@ Start the `ctlpnv:spec-critic` agent with the stage "draft spec" and the paths o
 Give it no summary of the conversation. Wait for its report.
 
 - Text that only needs correcting: correct it.
-- Anything that changes what the user gets: ask the developer, as in the grilling, with your recommendation as the
-  first option. Before you ask, write each question into `spec.md` under Clarifications as
+- A gap in what the user gets: decide it yourself, the way the project already does it or the simplest way that is safe,
+  and record it under Assumptions: `- <choice>, because <reason>. (decided for the developer)`.
+- Ask only if the answer changes what the user gets or is hard to undo, and the developer could reasonably choose
+  differently. The limit is 4 questions in the small lane and 8 in the full lane for everything before the approval, two
+  of the 8 kept for `/ctlpnv:plan`; count the `- Q:` lines under Clarifications. Go over it only for a choice that
+  loses data, money, security or privacy when it is wrong. Before you ask, write each question into `spec.md` under Clarifications as
   `- [NEEDS CLARIFICATION: <question>]`; the answer replaces it. This way nobody can approve past an open question.
 - Questions about how it is built, such as libraries, interfaces or error types, wait for `/ctlpnv:plan`.
 
@@ -143,6 +149,9 @@ Tell the developer, without file names or code:
 - what will be different, as a short story of the flow
 - each scenario in one plain sentence, first the new ones, then what stays
 - what the critic found and what became of it
+- **Decided for you**: a numbered list of at most seven choices marked "(decided for the developer)", those the developer
+  would notice or that are hard to undo, each in one line with its reason. Then say how many smaller ones stand in
+  `spec.md`, and that they can ask "why 3?" or change any of them before the approval.
 
 Next step: `/ctlpnv:plan` in the full lane. In the small lane the developer reads `spec.md` and types `/ctlpnv:approve` with
 the number.

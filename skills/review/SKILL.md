@@ -1,6 +1,6 @@
 ---
 name: review
-description: Reviews a finished ctlpnv change by repeating all checks, comparing the code with the approved spec, searching for bugs, and letting the developer decide on every finding. Writes a one-page summary for the pull request. Use when all slices of a spec are built, or when the developer asks to review such a change.
+description: Reviews a finished ctlpnv change by repeating all checks, comparing the code with the approved spec, searching for bugs, and letting the developer decide on serious findings. Writes a one-page summary for the pull request. Use when all slices of a spec are built, or when the developer asks to review such a change.
 argument-hint: "[spec number, such as 007]"
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
@@ -32,8 +32,9 @@ when you record them. Exceptions: texts the product shows, and a project rule th
 **Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
 to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
 The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
-be hidden, so each question says on its own what is being decided and what each option means as behaviour. If the tool
-is not available, ask the same questions as plain text, and wait.
+be hidden, so each question stands on its own. The question comes first, then two or three short sentences of context:
+what happens today, and what depends on the answer. Each option says what it means as behaviour. If the tool is not
+available, ask the same questions as plain text, and wait.
 
 ## 1. Start from a committed state
 
@@ -58,6 +59,11 @@ If something fails, report it as the first finding and go on.
 
 ## 3. Let two reviewers look, then look yourself
 
+**The first review looks at the whole change. A later one covers only what changed since the last review:** `tasks.md`
+has a slice "Findings of review <n>", which names the last commit that was reviewed. Use that commit in place of
+`<target>` in this section, and check for each finding of that slice whether it is fixed. Start `ctlpnv:spec-critic` again
+only if `spec.md` changed. A finding about older code counts only if it is serious.
+
 The two reviewers get the files and not your opinion of them.
 
 1. **Against the spec.** Run `git diff <target>...HEAD --output=specs/review.diff`. Start the `ctlpnv:spec-critic`
@@ -71,34 +77,40 @@ The two reviewers get the files and not your opinion of them.
      `plan.md` or a decision in `tasks.md` does not settle
 
 Check each finding yourself: follow the path through the code, or show it with a small throwaway program outside the
-repository. Drop what you cannot support, and say how many you dropped. Drop what already stands under
+repository. For a serious one, look for every other place with the same mistake, and report them as one finding: otherwise
+each review finds the next place. Drop what you cannot support, and say how many you dropped. Drop what already stands under
 `## Accepted findings` in `tasks.md` as well, unless it turned out to be worse than it was when it was accepted.
 
 ## 4. Let the developer decide
 
-Number the findings of both reviewers and your own through, most harmful first, at most seven per round. Ask about them in
-AskUserQuestion calls of at most four, one question per finding:
+A finding is **serious** if a user, an operator or data would be harmed, if something agreed is missing, or if a rule of
+the project is broken. Everything else is minor, inexact wording in `plan.md` or `tasks.md` included. Number them through,
+most harmful first.
+
+**Minor findings are not questions.** List the five most useful in one line each, say how many more there are, and accept
+them all; the developer can object.
+
+**Ask about the serious ones** in one AskUserQuestion call, one question per finding. If there are more than four, put those
+with the same consequence together:
 
 - `header`: its number, such as `F1`
-- `question`: what goes wrong and for whom; when it happens and what the user sees; who found it; the place
-  as `path:line`
+- `question`: whether to fix it, then as context what goes wrong, for whom and when; who found it; the place as `path:line`
 - options: "Fix" and "Accept", each with its reason, your recommendation first
 
-- **Recommend a fix only if it is worth a new round:** a user, an operator or data would be harmed, or something agreed is
-  missing. Recommend accepting everything else. Inexact wording in `plan.md` or `tasks.md` is never a reason for a fix.
-- Put style and wording remarks together in one finding.
-- **In a repeated review** (`tasks.md` has slices from an earlier one), ask only about findings that deserve a fix. Name the
-  rest in one line and treat it as accepted unless the developer objects.
+**After three reviews, stop repairing.** If the third still has a serious finding, ask no question per finding and add no slice. Tell the developer what each
+review found and what the findings have in common. Ask how to go on: rethink the approach with `/ctlpnv:plan`, or
+`/ctlpnv:grill` in the small lane (Recommended), accept what is left, or allow one more round of fixes.
 
 If nothing needs a decision, say so and go to step 5. Otherwise wait for the answers.
 
-- **Fix:** add a slice to `tasks.md`.
-  - The behaviour is wrong: name a new test for the scenario it breaks. If no scenario covers it, the spec has a gap: add
-    the scenario, and the developer approves again.
-  - The behaviour is right and only the structure changes: mark the slice `[refactor]` and list the existing tests.
+- **Fix:** add one slice to `tasks.md` for all fixes of this review, `## S<n> - Findings of review <n>`, with the line
+  `Reviewed up to commit <hash of HEAD>.` below it. Structure changes get a second slice, marked `[refactor]`.
+  - The behaviour is wrong: name a new test for the scenario it breaks. Only if no scenario covers it, add one to
+    the spec, all of this review at once; the developer then approves again.
+  - The behaviour is right and only the structure changes: list the existing tests.
 - **Accept:** write it at once into `tasks.md`, under `## Accepted findings` at the end of the file:
   `- <finding, as behaviour>. Accepted because <reason, in the developer's words, or the reason of the option they
-  chose>`. The next review starts without this
+  chose, or "minor, not objected to by the developer">`. The next review starts without this
   conversation and knows only what is written there.
 
 If anything is to be fixed, name the next step and stop: `/ctlpnv:approve` if the spec changed, then `/ctlpnv:build`, then

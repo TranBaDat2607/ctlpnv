@@ -13,7 +13,9 @@
 AI agents write code faster than anyone can understand it. They fill gaps in your request with silent guesses, and you find
 out later. **ctlpnv** is a Claude Code plugin for spec-driven, test-first development that keeps you in charge:
 
-- **It interviews you** until every decision is yours, with a recommended answer for each question.
+- **It asks you the few questions that matter**, each with its context and a recommended answer: at most 4 for a small change
+  and 8 for a large one, unless data, money or security is at stake. What it decides itself, it records with the reason,
+  and you can change any of it.
 - **It asks for your approval.** You sign the spec before the build, and Claude cannot sign it for you. You can also build
   without it: Claude then says what is missing, and you decide.
 - **It proves the tests.** Each new test has to fail before the code is written. A script runs the tests, not the agent's word.
@@ -83,12 +85,12 @@ flowchart LR
 | `setup` | Finds your test command and agrees a few principles with you |
 | `analyse` | Investigates an existing design or codebase with you: how its structure serves its functions, with a source or a measurement for each statement |
 | `design` | For design tasks: you propose first, ctlpnv tests your idea with one situation at a time, and its own opinion comes last |
-| `grill` | Reads the code, then asks about everything the code cannot answer |
+| `grill` | Reads the code, shows its picture of the change in a few lines, asks what matters and lists what it decided for you |
 | `spec` | Your answers as numbered scenarios. A second agent that has not seen the conversation looks for gaps |
-| `plan` | Tries out risky assumptions before you rely on them, and puts the technical decisions to you |
+| `plan` | Tries out risky assumptions before you rely on them, makes the technical decisions and shows them to you, and asks about those that are hard to undo |
 | `approve` | Your signature on the spec and the plan. If either changes later, it is asked for again |
 | `build` | Test first, in thin slices, each explained in plain words |
-| `review` | Repeats all checks, compares the code with the spec and searches for bugs. You fix or accept each finding |
+| `review` | Repeats all checks, compares the code with the spec and searches for bugs. You fix or accept each serious finding. Later reviews cover only the fixes, and after three it is time to rethink |
 | `explain` | One to three questions about your change, to find out what you have not understood yet |
 | `status` | What was agreed, what is done, what comes next |
 
@@ -112,7 +114,7 @@ For a change that has an approved spec, a [script](scripts) checks the steps tha
 | The spec has not changed since your approval | Writing the test before the code, and explaining clearly |
 | Every test must notice when the code it checks is broken on purpose | Choosing sensible slices |
 | No test disappears or is skipped without a reason in the spec | Breaking the code in a way that could really happen |
-| No approval while a question is open, or a citation points nowhere | Stopping when a decision is missing |
+| No approval while a question is open, or a citation points nowhere | Stopping when a decision that matters is missing |
 
 The limit: that Claude keeps the order while it works is an instruction, not a guarantee. CI therefore repeats the checks.
 Code without any approved spec is a warning there. Set `"missing_spec": "block"` in `specs/config.json` to make it fail.
