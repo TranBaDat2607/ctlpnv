@@ -94,6 +94,9 @@ flowchart LR
 | `explain` | One to three questions about your change, to find out what you have not understood yet |
 | `status` | What was agreed, what is done, what comes next |
 
+Mermaid diagrams in Claude's replies are drawn in the terminal, C4 diagrams included. Click one to open it in a panel, or
+type `/show-diagram` for the latest and `/show-diagram 2` for the one before.
+
 To get a new version of ctlpnv, type `/ctlpnv-update`. It shows what is new.
 
 Small fixes take a shorter path: no plan, one slice, usually one round of questions.

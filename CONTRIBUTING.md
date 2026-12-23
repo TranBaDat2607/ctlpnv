@@ -19,7 +19,7 @@ git clone https://github.com/TranBaDat2607/ctlpnv
 cd ctlpnv
 python3 -m pytest tests                          # needs pytest and the packages below, and Node.js for one test
 ruff check .                                     # needs ruff, in the version that tests.yml names
-claude plugin test .                             # the command /ctlpnv-update
+claude plugin test .                             # /ctlpnv-update, and the diagrams
 claude plugin validate . --strict
 claude --plugin-dir .                            # use your copy in a project
 ```

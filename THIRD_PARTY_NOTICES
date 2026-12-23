@@ -1,3 +1,8 @@
+This plugin contains an unchanged copy of the built files of grok-mermaid 0.2.3 (https://github.com/xl0/grok-mermaid),
+Copyright 2023-2026 SpaceXAI, Copyright 2026 Alexey Zaytsev, under the Apache License 2.0. The files and the full license
+are in hooks/vendor/grok-mermaid.
+  Used for: drawing Mermaid diagrams other than C4 (hooks/draw.ts), and the width of characters (hooks/c4.ts).
+
 Parts of this plugin are adapted from the projects below. All use the MIT License.
 
 - mattpocock/skills (https://github.com/mattpocock/skills), Copyright (c) 2026 Matt Pocock

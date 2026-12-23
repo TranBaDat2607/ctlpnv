@@ -22,6 +22,8 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
 - The agent `spec-critic` runs on Sonnet instead of the model of your session. It also reports an answer that no scenario,
   requirement or assumption contains.
 - Diagrams in `analyse`, `design` and `plan` follow the C4 model, in Mermaid's C4 syntax.
+- **Diagrams are drawn in the terminal.** Mermaid in Claude's replies appears as a drawing, in every project where the plugin
+  is on. Click it to open it in a panel, or type `/show-diagram` for the latest and `/show-diagram 2` for the one before.
 
 ## 0.6.0 - 2026-12-23
 
