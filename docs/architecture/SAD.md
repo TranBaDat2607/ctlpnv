@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.19.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Status | **Draft 0.20.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
 | Date | 2026-12-23 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
@@ -269,6 +269,7 @@ The findings of the two stay separate in `summary.md`, so good style cannot hide
 |---|---|---|
 | `record-approval` | Hook on the typed `approve` command | Refuse while a clarification marker is open or a citation does not resolve (8.8); in the full lane, also while `plan.md` is missing. Otherwise write the approval with a fingerprint (hash) of `spec.md` and, in the full lane, `plan.md` |
 | `cites <file>` | `design`, `spec`, `plan`, `review`, `record-approval`, `verify` | List the citations in an artifact that do not resolve (8.8) |
+| `brief <slice>` | `build` | Print what one slice needs from the spec folder, and name what is left out (8.2) |
 | `red <slice>` | `build` | Run the slice's tests before the code changes. Tests for `new` scenarios must **not** pass; tests for `preserve` scenarios must pass |
 | `green <slice>` | `build` | Run the same, unchanged tests; succeed only if they all pass |
 | `can-fail <scenario>` | `build` | Break the behaviour for a moment, require the test to fail, restore the code (8.15). For `preserve` scenarios, and for `new` ones that an earlier slice already brought (6.5) |
@@ -562,6 +563,8 @@ There is no database and no background process. State is worked out from the spe
 
 **The build starts in a cleared conversation.** After approval, the developer types `/clear` and then `build 007`. The agent then works from the approved files and not from half-remembered discussion, as Anthropic also recommends once a spec exists. It is a test of the spec as well: if the build lacks something that was only said in the conversation, the agent stops and asks (8.11), and the answer is written down. The plugin recommends `/clear` but cannot enforce it.
 
+**A build reads little and may start again between slices** ([ADR-23](#adr-23-less-reading-and-a-fresh-start-between-slices)). Everything a session has read is sent again with each request. `brief` therefore prints only what one slice needs: its scenarios and requirements, the assumptions, and every decision in `plan.md` and `tasks.md`. It leaves out the Clarifications, whose results must stand in a scenario, a requirement or an assumption, and says where they are. From the second slice of a conversation on, `build` recommends `/clear` before the next one.
+
 **Which spec is active.** The one that is approved and has unfinished slices. If there are two, `red` refuses and names both. If all slices are done, `red` refuses until a slice is added, for example to fix a finding from `review`. Once a finished spec is in the target branch, it is closed for good: the next change needs a spec of its own, even a small one (ADR-2).
 
 ```mermaid
@@ -665,7 +668,7 @@ A team that knows Spec Kit should recognise the files and the order of work. Thi
 | Approval | Its workflow engine has an approve/reject gate, which applies to runs of that engine | One approval after the plan, tied to the exact content of `spec.md` and `plan.md`; the gate commands refuse without it | FR-2 |
 | Current code in the spec | The spec says what and why, not how; technical context belongs in `plan.md` | `spec.md` starts with a short, cited "Current behaviour" section | The developer decides with the real code in view, before the plan exists, and the section is approved with the spec |
 
-**Keeping specs short.** Sections that do not apply are removed, not filled with "N/A"; this is also Spec Kit's own rule. `spec-critic` reports text that carries no decision.
+**Keeping specs short.** Sections that do not apply are removed, not filled with "N/A"; this is also Spec Kit's own rule. A Clarification takes one line, at most two. `spec` proposes to split a change of more than about 12 scenarios. `spec-critic` reports text that carries no decision.
 
 ### 8.8 Facts, guesses and citations
 
@@ -1112,6 +1115,17 @@ All decisions have status **proposed**. After agreement, move each to its own fi
   - *A written explanation for each change.* The developer wants it in the conversation, short, with the details at the question they belong to.
   - *No limit on reviews.* The Claude Code team reports one pull request with more than fifty rounds overnight. After a cap of three rounds, reviews of only the new changes, and two more rules, pull requests with five or more rounds fell from 8.9% to 1.5%.
 - **Consequences:** The agent decides more, and a wrong decision is found only if the developer reads the list. A dangerous choice may therefore exceed the budget, and `spec-critic` reports one that was only listed. The numbers 4 and 8 are a first guess, to be checked in the pilot.
+
+### ADR-23: Less reading, and a fresh start between slices
+
+- **Context:** In 16 saved sessions with ctlpnv, about 48% of the estimated cost of the main conversation was sending it again, 30% adding to it and 21% output. Builds grew from about 50,000 tokens to between 200,000 and 366,000, mostly through files that were read, some of them twice. The skill texts were 1 to 2%. In the larger specs, Clarifications were 65 to 80% of `spec.md`.
+- **Decision:** `brief` replaces reading the spec folder, `build` reads only the code a slice needs, and recommends `/clear` from the second slice of a conversation on. Clarifications are short. `spec-critic` runs on Sonnet.
+- **Alternatives:**
+  - *`/clear` after every slice.* In a simulation on eight of these sessions it saves about 6% if a new start reads 40,000 tokens, and costs 8% more if it reads 80,000. Clearing only large conversations saves about 8% in the first case.
+  - *Shorter skills.* Too small a part of the cost to risk losing a rule.
+  - *`review` without `--include-nits`.* Broken project rules would be hidden (ADR-15).
+  - *Each slice in a subagent.* The developer could not follow it or answer its questions, and it starts without a cache.
+- **Consequences:** An answer that stands only in the Clarifications can be missed; `spec` forbids that and `spec-critic` looks for it. "The second slice" stands in for the size of the conversation, which a skill cannot see. On one small spec with planted mistakes, Sonnet found the same ones as Opus in two runs each, for slightly less money; plans and diffs were not compared. The effect on a real change has not been measured yet.
 
 ---
 

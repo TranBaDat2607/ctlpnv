@@ -6,6 +6,7 @@ disable-model-invocation: true
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py status)'
+  - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py brief *)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py red *)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py green *)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py done *)'
@@ -92,8 +93,21 @@ contradicts one of the first two rules, ask before you follow it.
 
 ## Before a slice
 
-Read the files of the spec folder and the code this slice touches. Give the developer a short brief: the
-behaviour to be added, where it fits into the flow, and how the test will prove it. For the first slice, go on directly.
+`GATE brief S1` prints what this slice needs from the spec folder: its scenarios and requirements, the assumptions, and
+all decisions of the plan and of other slices, word for word. **Do not open `spec.md`, `plan.md` or `tasks.md` besides
+it**; that would only repeat them. At the end it lists what it left out, such as the Clarifications, with line numbers. Read
+one of those parts only if the brief leaves something open, and before you ask the developer.
+
+**Read only what the slice needs.** Whatever you read is sent again with every later step.
+
+- Search for the functions the slice touches and read those parts, with what calls them. Read a whole file only if it is
+  short or the slice changes most of it.
+- Do not read again what already stands in this conversation and has not changed.
+- Send long output to a file and read the lines that matter.
+- This saves reading, not care: read whatever a change could break.
+
+Give the developer a short brief: the behaviour to be added, where it fits into the flow, and how the test will prove it.
+For the first slice, go on directly.
 
 ## One slice
 
@@ -148,9 +162,12 @@ functions, libraries or test names. Cover only what this slice changed:
 
 End with one line for whoever wants to check: the places that changed, as `path:line`.
 
-If `pace` in `specs/config.json` is `slice`, add the brief for the next slice and ask whether to go on, with the
-options "Go on" (Recommended) and "Stop here". On "Go on", start the next slice. On "Stop here", say that `/ctlpnv:build`
-with the number goes on later, and stop. If `pace` is `spec`, go on to the next slice directly.
+If `pace` in `specs/config.json` is `slice`, say in two sentences what the next slice adds and ask whether to go on, with
+the options "Go on" and "Continue after /clear". Recommend "Go on" after the first slice of this conversation, and
+"Continue after /clear" from the second on: every step sends the whole conversation again, and the next slice needs only
+its brief. Say this reason in the option. On "Go on", start the next slice. On "Continue after /clear", first make sure
+that every decision of this conversation stands in `tasks.md`. Then tell the developer to type `/clear` and
+`/ctlpnv:build` with the number, now or later, and stop. If `pace` is `spec`, go on to the next slice directly.
 
 ## At the end
 

@@ -144,7 +144,9 @@ who else depends on it. Ask what is worth a question, and decide the rest.
 
 After every answer, before the next round, update `spec.md`:
 
-- under `## Clarifications`, `### Session <date>`, the answer replaces its marker: `- Q: <question> → A: <answer>`
+- under `## Clarifications`, `### Session <date>`, the answer replaces its marker: `- Q: <question> → A: <answer>`.
+  One line, at most two: the question in short, without its context and options, and what was decided. Later steps read
+  this file again and again
 - limits of scope under `## Assumptions`, ending in "(confirmed by the developer)"
 - each choice you made yourself, also under `## Assumptions`: `- <choice>, because <reason>. (decided for the developer)`
 
