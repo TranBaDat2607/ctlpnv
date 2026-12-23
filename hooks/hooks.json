@@ -1,5 +1,5 @@
 {
-  "modules": ["./update.ts"],
+  "modules": ["./register.ts"],
   "hooks": {
     "UserPromptExpansion": [
       {

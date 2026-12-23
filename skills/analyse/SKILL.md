@@ -70,6 +70,13 @@ asks for it.
 If the developer questions a statement, go back to the source and not to your earlier answer. Correct yourself openly
 when it does not hold.
 
+**Diagrams follow the C4 model, in Mermaid's C4 syntax.** `C4Context` shows the system and what surrounds it,
+`C4Container` its applications and data stores, `C4Component` the inside of one container, `C4Deployment` where it runs.
+In arc42 these are the context, the building blocks of level 1 and 2, and the deployment view. One level per diagram, at
+most nine elements, and a `title`. Every element has a name, its technology and a short description; every `Rel` has a
+verb and the technology. A flow over time is a `sequenceDiagram`. Each diagram is a `mermaid` block of its own, not inside
+a list or a quote.
+
 **Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
@@ -99,8 +106,8 @@ entry points, callers and tests, and say so. The developer confirms the list, be
 
 ### 2. Structure
 
-List the components, their interfaces, dependencies and data stores, as a table and one Mermaid diagram with at most
-nine nodes. Note what stands out: a part everything depends on, a part nothing depends on, two parts with the same task,
+List the components, their interfaces, dependencies and data stores, as a table and one C4 diagram of the level that
+fits the target. Note what stands out: a part everything depends on, a part nothing depends on, two parts with the same task,
 an unusual order.
 
 ### 3. Data flow

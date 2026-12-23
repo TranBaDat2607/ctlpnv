@@ -42,6 +42,13 @@ def test_every_skill_that_puts_decisions_asks_with_the_same_rule():
     assert len({rule[0] for rule in rules.values()}) == 1
 
 
+def test_every_skill_that_draws_has_the_same_diagram_rule():
+    rules = {name: re.search(r"^\*\*Diagrams follow the C4 model.*?(?=\n\n)", text, flags=re.S | re.M)
+             for name, text in SKILLS.items() if re.search(r"\bC4 diagram|[Mm]ermaid", text)}
+    assert set(rules) == {"analyse", "design", "plan"} and all(rules.values()), rules
+    assert len({rule[0] for rule in rules.values()}) == 1
+
+
 def test_quiz_design_and_analysis_ask_with_the_question_tool():
     for name in ("analyse", "design", "explain"):
         assert "**Ask with the AskUserQuestion tool**" in SKILLS[name], name

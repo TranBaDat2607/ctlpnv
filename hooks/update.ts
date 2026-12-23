@@ -4,7 +4,7 @@ import type { CommandSpec, EngineInterface, Register } from 'claude-code'
  * /ctlpnv-update: updates the plugin with Claude Code's own commands. It runs here in code, without the model, and only
  * when the developer types it. It knows nothing about the gate and touches no file of the project.
  */
-const UPDATE: CommandSpec = {
+export const UPDATE: CommandSpec = {
   name: 'ctlpnv-update',
   description: 'Update ctlpnv to its latest version and show what is new',
 }
@@ -61,19 +61,6 @@ async function update($: EngineInterface): Promise<string> {
 }
 
 export const register: Register = on => {
-  on('session.start', async ($, e, next) => {
-    const started = await next(e)
-    await $.command.register(UPDATE)
-    return started
-  })
-
-  // After /clear a new session goes on in the same process, without a session.start.
-  on('classic.SessionStart', async ($, e, next) => {
-    const started = await next(e)
-    await $.command.register(UPDATE)
-    return started
-  }).catch(($, e, next) => next(e))
-
   on('command.run', { command: 'ctlpnv-update' }, async $ => {
     try {
       return { text: await update($) }
