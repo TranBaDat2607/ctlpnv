@@ -21,6 +21,7 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
 - `grill` records answers in one or two lines, and `spec` proposes to split a change of more than about 12 scenarios.
 - The agent `spec-critic` runs on Sonnet instead of the model of your session. It also reports an answer that no scenario,
   requirement or assumption contains.
+- Diagrams in `analyse`, `design` and `plan` follow the C4 model, in Mermaid's C4 syntax.
 
 ## 0.6.0 - 2026-12-23
 

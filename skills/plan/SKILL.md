@@ -20,6 +20,13 @@ If the spec is in the small lane, it needs no plan: say so and stop. If there is
 questions or no scenarios, say what is missing and what you would have to guess. Then ask whether to go back to
 `/ctlpnv:grill` or `/ctlpnv:spec` (Recommended) or to settle the gaps here, and record the answers in `spec.md`.
 
+**Diagrams follow the C4 model, in Mermaid's C4 syntax.** `C4Context` shows the system and what surrounds it,
+`C4Container` its applications and data stores, `C4Component` the inside of one container, `C4Deployment` where it runs.
+In arc42 these are the context, the building blocks of level 1 and 2, and the deployment view. One level per diagram, at
+most nine elements, and a `title`. Every element has a name, its technology and a short description; every `Rel` has a
+verb and the technology. A flow over time is a `sequenceDiagram`. Each diagram is a `mermaid` block of its own, not inside
+a list or a quote.
+
 **Files in English, conversation in the developer's language.** A language setting applies only to what you say to the
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
@@ -81,7 +88,7 @@ Before you ask, here and in every later step, write each question into
 
 ## Before and after
 
-<Only when three or more parts interact: one small Mermaid diagram. Otherwise leave this section out.>
+<Only when three or more parts interact: one small C4 diagram. Otherwise leave this section out.>
 
 ## Decisions
 

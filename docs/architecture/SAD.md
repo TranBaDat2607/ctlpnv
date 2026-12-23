@@ -810,7 +810,9 @@ Before asking, the agent writes down the expected answer with its citations, so 
 
 **`status`.** Claude Code's `/recap` covers the current session in at most 400 characters. `status` works from the files instead, so it also helps after `/clear`, after a week, or when a colleague takes over the branch. It runs `gate.py status` and adds a short summary of the spec, the decisions and the open points.
 
-**Diagram in the plan.** When three or more parts interact, `plan.md` contains one small Mermaid diagram of the situation before and after. Otherwise a sentence is clearer.
+**Diagram in the plan.** When three or more parts interact, `plan.md` contains one small diagram of the situation before and after. Otherwise a sentence is clearer.
+
+**Diagrams follow the C4 model.** `analyse`, `design` and `plan` carry the same short rule: Mermaid's C4 syntax, one level per diagram, with name, technology and description for each element and a labelled relation. The levels match arc42's context, building block and deployment views. Mermaid calls its C4 syntax experimental, so the look may change. The terminal shows Mermaid only as source; a mod can draw it.
 
 ### 8.15 Proof that a change works
 
