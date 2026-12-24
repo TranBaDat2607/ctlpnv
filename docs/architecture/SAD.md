@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.20.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
-| Date | 2026-12-23 |
+| Status | **Draft 0.21.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Date | 2026-12-24 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
 | Plugin name | `ctlpnv`. Commands appear here without the prefix, so `grill` means `/ctlpnv:grill`. |
@@ -251,7 +251,7 @@ flowchart TB
 | `plan` | Typed only | Full lane only. Cuts the spec into thin end-to-end slices, tries out the riskiest assumptions (8.15), makes the technical decisions, asks about those that are hard to undo, and lists the others for the developer, checks the plan against the constitution, then has `spec-critic` review it (8.11). Adds a before/after diagram when three or more parts interact | `plan.md`, `tasks.md` |
 | `approve` | Typed only | Records the human's approval of spec and plan (see 6.2), then names the next two steps: `/clear` and `build` (8.2) | `approval.json` |
 | `build` | Typed only | Runs the red, green, refactor loop for one slice at a time, with a brief before and after. Stops and asks when a decision that matters is missing (8.11). Writes the code by a few general rules (8.17) | Tests, code, evidence |
-| `review` | Developer or Claude | Runs the full test suite again, then `spec-critic` and the built-in `/code-review --include-nits`, and looks itself for repeated code, needless abstractions and incompatible changes (8.17). Explains each serious finding as behaviour, and the developer decides on it. Later reviews cover only the fixes; after three, it asks whether to rethink the approach (8.15). Drafts the pull request text (8.15) | `summary.md` |
+| `review` | Developer or Claude | With a spec: runs the full test suite again, then `spec-critic`, the built-in `/code-review --include-nits` and, for risky changes, `/security-review`, and looks itself for repeated code, needless abstractions and incompatible changes (8.17). Explains each serious finding as behaviour, and the developer decides on it. Later reviews cover only the fixes; after three, it asks whether to rethink the approach (8.15). Drafts the pull request text (8.15). Without a spec: reviews a pull request, branch, files or topic and only reports (8.18) | `summary.md`; nothing without a spec |
 | `explain` | Developer or Claude | Writes questions about the finished change by the rules in 8.14, asks them one at a time and corrects misunderstandings | `understanding.md` (not committed) |
 | `status` | Developer or Claude | Reads the spec folder and says what was agreed, what is done, what is open and what comes next (8.14) | Nothing |
 
@@ -261,8 +261,9 @@ flowchart TB
 |---|---|---|
 | `spec-critic` | On a draft spec: what is missing, ambiguous or untestable? On a plan: what is decided here that the spec does not support, or that contradicts a Clarification? On a diff: what was asked for and not built, or built and not asked for? | Read-only |
 | `/code-review` (built in) | Does the diff contain bugs, or break a rule in `CLAUDE.md` or `REVIEW.md`? | Reports only; `review` does not use its `--fix` option |
+| `/security-review` (built in) | Does the current branch bring a security problem that can be exploited? | Reports only; used when the change touches something risky (8.18) |
 
-The findings of the two stay separate in `summary.md`, so good style cannot hide a wrong result.
+The findings of the reviewers stay separate in `summary.md`, so good style cannot hide a wrong result.
 
 ### 5.4 Level 2: Gate script
 
@@ -900,6 +901,22 @@ What the spec and the plan decided comes first, then the project's own rules and
 
 **What this does not give.** These are instructions, not gates: no script can show that code is clear or a release can be taken back. A search finds users in this repository only. Tests run one version at a time and do not show that two versions work side by side.
 
+### 8.18 Reviews without a spec, and security
+
+**Two kinds of review.** `review` compares a change with its approved spec and repeats the proofs. For a pull request, a branch, files or a topic without a spec there is nothing to compare with, so a general review explains the code, looks for problems and lists what it did not check. Its steps are in `references/general-review.md`.
+
+| | With a spec | Without a spec |
+|---|---|---|
+| Says | What is proven, and what was found | What the code does, and what was found. Never "proven" |
+| Repeats the gate's checks, starts `spec-critic` | Yes | No |
+| Bugs, security, the agent's own reading | Yes | Yes |
+| Writes | `tasks.md`, `summary.md` | Nothing |
+| Serious findings | One question each | Listed |
+
+A pull request is not checked out, and its code is not run, unless the developer agrees: its files can hold settings and hooks that Claude Code runs.
+
+**Security.** Both kinds check security if the code handles outside input, login or permissions, secrets, stored data, or commands and paths built from data, or adds a dependency. For the current branch, the built-in `/security-review` does it. It needs a remote, and outside auto mode Claude Code asks before it starts. In all other cases the agent looks itself and says so. Known vulnerabilities in dependencies are not looked up; that needs a scanner, which the project chooses (8.16).
+
 ---
 
 ## 9. Architecture Decisions
@@ -1129,6 +1146,17 @@ All decisions have status **proposed**. After agreement, move each to its own fi
   - *`review` without `--include-nits`.* Broken project rules would be hidden (ADR-15).
   - *Each slice in a subagent.* The developer could not follow it or answer its questions, and it starts without a cache.
 - **Consequences:** An answer that stands only in the Clarifications can be missed; `spec` forbids that and `spec-critic` looks for it. "The second slice" stands in for the size of the conversation, which a skill cannot see. On one small spec with planted mistakes, Sonnet found the same ones as Opus in two runs each, for slightly less money; plans and diffs were not compared. The effect on a real change has not been measured yet.
+
+### ADR-24: `review` also takes code without a spec, and checks security
+
+- **Context:** The developer wants one command for every review, also of other people's pull requests. Until now `review` needed a spec, and no step named security.
+- **Decision:** A second kind of review in the same skill, kept in a reference file, that reports and writes nothing. Both kinds use the built-in `/security-review` when the change is risky (8.18).
+- **Alternatives:**
+  - *Drop the need for a spec.* A review could then no longer say what is proven.
+  - *Leave it to `/code-review` and `/security-review`.* They look for problems and do not explain the change, and the developer has to know which to use.
+  - *A separate command.* Clearer inside, but one more to remember.
+  - *A security checklist or scanner of our own.* Needs upkeep for every language, for something Claude Code includes (ADR-15).
+- **Consequences:** One skill now does two related jobs, against the rule in 8.6. The choice between them is an instruction and can go wrong. The published version of `/security-review` leaves out denial of service, missing hardening and outdated dependencies, so "no security finding" does not mean safe.
 
 ---
 
