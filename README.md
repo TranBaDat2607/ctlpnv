@@ -48,7 +48,7 @@ claude --plugin-dir ./ctlpnv
 </details>
 
 Needs Claude Code 2.1.339 or later, Git, and Python 3.10 or later, on Linux or macOS. It downloads no packages and sends no
-data anywhere. In a project that is not set up for it, ctlpnv does nothing.
+data anywhere. In a project that is not set up for it, ctlpnv does nothing by itself.
 
 ## Your first change
 
@@ -90,7 +90,7 @@ flowchart LR
 | `plan` | Tries out risky assumptions before you rely on them, makes the technical decisions and shows them to you, and asks about those that are hard to undo |
 | `approve` | Your signature on the spec and the plan. If either changes later, it is asked for again |
 | `build` | Test first, in thin slices, each explained in plain words |
-| `review` | Repeats all checks, compares the code with the spec and searches for bugs. You fix or accept each serious finding. Later reviews cover only the fixes, and after three it is time to rethink |
+| `review` | Repeats all checks, compares the code with the spec and searches for bugs and security problems. You fix or accept each serious finding. Later reviews cover only the fixes, and after three it is time to rethink. Also [reviews code without a spec](#review-anything) |
 | `explain` | One to three questions about your change, to find out what you have not understood yet |
 | `status` | What was agreed, what is done, what comes next |
 
@@ -100,6 +100,21 @@ type `/show-diagram` for the latest and `/show-diagram 2` for the one before.
 To get a new version of ctlpnv, type `/ctlpnv-update`. It shows what is new.
 
 Small fixes take a shorter path: no plan, one slice, usually one round of questions.
+
+### Review anything
+
+`review` also works on code that was not built with ctlpnv, and in projects that are not set up for it:
+
+```
+/ctlpnv:review pr 123                          a pull request
+/ctlpnv:review                                 this branch, if it has no spec
+/ctlpnv:review src/login.py                    files or a folder
+/ctlpnv:review the login flow, mainly security
+```
+
+It explains what the code does, lists what is wrong with it, and says what it did not check. It changes nothing. Without a
+spec there is nothing to compare with, so it can find problems but proves nothing. For bugs and security it uses Claude Code's
+own `/code-review` and `/security-review`. Known vulnerabilities in dependencies need a scanner of your own.
 
 Everything is kept as plain Markdown in `specs/`, with [Spec Kit](https://github.com/github/spec-kit)'s section names, so your
 reviewers can read it and the next session can continue from it.

@@ -39,3 +39,5 @@ The drafts of [SAD.md](SAD.md), newest last. Section numbers refer to the curren
 **Changes in 0.19.** The skills ask few questions, each with its own context, and list what they decided. `review` asks only about serious findings, later reviews cover only the fixes, and after three it asks whether to rethink the approach ([section 8.11](SAD.md#811-who-decides-what), [ADR-22](SAD.md#adr-22-few-questions-and-an-end-to-reviews)).
 
 **Changes in 0.20.** A build uses fewer tokens: the new command `brief` prints what one slice needs, `build` recommends `/clear` from the second slice on, Clarifications are short, and `spec-critic` runs on Sonnet ([section 8.2](SAD.md#82-state-lives-in-files), [ADR-23](SAD.md#adr-23-less-reading-and-a-fresh-start-between-slices)).
+
+**Changes in 0.21.** `review` also reviews a pull request, branch, files or topic without a spec, and both kinds of review check security when the code is risky ([section 8.18](SAD.md#818-reviews-without-a-spec-and-security), [ADR-24](SAD.md#adr-24-review-also-takes-code-without-a-spec-and-checks-security)).

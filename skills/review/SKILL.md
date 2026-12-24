@@ -1,7 +1,7 @@
 ---
 name: review
-description: Reviews a finished ctlpnv change by repeating all checks, comparing the code with the approved spec, searching for bugs, and letting the developer decide on serious findings. Writes a one-page summary for the pull request. Use when all slices of a spec are built, or when the developer asks to review such a change.
-argument-hint: "[spec number, such as 007]"
+description: Reviews a finished ctlpnv change against its approved spec, repeats all checks, and searches for bugs and security problems. Also reviews a pull request, branch, files or topic that has no spec. Use when all slices of a spec are built, or when the developer asks ctlpnv for a review.
+argument-hint: "[007 | pr 123 | path | what to review]"
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py status)'
@@ -10,18 +10,38 @@ allowed-tools:
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py cites *)'
   - 'Bash(git status *)'
   - 'Bash(git diff *)'
+  - 'Bash(git log *)'
+  - 'Bash(git show *)'
+  - 'Bash(gh pr view *)'
+  - 'Bash(gh pr diff *)'
+  - 'Read(/${CLAUDE_PLUGIN_ROOT}/references/**)'
 ---
 
-# Review the finished change
+# Review
 
-Spec: $ARGUMENTS (if empty, the one of the current branch)
+To review: $ARGUMENTS
 
 !`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status || true`
 
 `GATE` below stands for `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py"`. Run it in exactly this form, with nothing before or
 after it: only this form is already permitted.
 
-If a slice is not done, name it and stop: the next step is `/ctlpnv:build`.
+## Choose the kind of review
+
+| To review | Kind |
+|---|---|
+| A bare number, such as `007` | **Spec review** of that spec |
+| Nothing named | **Spec review**, if this branch adds or changes a folder `specs/<number>-<name>` compared with the target branch. Otherwise a **general review** of the branch |
+| `pr 123`, `#123` or a link to a pull request | **General review** of the pull request |
+| Files, a folder, a branch or a description | **General review** of that |
+
+If no spec has the bare number, say so and ask whether a pull request is meant. A status that names an older spec, or says
+that this repository is not set up, does not stand in the way of a general review.
+
+**General review:** read `${CLAUDE_PLUGIN_ROOT}/references/general-review.md` now and follow it instead of steps 1 to 5. It
+uses only the security check and the rules for findings from step 3. If you cannot read it, say so and stop.
+
+**Spec review:** follow steps 1 to 5. If a slice is not done, name it and stop: the next step is `/ctlpnv:build`.
 
 **You report, the developer decides.** Change no code and no tests here. Speak about behaviour, not about code.
 
@@ -57,20 +77,31 @@ nothing.
 
 If something fails, report it as the first finding and go on.
 
-## 3. Let two reviewers look, then look yourself
+## 3. Let the reviewers look, then look yourself
 
 **The first review looks at the whole change. A later one covers only what changed since the last review:** `tasks.md`
 has a slice "Findings of review <n>", which names the last commit that was reviewed. Use that commit in place of
 `<target>` in this section, and check for each finding of that slice whether it is fixed. Start `ctlpnv:spec-critic` again
 only if `spec.md` changed. A finding about older code counts only if it is serious.
 
-The two reviewers get the files and not your opinion of them.
+The reviewers get the files and not your opinion of them.
 
 1. **Against the spec.** Run `git diff <target>...HEAD --output=specs/review.diff`. Start the `ctlpnv:spec-critic`
    agent with the stage "diff", this path, and the paths of the spec folder and the constitution. Wait for its report.
 2. **For bugs.** Use the skill `code-review` with the arguments `--include-nits <target>...HEAD`. If it is not available,
    say so in the summary; do not replace it with your own impression.
-3. **For what the two do not look for.** Read the diff yourself:
+3. **For security**, only if the code handles input from outside, login or permissions, secrets, personal or stored data,
+   commands or file paths built from data, or if it adds a dependency. Otherwise write "security check skipped" with the
+   reason.
+   - The current branch is reviewed: use the skill `security-review`. It compares with the default branch of the remote and
+     does not see files that Git does not track yet. Follow its steps in full and start the agents it asks for: they find
+     problems and sort out false ones. Its rule about the final reply holds for its own part only: take its findings and go
+     on here.
+   - Anything else is reviewed, or it is missing, refused or fails: follow outside input through the code to where it does
+     harm yourself, and look at permissions and secrets. Say that only you looked.
+   - Never print a secret you find; name its place and say that it must be replaced, because deleting it is not enough.
+   - Neither way looks up known vulnerabilities in dependencies. Name new dependencies and say so.
+4. **For what the others do not look for.** Read the diff yourself:
    - code that repeats what the project already has; name the place that could have been used
    - an option, wrapper or abstraction that nothing in the spec needs
    - a changed public interface, stored data or message that the old version or an existing user cannot handle, and that
@@ -144,6 +175,7 @@ When nothing is left to fix, write `summary.md` in the spec folder, one page at 
 ## For the reviewer
 
 - <changed libraries, settings, and what no test can show>
+- <security: checked by `security-review`, only by the agent, or skipped, with the reason; what it did not cover>
 - <tests removed or skipped on purpose, with the reason; the coverage of the changed lines if it was measured; flaky tests
   and how often they passed, from the `done` entries in `evidence.jsonl`>
 ```
