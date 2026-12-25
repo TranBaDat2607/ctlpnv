@@ -40,8 +40,10 @@ available, ask the same questions as plain text, and wait.
 
 ## 1. Understand
 
-Read `spec.md`, `.specify/memory/constitution.md` and the code the spec cites. Find how the project already solves
-similar problems; the existing way is the default, and leaving it is a decision with a reason.
+Read `spec.md`, `.specify/memory/constitution.md`, the rules in the project's architecture document if it has one, such as
+`docs/architecture.md`, and the code the spec cites. Find how the project already solves similar problems; the existing
+way is the default, and leaving it is a decision with a reason. If the change makes a shared document wrong, list its
+correction under "Decisions", so that `build` does it in the last slice.
 
 ## 2. Try out what could be wrong
 

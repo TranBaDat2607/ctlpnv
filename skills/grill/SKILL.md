@@ -40,8 +40,9 @@ available, ask the same questions as plain text, and wait.
 ## 1. Read before asking
 
 Find where the change lands: entry point, the path through the code, the tests that cover it. Use the Explore agent for
-wide searches. Read `.specify/memory/constitution.md`, `design.md` in the spec folder if there is one, and the
-Clarifications of earlier specs.
+wide searches. Read `.specify/memory/constitution.md`, `design.md` in the spec folder if there is one, the
+Clarifications of earlier specs, and what the project's own documents say about this part of the system, such as
+`docs/architecture.md` and `docs/flows/`. Their rules hold for this change, and an example in them can become a scenario.
 
 Check the request against what you found. If it assumes something that is not true here, that is your first question.
 

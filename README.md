@@ -85,6 +85,7 @@ flowchart LR
 | `setup` | Finds your test command and agrees a few principles with you |
 | `analyse` | Investigates an existing design or codebase with you: how its structure serves its functions, with a source or a measurement for each statement |
 | `design` | For design tasks: you propose first, ctlpnv tests your idea with one situation at a time, and its own opinion comes last |
+| `diagram` | Draws one diagram of the system and writes the document around it, for your team and for Claude. [Also before there is code](#shared-documents) |
 | `grill` | Reads the code, shows its picture of the change in a few lines, asks what matters and lists what it decided for you |
 | `spec` | Your answers as numbered scenarios. A second agent that has not seen the conversation looks for gaps |
 | `plan` | Tries out risky assumptions before you rely on them, makes the technical decisions and shows them to you, and asks about those that are hard to undo |
@@ -100,6 +101,26 @@ type `/show-diagram` for the latest and `/show-diagram 2` for the one before.
 To get a new version of ctlpnv, type `/ctlpnv-update`. It shows what is new.
 
 Small fixes take a shorter path: no plan, one slice, usually one round of questions.
+
+### Shared documents
+
+`diagram` describes the system for everyone who works on it. Give it a kind and everything you know:
+
+```
+/ctlpnv:diagram context notes/idea.md          who uses the system, and what it connects to
+/ctlpnv:diagram container notes/idea.md        its parts, and what each one does
+/ctlpnv:diagram data                           what is stored, and which part owns it
+/ctlpnv:diagram flow placing an order          the steps, and what happens when one fails
+/ctlpnv:diagram                                what exists, what is missing, what contradicts
+```
+
+Two more kinds are for special cases: `sequence` when several parts call each other, and `state` when something goes through
+stages. Each drawing comes with its rules and an example with real values, because that is what code is written from. What
+your notes do not say is listed as an open question and not made up.
+
+The result is `docs/architecture.md`, one file per flow in `docs/flows/`, and a short record in `docs/decisions/` for a choice
+that is hard to take back. `grill` and `plan` read them, and `review` tells you when a change breaks a rule or makes a document
+wrong. No script checks that.
 
 ### Review anything
 
@@ -202,7 +223,7 @@ not supported yet. [Reports of sessions that went wrong](https://github.com/Tran
 
 ## More
 
-- [Architecture and the reasons behind it](docs/architecture/SAD.md), with 20 decisions and what was rejected
+- [Architecture and the reasons behind it](docs/architecture/SAD.md), with 25 decisions and what was rejected
 - [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Thanks

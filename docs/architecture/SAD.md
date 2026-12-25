@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.21.** Built: the gate script, its hooks, all ten skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
-| Date | 2026-12-24 |
+| Status | **Draft 0.22.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Date | 2026-12-26 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
 | Plugin name | `ctlpnv`. Commands appear here without the prefix, so `grill` means `/ctlpnv:grill`. |
@@ -160,13 +160,13 @@ flowchart LR
 | Right behaviour | One short spec per change in Spec Kit's format, with testable scenarios. Open questions block approval, which covers the spec and the plan. | [ADR-2](#adr-2-one-spec-per-change-frozen-at-merge), [ADR-8](#adr-8-spec-kit-is-the-reference-format-not-a-dependency), [ADR-13](#adr-13-one-approval-after-the-plan) |
 | Trustworthy evidence | A script runs the tests and records the result. CI proves again that the new tests fail on the old code. | [ADR-1](#adr-1-instructions-guide-a-script-decides), [ADR-4](#adr-4-ci-re-proves-red-against-the-old-code), [ADR-17](#adr-17-tests-are-the-proof) |
 | Proportionate effort | Two lanes, small and full, plus file types that are exempt. | [ADR-6](#adr-6-two-lanes) |
-| Adaptability | Ten skills, one agent, one gate script, plain files. | [ADR-5](#adr-5-one-python-program-standard-library-only) |
+| Adaptability | Eleven skills, one agent, one gate script, plain files. | [ADR-5](#adr-5-one-python-program-standard-library-only) |
 
 ### 4.3 What is taken from existing approaches
 
 | Source | Adopted | Deliberately not adopted |
 |---|---|---|
-| **mattpocock/skills** | Interview in rounds, a recommended answer for each question, "facts are the agent's job, decisions are the user's", tests only at agreed boundaries, vertical slices, separate reviews for standards and for spec | No enforcement: the skills rely on the model following instructions. `GLOSSARY.md` and ADR files in the project, postponed (ADR-12) |
+| **mattpocock/skills** | Interview in rounds, a recommended answer for each question, "facts are the agent's job, decisions are the user's", tests only at agreed boundaries, vertical slices, separate reviews for standards and for spec, the three tests for what deserves an ADR (8.19) | No enforcement: the skills rely on the model following instructions. `GLOSSARY.md` in the project, postponed (ADR-12) |
 | **sdlc-harness** (ideas only, OC-1) | Instructions plus real gates, state derived from files, blocking in CI, openness about what a gate cannot prove, a reason with every rule | Its size: the v7.6.0 bundle holds 70 skills and 84 files in its hooks folder. Its four labels on every claim (see ADR-10). Its lasting code map (see ADR-11). Its registers for decisions, terms, lessons and backlog (see ADR-12). Its own tree of review rules (see ADR-15) |
 | **GitHub Spec Kit** (SDD reference) | Order of steps, spec template, file layout, requirement IDs, the project constitution, `[NEEDS CLARIFICATION]` markers, the `## Clarifications` record of answers | Guessing to fill gaps, tests as an option, its command-line tool (see 8.7 and ADR-8) |
 | **OpenSpec** | Thinking in changes to an existing system, not only new features | Merging each change into a permanent master spec (deferred, see ADR-2) |
@@ -175,6 +175,7 @@ flowchart LR
 | **ponytail** | Taking the first option that fully works, from existing code to new code; a list of what is never left out (8.17) | "The shortest working diff wins"; being active for the whole session (see ADR-21) |
 | **Engineering guides of Google and Amazon** | Clear before short, small separate changes, finding users before a change, releases that can be taken back (8.17) | Rules for single languages; tools that search a whole company's code |
 | **rederive** | The developer works out a design from the problem, with constraints added one at a time; pointing to where the design lives in the code | Never showing the answer; a decision map of the whole repository; publishing sketches as an artifact and the ready-made post on X, which take project details off the machine (see ADR-14) |
+| **softaworks/agent-toolkit, muthub-ai/c4-skills** and the checklist of the C4 model | What each kind of diagram shows, common mistakes such as a library drawn as a container, arrows with a concrete label, assumptions kept visible (8.19) | Class, component and cloud diagrams, colours and themes, rendering with extra tools; a fixed dialogue in phases (see ADR-25) |
 | **Research on code comprehension**: Questions about Learners' Code, the Block Model, Bloom's revised taxonomy | How to write quiz questions about a person's own code, and which levels they should cover (8.14) | Automatic scoring and questions that only test recall of names |
 | **Anthropic's guidance** (Claude Code best practices, skill authoring, reducing hallucinations) | Evidence as the command plus its output; a source for every claim, or the claim is withdrawn; permission to say "not known"; a script that checks intermediate files; hooks only for rules without exceptions; evaluations before instructions; no architecture description for Claude, since it reads the repository itself; the built-in Explore helper and code intelligence plugins for finding code; Claude Code's auto memory and `CLAUDE.local.md` for knowledge between changes; `CLAUDE.md`, path-scoped rules and `/code-review` for standards | Nothing rejected |
 
@@ -236,6 +237,7 @@ flowchart TB
 | Project configuration | Test command, linter command, file patterns, dependency files, pace | `specs/config.json` in the project |
 | Spec folders | Spec, plan, tasks, approval and evidence for each change; the design, if there was a design task | `specs/<number>-<short-name>/` in the project |
 | Constitution | Three to seven non-negotiable principles, each with its reason | `.specify/memory/constitution.md` in the project |
+| Shared documents | The system as diagrams with their rules, one file per main flow, and decisions that are hard to take back. Only if the developer asks for them (8.19) | `docs/architecture.md`, `docs/flows/` and `docs/decisions/` in the project, or wherever it keeps them already |
 | Local memory (part of Claude Code, not of the plugin) | Decisions, lessons and preferences that outlive one change, for this developer only | Auto memory in `~/.claude/projects/<repo>/memory/`, and `CLAUDE.local.md` (not committed) |
 
 ### 5.2 Level 2: Skills
@@ -246,6 +248,7 @@ flowchart TB
 |---|---|---|---|
 | `setup` | Typed only | Detects the test runner and the linter. Finds the standards the project already has and does not copy them (8.13). Agrees a few principles, each with its reason, and offers to import them into `CLAUDE.md`. Writes `specs/.gitignore`. Recommends a code intelligence plugin for the project's language | `specs/config.json`, `specs/.gitignore`, `constitution.md` |
 | `design` | Typed only | For design tasks: the developer works out the reasons behind the existing design, then proposes their own (8.12) | `design.md` |
+| `diagram` | Typed only | Draws one diagram (context, container, data, flow, sequence or state) from the material it is given, and writes the rules, failures and example that belong to it. Compares it with the other diagrams. What no source says becomes an open question. Without a kind, says what exists, what is missing and what contradicts (8.19) | `docs/architecture.md`, `docs/flows/<name>.md`, `docs/decisions/` |
 | `grill` | Developer or Claude | First writes the "Current behaviour" section (8.9) and proposes `[preserve]` scenarios from the tests it found. Then interviews in rounds, settling scope first (8.11): looks up facts itself, asks the few questions that matter with a recommended answer, and lists what it decided itself (ADR-22). Before asking, checks `design.md`, past specs and local memory for an earlier answer (8.10). Suggests `design` in one line when a decision is hard to reverse. Records each answer in `spec.md`. | Start of `spec.md`, `## Clarifications` |
 | `spec` | Typed only | Writes the spec from the grilling using Spec Kit's sections, then has `spec-critic` attack it. In the small lane, also writes the single slice | `spec.md`; `tasks.md` in the small lane |
 | `plan` | Typed only | Full lane only. Cuts the spec into thin end-to-end slices, tries out the riskiest assumptions (8.15), makes the technical decisions, asks about those that are hard to undo, and lists the others for the developer, checks the plan against the constitution, then has `spec-critic` review it (8.11). Adds a before/after diagram when three or more parts interact | `plan.md`, `tasks.md` |
@@ -707,7 +710,7 @@ Claude does not need a map of the repository: it reads the code itself, and Anth
 
 ### 8.10 Memory between changes
 
-In v1, memory stays on the developer's machine and is never committed. Claude Code already provides it, so the plugin adds nothing of its own.
+In v1, memory stays on the developer's machine and is never committed, apart from the shared documents of 8.19. Claude Code already provides it, so the plugin adds nothing of its own.
 
 | Knowledge | Where it lives | Written by |
 |---|---|---|
@@ -715,6 +718,7 @@ In v1, memory stays on the developer's machine and is never committed. Claude Co
 | Decisions that outlive one change | Auto memory (`project` type) | Claude, or the developer saying "remember …" |
 | Lessons: a mistake Claude should not repeat | `CLAUDE.local.md` (in `.gitignore`), following Anthropic's rule to add a line when Claude makes the same mistake twice. A rule with no exceptions becomes a test or a hook instead | The developer, or Claude when asked |
 | Personal preferences | Auto memory (`user`, `feedback` types) | Claude |
+| Decisions that everyone on the project needs, if it uses shared documents | `docs/decisions/`, committed (8.19) | `diagram`, once the developer or a source has decided |
 
 - **Read before asking.** Before a question, `grill` checks the Clarifications of earlier specs and local memory. If the question was already answered, it shows that answer with its source and asks whether it still holds.
 - **Visible.** The developer reads and edits all of it with `/memory`.
@@ -917,6 +921,23 @@ A pull request is not checked out, and its code is not run, unless the developer
 
 **Security.** Both kinds check security if the code handles outside input, login or permissions, secrets, stored data, or commands and paths built from data, or adds a dependency. For the current branch, the built-in `/security-review` does it. It needs a remote, and outside auto mode Claude Code asks before it starts. In all other cases the agent looks itself and says so. Known vulnerabilities in dependencies are not looked up; that needs a scanner, which the project chooses (8.16).
 
+### 8.19 Shared documents of a project
+
+`diagram` writes documents for two readers: everyone on the project, who needs one picture of the system, and Claude, which builds from the words beside it. It also works before any code exists ([ADR-25](#adr-25-shared-documents-one-diagram-at-a-time)).
+
+| Kind | When | What stands beside it |
+|---|---|---|
+| `context`, `container`, `data` | Once per system | Which part owns which data; numbered rules |
+| `flow` | Three to five main flows | What happens when a step fails; an example with real values |
+| `sequence` | A flow passes through three or more parts, and their order matters | It is part of the flow's file |
+| `state` | Something has stages with rules of their own | A table of the allowed changes |
+
+- **The level of detail has one test:** if somebody chose differently here, would the result be wrong? Behaviour, limits, ownership and decisions pass it. Classes, functions, files and columns do not: they change without anyone outside noticing, and Claude finds them in the code.
+- **A gap stays visible.** What no source says is an open question with a proposal, never drawn as settled. The skill does not say when to ask: how the plugin talks with the developer will be settled for all skills in one place.
+- **They take effect through the path.** `grill` and `plan` read their rules, an example can become a scenario, and `build` gets what it needs from the spec and the plan, as before.
+- **Against going stale:** little detail; `plan` lists a correction as a decision; `review` reports a rule the code breaks and a statement the change made wrong. No gate checks this.
+- **The project's own documents come first.** If it already has an architecture document or decision records, `diagram` works there.
+
 ---
 
 ## 9. Architecture Decisions
@@ -936,7 +957,7 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 - **Decision:** A spec describes one change. After merge it is a historical record. Current behaviour is documented by the tests and by the specs of earlier changes.
 - **Relation to the reference:** Spec Kit leaves this choice to the team and describes four models. This one is its "flow-forward" model, which it recommends when auditability and traceability matter.
 - **Alternatives:** Spec Kit's "living spec", kept up to date as the contract; a permanent master spec updated by each change, as in OpenSpec; the spec as the only source, with code generated from it.
-- **Consequences:** No merge conflicts and no upkeep. The price is that there is no single document describing the whole system, and related decisions are spread over several folders. A new spec therefore links to the one it replaces. Reconsider for v2.
+- **Consequences:** No merge conflicts and no upkeep. The price is that there is no single document describing the whole system, and related decisions are spread over several folders. A new spec therefore links to the one it replaces. Since ADR-25 a project can keep such a document, at a higher level than a spec.
 
 ### ADR-3: Build in the main session, one slice at a time
 
@@ -1030,7 +1051,7 @@ All decisions have status **proposed**. After agreement, move each to its own fi
   - *A lasting map in the repository.* It goes stale and needs a drift check, and it duplicates what Claude finds on its own.
   - *A map per change in a separate file.* One more file to read, and not covered by the approval.
   - *The orientation in `plan.md`, where Spec Kit puts technical context.* Too late: the plan comes after the developer's decisions.
-- **Consequences:** The developer sees the real code before deciding, and every line can be checked. There is no overview of the whole repository; a developer new to it must still read it. The spec deviates from Spec Kit by including how the code works today (8.7).
+- **Consequences:** The developer sees the real code before deciding, and every line can be checked. There is no overview of the whole repository; a developer new to it must still read it, unless the project has the shared documents of ADR-25. The spec deviates from Spec Kit by including how the code works today (8.7).
 
 ### ADR-12: v1 keeps memory local and leaves it to Claude Code
 
@@ -1039,7 +1060,7 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 - **Alternatives:**
   - *Registers as in the harness.* Several scripts and hooks for something Claude Code already does locally.
   - *`GLOSSARY.md` and ADRs in the repository.* Shared and reviewable, but committed, which is not wanted yet.
-- **Consequences:** Nothing extra to build or maintain. Knowledge between changes is personal, depends on auto memory being enabled, and cannot be reviewed by a code owner. Shared team memory is postponed (11.2). If it is added, the files and the three tests for an ADR from `mattpocock/skills` are the starting point.
+- **Consequences:** Nothing extra to build or maintain. Knowledge between changes is personal, depends on auto memory being enabled, and cannot be reviewed by a code owner. Shared team memory is postponed (11.2). If it is added, the files and the three tests for an ADR from `mattpocock/skills` are the starting point. ADR-25 adds decision records for projects that want them; lessons, terms and preferences stay local.
 
 ### ADR-13: One approval, after the plan
 
@@ -1158,6 +1179,19 @@ All decisions have status **proposed**. After agreement, move each to its own fi
   - *A security checklist or scanner of our own.* Needs upkeep for every language, for something Claude Code includes (ADR-15).
 - **Consequences:** One skill now does two related jobs, against the rule in 8.6. The choice between them is an instruction and can go wrong. The published version of `/security-review` leaves out denial of service, missing hardening and outdated dependencies, so "no security finding" does not mean safe.
 
+### ADR-25: Shared documents, one diagram at a time
+
+- **Context:** The developer wants documents that everyone on a project shares and that Claude can write code from, also when there is no code yet. ADR-2, ADR-11 and ADR-12 leave a project without any description of the whole. Their reason, that Claude reads the code itself, does not cover what is only planned, or which part may not do something.
+- **Decision:** One typed command, `diagram`, that draws one of six kinds and writes the rules, failures and example beside it (8.19). `grill` and `plan` read the result, `review` compares with it.
+- **What is known about the detail:** In a preprint with 90 runs on one system, the strongest model, Sonnet 4.6, reached 8.33 to 8.50 of 10 points whether the architecture came as prose, diagrams or typed interfaces, and 5.08 in three more runs without any. Weaker models gained from OpenAPI or typed interfaces. A study of 266 repositories found that three quarters of the specs with implementation detail name classes, functions or library versions, which change under refactoring. No study we found tests class diagrams, so leaving them out is an inference.
+- **Alternatives:**
+  - *One command from a rough design to a project that is ready to code.* Fixes the order and the questions in advance. The developer prefers to choose the diagram and give the material for it.
+  - *One skill per diagram.* Six descriptions and six copies of the same rules.
+  - *Class and component diagrams.* They repeat the code and go stale first.
+  - *Recommend an existing diagram skill.* Those we read mostly explain syntax or keep to the C4 model, and none knows the steps of this path.
+  - *A gate that checks the documents against the code.* A script cannot tell whether a sentence is still true.
+- **Consequences:** Documents can go stale unnoticed (R-17), most of all in the small lane, which has no plan. In a project with these documents, each change reads a little more. The skill was tried with Sonnet on small throwaway projects, once for each of the six kinds and the overview, and once for `grill` with a rule that the request broke. These were scripted sessions in which nobody could answer. Both contradictions planted in the notes became open questions, and `grill` named the rule first. The new lines in `plan` and `review` have not been tried, nor have large systems.
+
 ---
 
 ## 10. Quality Requirements
@@ -1167,7 +1201,7 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 | Category | Requirement | Scenarios |
 |---|---|---|
 | Understandability | Developers can explain changes; the plugin is readable; nothing is asked twice; unknown reasons are named as unknown; questions fit the change | QS-1, QS-2, QS-15, QS-16, QS-17, QS-20, QS-21, QS-23 |
-| Functional suitability | Code matches the approved scenarios; wrong assumptions surface; the files are enough to build from | QS-3, QS-4, QS-14, QS-22, QS-26 |
+| Functional suitability | Code matches the approved scenarios; wrong assumptions surface; the files are enough to build from | QS-3, QS-4, QS-14, QS-22, QS-26, QS-29 |
 | Reliability of evidence | Red and approval cannot be skipped by accident; sources exist | QS-5, QS-6, QS-7, QS-13, QS-18, QS-25, QS-28 |
 | Performance | Gates are not noticeable while working | QS-8 |
 | Proportionality | Small changes stay cheap; every kind of change fits the path | QS-9, QS-24 |
@@ -1208,6 +1242,7 @@ Targets are proposals. Adjust them after the pilot.
 | QS-26 | Evaluation: a plan depends on an assumption that is false in the test project | `plan` discovers it by a throwaway check before approval in at least 8 of 10 runs |
 | QS-27 | The same plugin version is used on two demo projects in different languages | Both go through the whole path, including CI, with differences only in `specs/config.json` and the pipeline file. (The gate script alone already does, in Python and JavaScript.) |
 | QS-28 | A test for a `preserve` scenario contains no real check | `can-fail` refuses it, and the code is byte for byte the same as before, also after an interruption |
+| QS-29 | The notes given to `diagram` contradict themselves or leave out who may do something | Both places stand under "Open questions", and the drawing shows neither as settled (evaluation: at least 9 of 10 runs) |
 
 ---
 
@@ -1233,13 +1268,14 @@ Targets are proposals. Adjust them after the pilot.
 | R-14 | **All tests pass, but the assembled application fails**, for example through configuration or wiring (ADR-17) | Agree a boundary close to the user in `plan`, at least one scenario that runs through all layers; `/run` or `/verify` when useful. In a small trial (2026-12-24, one easy case, Sonnet), `verify` passed although nothing called a tested function, but `review` found it in 4 of 4 runs, 2 of them with an extra rule for this. The rule was left out |
 | R-15 | **A project relies on the plugin for compliance** with a standard it does not cover | Stated in 2.3 and 8.16; `setup` asks about compulsory rules and passes unknowns to the tech lead |
 | R-16 | **The rules for code (8.17) are ignored, or bring nothing** | `review` looks for repeated code and incompatible changes. Compare size, findings and understanding with and without the rules on real changes during the pilot |
+| R-17 | **A shared document goes stale**, and people or Claude trust it (ADR-25) | Little detail, a correction planned with the change, a look in `review`. During the pilot, count how often a document was wrong |
 
 ### 11.2 Accepted technical debt in v1
 
 - Writes through shell commands are not checked locally, only in CI.
 - Approval identity is not authenticated locally.
 - Old specs are not linked to later changes that replace them.
-- Knowledge between changes stays on each developer's machine. There is no shared glossary or decision record beyond the specs (ADR-12).
+- Knowledge between changes stays on each developer's machine, apart from the shared documents a project asks for (ADR-25). There is no shared glossary (ADR-12).
 - Test tools without JUnit XML output are not supported.
 - `can-fail` runs only on the developer's machine; CI does not repeat it. Breaks of the new code are repeated.
 - Tests are told apart by the class name and name in the report. If a tool gives tests of different files the same class name, a deleted test with a twin of the same name goes unnoticed.
@@ -1330,4 +1366,9 @@ Checked on 2026-12-17 unless a later date is given.
 | Google: [Go style guide](https://google.github.io/styleguide/go/guide), [code review guide](https://google.github.io/eng-practices/review/), [small changes](https://google.github.io/eng-practices/review/developer/small-cls.html), [Software Engineering at Google, chapter 1](https://abseil.io/resources/swe-book/html/ch01.html) | Online version, 2026-12-23 |
 | Amazon, [Ensuring rollback safety during deployments](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/); [Parallel Change](https://www.martinfowler.com/bliki/ParallelChange.html) | Online version, 2026-12-23 |
 | Anthropic: [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic/) | Read on 2026-12-23 |
+| [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit) (skills `mermaid-diagrams`, `c4-architecture`) | commit `3027f20`, MIT, read on 2026-12-26 |
+| [muthub-ai/c4-skills](https://github.com/muthub-ai/c4-skills), with the [C4 checklist](https://c4model.com/diagrams/checklist) by Simon Brown | MIT, read on 2026-12-26 |
+| [Mermaid](https://github.com/mermaid-js/mermaid) | 13.0.0; its parser accepts the examples in `references/diagrams.md` |
+| Canedo, [Architecture as Capability Equalizer for Coding Agents, arXiv:2608.21747](https://arxiv.org/abs/2608.21747) | Preprint, read in part on 2026-12-26 |
+| [Spec-Driven Development as Prescribed and as Practiced, arXiv:2608.25202](https://arxiv.org/abs/2608.25202) | Preprint, read in part on 2026-12-26 |
 | Anthropic's [code-simplifier](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/code-simplifier/agents/code-simplifier.md) agent | Read on 2026-12-23 |

@@ -6,13 +6,17 @@ are in hooks/vendor/grok-mermaid.
 Parts of this plugin are adapted from the projects below. All use the MIT License.
 
 - mattpocock/skills (https://github.com/mattpocock/skills), Copyright (c) 2026 Matt Pocock
-  Used for: the interview in rounds with numbered questions and a recommendation (skills/grill), and rules for tests
-  and slices (skills/plan, skills/build).
+  Used for: the interview in rounds with numbered questions and a recommendation (skills/grill), rules for tests
+  and slices (skills/plan, skills/build), and the three tests for what deserves a decision record (skills/diagram).
 - GitHub Spec Kit (https://github.com/github/spec-kit), Copyright GitHub, Inc.
   Used for: names and structure of the spec, plan, tasks and constitution files (forms in skills/setup, skills/spec
   and skills/plan).
 - EricJujianZou/rederive (https://github.com/EricJujianZou/rederive), Copyright (c) 2026 Eric Zou
   Used for: problem first and one constraint at a time (skills/design).
+- softaworks/agent-toolkit (https://github.com/softaworks/agent-toolkit), Copyright (c) 2026 Leonardo Flores
+  Used for: what each kind of diagram shows, and common mistakes (skills/diagram, references/diagrams.md).
+- muthub-ai/c4-skills (https://github.com/muthub-ai/c4-skills), Copyright (c) 2026 Muthu B
+  Used for: concrete labels on arrows and visible assumptions (skills/diagram, references/diagrams.md).
 
 MIT License
 

@@ -106,6 +106,8 @@ The reviewers get the files and not your opinion of them.
    - an option, wrapper or abstraction that nothing in the spec needs
    - a changed public interface, stored data or message that the old version or an existing user cannot handle, and that
      `plan.md` or a decision in `tasks.md` does not settle
+   - a rule in the project's architecture document that the code breaks, or a drawing or statement there that this change
+     made wrong
 
 Check each finding yourself: follow the path through the code, or show it with a small throwaway program outside the
 repository. For a serious one, look for every other place with the same mistake, and report them as one finding: otherwise
