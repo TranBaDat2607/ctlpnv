@@ -30,18 +30,12 @@ only at the end as proof.
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
-**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
-to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
-The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
-be hidden, so each question stands on its own. The question comes first, then two or three short sentences of context:
-what happens today, and what depends on the answer. Each option says what it means as behaviour. If the tool is not
-available, ask the same questions as plain text, and wait.
-
 ## 1. Read before asking
 
 Find where the change lands: entry point, the path through the code, the tests that cover it. Use the Explore agent for
-wide searches. Read `.specify/memory/constitution.md`, `design.md` in the spec folder if there is one, and the
-Clarifications of earlier specs.
+wide searches. Read `.specify/memory/constitution.md`, `design.md` in the spec folder if there is one, the
+Clarifications of earlier specs, and what the project's own documents say about this part of the system, such as
+`docs/architecture.md` and `docs/flows/`. Their rules hold for this change, and an example in them can become a scenario.
 
 Check the request against what you found. If it assumes something that is not true here, that is your first question.
 
@@ -68,23 +62,16 @@ it passes.
 
 ## 3. Ask in rounds
 
-**Few questions.** At most 4 questions in the small lane and 8 in the full lane, together with `spec` and `plan`: they are
-the budget for everything before the approval. In the full lane, keep two for `plan`. Count the `- Q:` lines under
-Clarifications. A choice is worth a question if both hold:
+**A question has to earn its place.** A choice is worth one if both hold:
 
 - its answer changes what the user gets, or is hard to undo, such as stored data, an interface or a deletion
 - the developer could reasonably choose differently from you
 
-Decide every other choice yourself, the way the project already does it or the simplest way that is safe, and record it
-as in step 4. If a choice that loses data, money, security or privacy when it is wrong comes up after the budget is used,
-ask it all the same and say why. Never fill the budget because it is there.
+A choice that loses data, money, security or privacy when it is wrong is always a question. Decide every
+other one yourself, the way the project already does it or the simplest way that is safe, and record it as in step 4.
 
-A round contains the questions that can be answered now. A question that depends on another open question waits for a
-later round. At most four per round, in one AskUserQuestion call, the ones with the largest consequences first. For each:
-
-- `header`: what is being decided, in a word or two
-- `question`: the question in one sentence, an empty line, then its context
-- options: your recommendation first, then the real alternatives, each described as what happens for the user
+A round contains the questions that can be answered now, the ones with the largest consequences first. A question that
+depends on another open question waits for a later round.
 
 Before you ask, write each question into `spec.md` under `## Clarifications` as
 `- [NEEDS CLARIFICATION: <question>]`. The gate refuses an approval while one is there, so no question can be passed
@@ -116,12 +103,12 @@ Recommend optional checks by risk, such as money, personal data, or code that is
   `specs/config.json` has a `coverage` command
 - `flaky`: each slice runs its tests several more times to find those that pass by chance
 
-Write the choice under the lane as `**Checks**: checklist, flaky`. Without the line, none is on. The most important
-questions about the change itself go into the same call.
+Write the choice under the lane as `**Checks**: checklist, flaky`. Without the line, none is on. Ask the most
+important questions about the change itself together with this one.
 
-**Think first.** In the full lane, pick the decisions from which the developer learns most about this system, at most two.
-Ask them without a recommendation: the options in neutral words, none marked. In the closing summary, say in
-two or three sentences what you would have chosen and why, and what their choice does better. Their answer stands unless
+**Think first.** In the full lane, pick the decisions from which the developer learns most about this system. Ask these without
+a recommendation: the options in neutral words, none marked. Recommend an answer for the others. In the closing summary, say
+in two or three sentences what you would have chosen and why, and what their choice does better. Their answer stands unless
 they change it.
 
 **Behaviour without a test.** When existing behaviour that will change has no test, propose a `[preserve]` scenario for
@@ -152,9 +139,7 @@ After every answer, before the next round, update `spec.md`:
 
 ## 5. Finish
 
-The small lane usually needs one round, the full lane two or three.
-
-Then summarise in the conversation what you understood, so that it can be checked at a glance: the flow, the rules, what
+Summarise in the conversation what you understood, so that it can be checked at a glance: the flow, the rules, what
 stays as it is, what is left out, and at most seven of the choices you made yourself: those the developer would notice or
 that are hard to undo. Do not ask for a confirmation: the developer corrects
 what is wrong, and approves later. The next step is `/ctlpnv:spec`. Write no scenarios, plan or code

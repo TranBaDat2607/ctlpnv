@@ -1,5 +1,6 @@
 import type { EngineInterface, Register } from 'claude-code'
 
+import { register as asking } from './asking'
 import { register as diagram, SHOW } from './diagram'
 import { register as update, UPDATE } from './update'
 
@@ -26,6 +27,7 @@ export const register: Register = (on, options) => {
     return started
   }).catch(($, e, next) => next(e))
 
+  asking(on, options)
   update(on, options)
   diagram(on, options)
 }

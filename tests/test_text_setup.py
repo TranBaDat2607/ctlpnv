@@ -7,4 +7,4 @@ def test_setup_asks_for_the_new_settings():
     optional = setup[setup.index("## 3. Offer the optional settings"):setup.index("## 4.")]
     for setting in ("`tests.near`", "`{changed}`", "`coverage`", "`floor`", "`flaky`", "`reruns`", "`max`", "`compare`"):
         assert setting in optional, setting
-    assert "recommend" in optional.lower() and "AskUserQuestion" in optional
+    assert "ask about each setting, with a recommended answer" in optional

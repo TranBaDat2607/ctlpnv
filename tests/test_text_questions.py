@@ -1,5 +1,7 @@
-"""How much the skills ask of the developer. Measured in real sessions: after about 20 questions, answers became clicks on
-the recommendation, so the skills ask less, explain with each question, and list what they decided."""
+"""What the skills ask the developer about. Measured in real sessions: after about 20 questions, answers became clicks on the
+recommendation, so a question has to earn its place, and the skills list what they decided. How many it takes is up to Claude."""
+import re
+
 from test_skills import SKILLS
 
 TEXT = {name: " ".join(text.split()) for name, text in SKILLS.items()}
@@ -8,11 +10,6 @@ TEXT = {name: " ".join(text.split()) for name, text in SKILLS.items()}
 def part(name, start, end):
     text = TEXT[name]
     return text[text.index(start):text.index(end)]
-
-
-def test_every_question_brings_its_own_short_context():
-    rule = part("grill", "**Ask with the AskUserQuestion tool**", "## 1.")
-    assert "The question comes first, then two or three short sentences of context" in rule
 
 
 def test_the_first_question_carries_the_overview():
@@ -27,17 +24,30 @@ def test_a_chosen_option_needs_no_second_confirmation():
     assert "One answer is enough" in part("grill", "## 3. Ask in rounds", "**Think first.**")
 
 
-def test_questions_before_the_approval_have_one_shared_limit():
-    limit = part("grill", "**Few questions.**", "- `header`")
-    assert "4 questions in the small lane and 8 in the full lane" in limit
-    assert "together with `spec` and `plan`" in limit and "Count the `- Q:` lines" in limit
-    assert "loses data, money, security or privacy" in limit, "a dangerous choice may go over the limit"
-    for name in ("spec", "plan"):
-        assert "4 questions in the small lane and 8 in the full lane" in TEXT[name] or "8 questions" in TEXT[name], name
+def test_a_question_has_to_earn_its_place():
+    rule = part("grill", "**A question has to earn its place.**", "A round contains")
+    assert "changes what the user gets, or is hard to undo" in rule and "could reasonably choose differently" in rule
+    for name in ("grill", "spec", "plan"):
+        assert "loses data, money, security or privacy when it is wrong is always a question" in TEXT[name], name
+
+
+def test_an_open_question_is_written_down_before_it_is_asked():
+    """The gate refuses an approval while the marker is there."""
+    for name in ("grill", "spec", "plan"):
+        assert re.search(r"Before you ask,.{0,40} write each question into `spec.md`", TEXT[name]), name
 
 
 def test_the_developer_thinks_first_about_the_most_important_decisions():
-    assert "at most two" in part("grill", "**Think first.**", "## 4.")
+    rule = part("grill", "**Think first.**", "## 4.")
+    assert "learns most about this system" in rule and "without a recommendation" in rule
+
+
+def test_no_skill_fixes_how_many_questions_or_options_there_are():
+    """That is up to Claude (ADR-26). One question at a time is an order, not a number."""
+    number = r"(?:one|two|three|four|five|six|seven|eight|\d+)"
+    fixed = re.compile(rf"\b(?:{number} (?:to|or) {number}|(?:at most|up to|at least) {number}|two|three|four|five|six|seven|eight)"
+                       r"(?: \w+)? (?:questions?|options?|answers?|designs)\b", re.I)
+    assert {name: fixed.findall(text) for name, text in TEXT.items() if fixed.search(text)} == {}
 
 
 def test_what_claude_decides_is_recorded_and_shown():

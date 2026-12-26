@@ -41,3 +41,7 @@ The drafts of [SAD.md](SAD.md), newest last. Section numbers refer to the curren
 **Changes in 0.20.** A build uses fewer tokens: the new command `brief` prints what one slice needs, `build` recommends `/clear` from the second slice on, Clarifications are short, and `spec-critic` runs on Sonnet ([section 8.2](SAD.md#82-state-lives-in-files), [ADR-23](SAD.md#adr-23-less-reading-and-a-fresh-start-between-slices)).
 
 **Changes in 0.21.** `review` also reviews a pull request, branch, files or topic without a spec, and both kinds of review check security when the code is risky ([section 8.18](SAD.md#818-reviews-without-a-spec-and-security), [ADR-24](SAD.md#adr-24-review-also-takes-code-without-a-spec-and-checks-security)).
+
+**Changes in 0.22.** New command `diagram`: draws one of six kinds of diagrams and writes the document around it, also before any code exists. `grill`, `plan` and `review` use these shared documents ([section 8.19](SAD.md#819-shared-documents-of-a-project), [ADR-25](SAD.md#adr-25-shared-documents-one-diagram-at-a-time)).
+
+**Changes in 0.23.** One text in the system prompt says how Claude asks, in every project and outside the skills too, and a setting switches it off. The skills only say where a question is due. The limit on the number of questions is gone ([section 8.11](SAD.md#811-who-decides-what), [ADR-26](SAD.md#adr-26-one-place-says-how-claude-asks)).
