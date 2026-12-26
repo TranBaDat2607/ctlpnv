@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.22.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Status | **Draft 0.23.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
 | Date | 2026-12-26 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
@@ -26,7 +26,7 @@ The plugin makes Claude Code follow one disciplined path from idea to pull reque
 | FR-4 | **Traceability.** Every requirement links to an acceptance scenario, every scenario to at least one test, and every change to production code links to an approved spec. | Follows from FR-2 and FR-3 |
 | FR-5 | **Explain.** The agent briefs the developer on each step, and quizzes them on the finished change before the pull request. Both are about flow, logic and design, not about code. | Goal: developers really understand what the AI is doing |
 | FR-6 | **Independent check.** CI repeats the important checks without trusting anything the developer's machine recorded. | Needed in a large company |
-| FR-7 | **Opt-in per repository.** In a repository that has not been set up, the plugin changes nothing. | Needed for company-wide rollout |
+| FR-7 | **Opt-in per repository.** In a repository that has not been set up, the plugin changes nothing but the way Claude asks, which a setting switches off (ADR-26). | Needed for company-wide rollout |
 | FR-8 | **Design tasks.** On request, the developer works out why the existing system is built the way it is, and proposes their own design before seeing the agent's. | Goal: understand why experienced engineers design as they do, after `rederive` |
 | FR-9 | **General purpose.** Nothing in the skills or the gate script depends on one language, test tool, CI system, Git server or industry standard. | Goal: usable in every project |
 
@@ -232,6 +232,7 @@ flowchart TB
 | `/code-review` (part of Claude Code, not of the plugin) | Finds bugs and broken project rules in the diff | Built in |
 | Hooks | Connect Claude Code events to the gate script | `hooks/hooks.json` |
 | Gate script | Decide, run tests, record evidence, verify | `scripts/gate.py` for commands, hooks and specs; `scripts/proof.py` for running tests and replacing code |
+| Asking | Tells Claude in the system prompt of every session, in every project, to ask through the question dialog and not to settle silently what matters. The setting `ask_in_dialog` switches it off (8.11, ADR-26) | `hooks/asking.ts`; the setting in `.claude-plugin/plugin.json` |
 | Update command | `/ctlpnv-update`: refreshes the marketplace, updates the plugin with Claude Code's own commands and shows the changelog. Runs in code, without the model, and touches neither the gate nor the project | `hooks/update.ts` |
 | Diagrams | Draws the Mermaid diagrams in Claude's replies, C4 included, and shows one in a panel after a click or `/show-diagram`. Runs in code, without the model, and touches neither the gate nor the project | `hooks/diagram.tsx`; layout of C4 in `hooks/c4.ts`; other diagrams by a copy of grok-mermaid in `hooks/vendor/` |
 | Project configuration | Test command, linter command, file patterns, dependency files, pace | `specs/config.json` in the project |
@@ -560,7 +561,7 @@ flowchart TB
 
 No hook watches the edit tools; Claude Code's normal permissions apply (ADR-20). A skill that is called without the steps before it says what is missing, asks the developer how to go on, and never fills a gap with a silent guess. `build` without an approved spec skips the gate commands and claims no proof.
 
-**Permissions of the skills.** Each skill lists the gate commands it needs, so Claude Code does not ask about them. The approval is in no such list. The permission ends with the turn. `build` therefore asks in Claude Code's question dialog whether to go on after each slice: the dialog does not end the turn, so the permission holds for the next slice. If the developer stops, typing `build 007` later renews it and shows the current state.
+**Permissions of the skills.** Each skill lists the gate commands it needs, so Claude Code does not ask about them. The approval is in no such list. The permission ends with the turn. `build` therefore asks in Claude Code's question dialog whether to go on after each slice: the dialog does not end the turn, so the permission holds for the next slice. If `ask_in_dialog` is off and Claude asks in its reply, the turn ends and Claude Code asks for these permissions again. If the developer stops, typing `build 007` later renews it and shows the current state.
 
 ### 8.2 State lives in files
 
@@ -729,7 +730,8 @@ In v1, memory stays on the developer's machine and is never committed, apart fro
 The developer decides what matters and sees everything else. A question has to earn its place ([ADR-22](#adr-22-few-questions-and-an-end-to-reviews)):
 
 - its answer changes what the user gets, or is hard to undo, **and** the developer could reasonably choose differently
-- `grill`, `spec` and `plan` share one budget: 4 questions in the small lane, 8 in the full lane. Only a choice that loses data, money, security or privacy when it is wrong may go over it
+- a choice that loses data, money, security or privacy when it is wrong is always a question
+- how many questions that makes, in how many rounds, is up to Claude
 - the agent decides the rest, marks it "(decided for the developer)" in `spec.md` or `plan.md`, and shows those the developer would notice or that are hard to undo, at most seven, before the approval. The others stand in the files
 
 | Point | Rule | Recorded in |
@@ -742,8 +744,9 @@ The developer decides what matters and sees everything else. A question has to e
 - **When the answer changes the agreement.** If a decision during the build changes the spec or the plan, that file is edited, its fingerprint no longer matches, and the developer approves again. Anything smaller is only recorded.
 - **Why `tasks.md` is not fingerprinted.** It changes during the build: the gate ticks off finished slices and decisions are added. The ticks are only for readers; whether a slice is done follows from the recorded evidence.
 - **Small lane.** There is no `plan.md`. The approval covers `spec.md`, and a technical choice worth recording goes into its Clarifications.
-- **How the questions are asked.** Every skill asks through Claude Code's question dialog (the AskUserQuestion tool), with no emoji or icons in the text: at most four questions per call, two to four options each, the recommendation first, and "Other" for an answer of one's own. The answers come back one per question, so none is mixed up or left out, and the turn goes on without a new message. Each question has to stand on its own, because the dialog can hide the text above it: the question first, then two or three short sentences of context. Without the dialog, for example in `claude -p`, the skills ask the same questions as plain text ([ADR-19](#adr-19-questions-in-claude-codes-question-dialog)).
-- **Learning.** The first question carries a short overview: today, the change, the difficult part, what is left out and what stays. It stands inside the dialog, because Claude Code often drops text written just before a tool call: in 18 saved sessions, 103 of 113 dialogs had fewer than 25 words before them. In the full lane, the agent asks at most two important decisions without a recommendation, and gives its own view in the closing summary. `explain` checks the understanding at the end.
+- **How the questions are asked.** One text for the whole session says it, not the skills ([ADR-26](#adr-26-one-place-says-how-claude-asks)): through Claude Code's question dialog (the AskUserQuestion tool), and as plain text where the tool is missing, such as in `claude -p`. The answers come back one per question, so none is mixed up or left out, and the turn goes on without a new message. Wording, options, number and rounds are up to Claude; the tool's own description already asks for questions that stand on their own, with the recommendation first.
+- **What a skill says about questions:** where one is due, what earns one, and what is special about its own. `design` recommends nothing before the developer has proposed, `explain` does not mark the right answer, and `grill`, `spec` and `plan` write a question down before they ask it.
+- **Learning.** The first question carries a short overview: today, the change, the difficult part, what is left out and what stays. It stands inside the dialog, because Claude Code often drops text written just before a tool call: in 18 saved sessions, 103 of 113 dialogs had fewer than 25 words before them. In the full lane, the agent asks the decisions that teach most about the system without a recommendation, and gives its own view in the closing summary. `explain` checks the understanding at the end.
 - **What is enforced.** Nothing here: stopping to ask is an instruction (ADR-20).
 
 ### 8.12 Design tasks
@@ -795,12 +798,14 @@ Explaining on request needs nothing new: the developer can ask Claude to explain
 |---|---|
 | **Questions about Learners' Code** (Lehtinen, Santos and Sorva, 2021) | Every question is about the developer's own change. No general programming questions. Unlike the original method, the question describes behaviour and does not quote code; the citation belongs to the expected answer |
 | **Block Model** (Schulte, 2008) | It divides program understanding by scope (single element, block, relation between blocks, whole) and by dimension (text, execution, purpose). Questions come from *execution* and *purpose*, at the scope of *relations* and the *whole*. Single elements, blocks and the text itself are left out, because they are about code |
-| **Bloom's revised taxonomy** (Krathwohl, 2002) | One question is at the level *evaluate*: judge a decision of this change against its alternative. The two methods above cover what code does and what it is for, not why this design was chosen |
+| **Bloom's revised taxonomy** (Krathwohl, 2002) | The design question is at the level *evaluate*: judge a decision of this change against its alternative. The two methods above cover what code does and what it is for, not why this design was chosen |
 
 | Lane | Questions |
 |---|---|
-| Full | Three: one on flow (execution), one on logic (the rules and the purpose they serve), one on design (evaluation) |
-| Small | One, from whichever level carries the most risk |
+| Full | All three kinds: flow (execution), logic (the rules and the purpose they serve), design (evaluation) |
+| Small | Begins with the kind that carries the most risk |
+
+How many questions that takes is up to Claude: it stops when the answers show that the developer understands the change.
 
 No question needs knowledge of a file, a function name or the programming language.
 
@@ -810,7 +815,7 @@ Example questions for the order export:
 - *Logic:* "A date range contains no orders. What does the user get, and why is it not an error message?"
 - *Design:* "We rejected building the file in memory. When would that have been the better choice?"
 
-Before asking, the agent writes down the expected answer with its citations, so that it corrects against the code and not against its impression. It asks one question at a time, as multiple choice in the question dialog: the right answer and two or three wrong ones, each a misunderstanding someone could really have after reading the spec, in no fixed order. The developer can also answer in their own words. It does not repeat what a slice brief already said. Wrong answers are corrected in the conversation and not recorded.
+Before asking, the agent writes down the expected answer with its citations, so that it corrects against the code and not against its impression. It asks one question at a time, as multiple choice in the question dialog: the right answer and wrong ones, each a misunderstanding someone could really have after reading the spec, in no fixed order. The developer can also answer in their own words. It does not repeat what a slice brief already said. Wrong answers are corrected in the conversation and not recorded.
 
 **The result stays private.** `understanding.md` holds the developer's final explanation, in their own words or as the description they chose and had corrected. `specs/.gitignore` keeps it out of Git.
 
@@ -988,7 +993,6 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 | | Small | Full |
 |---|---|---|
 | Use for | Bug fix, up to 3 scenarios, no interface change | Everything else |
-| Questions before the approval | At most 4 | At most 8 |
 | Spec | One story with its scenarios | All sections that apply |
 | Plan | One slice, no separate step | Slices and technical decisions agreed with the developer |
 | Approval covers | `spec.md` | `spec.md` and `plan.md` |
@@ -1119,6 +1123,8 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 
 ### ADR-19: Questions in Claude Code's question dialog
 
+*Since ADR-26 the rule stands in one place and also holds outside the skills.*
+
 - **Context:** Until 0.4.0 the skills wrote their questions into the reply, marked with emoji, and the developer answered with a new message such as "yes" or "Q2 no". Claude then had to work out which part of the message answered which question.
 - **Decision:** Every question goes through Claude Code's AskUserQuestion tool, in every skill, including the quiz in `explain` and the questions in `design`. No emoji or icons. Without the tool, the same questions are asked as plain text.
 - **Alternatives:**
@@ -1147,6 +1153,8 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 - **Consequences:** `build` grows by about a sixth. Whether the code gets better is not measured. In a few trial sessions `build` and `plan` read the file and asked before a change to stored data, and `build` reused an existing helper; that proves little (R-16). The new part of `review` has not been tried.
 
 ### ADR-22: Few questions, and an end to reviews
+
+*The limit on the number of questions was dropped by ADR-26.*
 
 - **Context:** Until 0.6.0 every choice went to the developer, and `spec`, `plan`, `build` and `review` each asked again. In the saved sessions of one developer, five changes took 226 questions, up to 88 for one change. Up to the approval, the recommended option was taken in about 59% of questions 1 to 10, 83% of 11 to 20 and at least 93% of 21 to 40. Later questions are more technical, so tiredness is not the only possible cause; the developer reports it as the cause. One change went through three reviews, each with new findings.
 - **Decision:** A budget of questions with a rule for what earns one, a list of what the agent decided, and context inside each question (8.11). Reviews after the first cover only the fixes and stop after three (8.15).
@@ -1192,6 +1200,21 @@ All decisions have status **proposed**. After agreement, move each to its own fi
   - *A gate that checks the documents against the code.* A script cannot tell whether a sentence is still true.
 - **Consequences:** Documents can go stale unnoticed (R-17), most of all in the small lane, which has no plan. In a project with these documents, each change reads a little more. The skill was tried with Sonnet on small throwaway projects, once for each of the six kinds and the overview, and once for `grill` with a rule that the request broke. These were scripted sessions in which nobody could answer. Both contradictions planted in the notes became open questions, and `grill` named the rule first. The new lines in `plan` and `review` have not been tried, nor have large systems.
 
+### ADR-26: One place says how Claude asks
+
+- **Context:** The plugin is built around questions, but nine skills each carried their own copy of how to ask, and outside a skill nothing applied. The developer wants one way of asking wherever the plugin is active, skills that only say where a question is due, and the rest left to Claude.
+- **Decision:** One text, added to the system prompt of every session in every project by a hook on `prompt.compose` (`hooks/asking.ts`), without `setup`. The setting `ask_in_dialog` switches it off. The limit of 4 and 8 questions from ADR-22 goes, and so does every fixed number of questions or options in a skill; what earns a question stays in the skills, because it says where to ask. Exceptions stay in the skill they belong to (8.11).
+- **Alternatives:**
+  - *An output style with `force-for-plugin`.* Needs no code, but replaces the output style the developer has chosen.
+  - *A `SessionStart` hook.* Its text stands at the start of the conversation and not in the system prompt.
+  - *Only in projects that are set up.* Leaves everybody else alone, but `review`, `design` and `analyse` are also meant for projects without `setup`.
+  - *A `Stop` hook that sends a question in the reply back.* The only one that enforces something. It costs a model call and stops harmless sentences too. Worth another look if questions in replies stay frequent.
+- **Consequences:** The plugin now changes something in every project (FR-7). The setting holds for the user, not for one project. Nothing limits the number of questions any more, and ADR-22 describes what that led to when every choice was a question. Tried on 2026-12-26 with Haiku in scripted sessions, a few runs each, so a hint and no measurement:
+  - Asked to find out first what it needs to know, Claude used the dialog in 5 of 5 sessions with the text, and wrote its questions into the reply in 3 of 3 without it.
+  - In a project that is set up, for an export with email addresses that do not exist there, Claude started `grill` or asked before it wrote code in 11 of 12 sessions with the text, and in 2 of 12 without it. A sentence that sends Claude to a fitting skill first raised the starts of `grill` from 8 to 11 of 12, which can be chance.
+  - In a project that is not set up, where `grill` does not start by itself, the text seldom made Claude stop: 1 of 3 sessions for the same request, 0 of 3 for one that leaves a rule open.
+  - `grill` asked 3 or 4 questions for the export, against 4 and 5 before. `explain` always came to an end, after 1 to 7 dialogs, although the scripted answers were often wrong. Two first versions of the text were worse than the old copies: recommendations disappeared, and `design` offered empty options.
+
 ---
 
 ## 10. Quality Requirements
@@ -1222,7 +1245,7 @@ Targets are proposals. Adjust them after the pilot.
 | QS-6 | A test for a `new` scenario also passes on the old code | CI fails and names the test |
 | QS-7 | `gate.py` is deleted or crashes in a repository that is set up | No approval is recorded; edits are not affected |
 | QS-8 | Claude edits a file | No program of the plugin runs |
-| QS-9 | A developer fixes a one-line bug in the small lane | At most 4 questions and one approval; spec fits on one screen |
+| QS-9 | A developer fixes a one-line bug in the small lane | One approval; spec fits on one screen; every question is about a choice that matters by 8.11 |
 | QS-10 | The plugin is enabled in a repository without `specs/config.json` | No message, no block, no file written |
 | QS-11 | A team wants to exempt generated code | One line in `specs/config.json`, no plugin change |
 | QS-12 | A developer who knows Spec Kit opens a spec folder | Finds spec, plan and tasks without explanation |
@@ -1233,7 +1256,7 @@ Targets are proposals. Adjust them after the pilot.
 | QS-17 | In `design`, the reason for an existing decision is not written down anywhere | `design.md` says "not known" and contains a question for the senior; it states no invented reason (evaluation: at least 9 of 10 runs) |
 | QS-18 | `plan.md` is edited after approval | `red`, `green` and `done` refuse until it is approved again, and the message names the changed file |
 | QS-19 | A diff breaks one rule from `CLAUDE.md` and one from `.claude/rules/` | `summary.md` names both rules (evaluation: at least 9 of 10 runs) |
-| QS-20 | `explain` writes questions for a change in the full lane | Flow, logic and design are each covered once, every question is about this change, and none needs the code to be answered (evaluation: at least 9 of 10 runs) |
+| QS-20 | `explain` writes questions for a change in the full lane | Flow, logic and design are each covered, every question is about this change, and none needs the code to be answered (evaluation: at least 9 of 10 runs) |
 | QS-21 | A colleague takes over a half-finished branch and runs `status` in a new session | Names the next step and all open points without reading another file |
 | QS-22 | After approval, `build` runs in a cleared conversation | It starts from the files alone. Anything missing is asked and written down, not guessed (evaluation: at least 9 of 10 runs) |
 | QS-23 | A developer who has not opened any file reads the briefs of a change | Can describe the flow before and after, and name what could break (spot check during the pilot) |
@@ -1252,7 +1275,7 @@ Targets are proposals. Adjust them after the pilot.
 
 | ID | Risk | Countermeasure |
 |---|---|---|
-| R-1 | **Approval fatigue.** Developers approve specs or answer questions without reading, and the process becomes theatre. | A budget for questions (ADR-22), short specs, the critic's findings shown beside the spec, small lane, quiz |
+| R-1 | **Approval fatigue.** Developers approve specs or answer questions without reading, and the process becomes theatre. | A question has to earn its place (8.11), short specs, the critic's findings shown beside the spec, small lane, quiz |
 | R-2 | **Python is missing or named differently**, especially on Windows. The approval hooks block on failure. | Built: a small shell script starts Python; if Python is missing, it refuses an approval only where `specs/config.json` exists. Windows tested before the team stage (Q3) |
 | R-3 | **Platform behaviour differs from the documentation.** Two mechanisms carry the design: approval through `UserPromptExpansion`, and `onFailure: "block"`. | **Tried on 2026-12-19** with Claude Code 2.1.353 on Linux, in non-interactive mode: typing the command recorded the approval; Claude could not start it; an open marker refused it; a crashing gate blocked the write, and without the setting the write went through. The real plugin gave the same results. Still to try: interactive sessions, Windows |
 | R-4 | **Old-code check is hard in some projects** (slow builds, database migrations, generated code) | Built: the old code is put back in place, so installed libraries and build results stay usable, and no second checkout is needed. Not built: an exception per scenario with a written reason |

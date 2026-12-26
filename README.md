@@ -13,9 +13,8 @@
 AI agents write code faster than anyone can understand it. They fill gaps in your request with silent guesses, and you find
 out later. **ctlpnv** is a Claude Code plugin for spec-driven, test-first development that keeps you in charge:
 
-- **It asks you the few questions that matter**, each with its context and a recommended answer: at most 4 for a small change
-  and 8 for a large one, unless data, money or security is at stake. What it decides itself, it records with the reason,
-  and you can change any of it.
+- **It asks you the questions that matter**, in Claude Code's question dialog: those whose answer changes the result or is hard
+  to undo. What it decides itself, it records with the reason, and you can change any of it.
 - **It asks for your approval.** You sign the spec before the build, and Claude cannot sign it for you. You can also build
   without it: Claude then says what is missing, and you decide.
 - **It proves the tests.** Each new test has to fail before the code is written. A script runs the tests, not the agent's word.
@@ -48,7 +47,8 @@ claude --plugin-dir ./ctlpnv
 </details>
 
 Needs Claude Code 2.1.339 or later, Git, and Python 3.10 or later, on Linux or macOS. It downloads no packages and sends no
-data anywhere. In a project that is not set up for it, ctlpnv does nothing by itself.
+data anywhere. In a project that is not set up for it, it only changes [how Claude asks you](#how-claude-asks)
+and draws the Mermaid diagrams in Claude's replies.
 
 ## Your first change
 
@@ -64,8 +64,8 @@ data anywhere. In a project that is not set up for it, ctlpnv does nothing by it
 /ctlpnv:explain 001
 ```
 
-Questions come in Claude Code's question dialog: pick an option, or choose "Other" and type your own answer. The recommended option comes first. You don't have to remember the commands. Every step names the next one, and `/ctlpnv:status` tells you where you are. You can also just
-say what you want changed: Claude starts the interview by itself.
+You don't have to remember the commands. Every step names the next one, and `/ctlpnv:status` tells you where you are. You can
+also just say what you want changed: Claude starts the interview by itself.
 
 ## How it works
 
@@ -92,7 +92,7 @@ flowchart LR
 | `approve` | Your signature on the spec and the plan. If either changes later, it is asked for again |
 | `build` | Test first, in thin slices, each explained in plain words |
 | `review` | Repeats all checks, compares the code with the spec and searches for bugs and security problems. You fix or accept each serious finding. Later reviews cover only the fixes, and after three it is time to rethink. Also [reviews code without a spec](#review-anything) |
-| `explain` | One to three questions about your change, to find out what you have not understood yet |
+| `explain` | Questions about your change, to find out what you have not understood yet |
 | `status` | What was agreed, what is done, what comes next |
 
 Mermaid diagrams in Claude's replies are drawn in the terminal, C4 diagrams included. Click one to open it in a panel, or
@@ -100,7 +100,16 @@ type `/show-diagram` for the latest and `/show-diagram 2` for the one before.
 
 To get a new version of ctlpnv, type `/ctlpnv-update`. It shows what is new.
 
-Small fixes take a shorter path: no plan, one slice, usually one round of questions.
+Small fixes take a shorter path: no plan and only one slice.
+
+### How Claude asks
+
+As soon as the plugin is active, Claude asks you in Claude Code's question dialog instead of writing questions into its reply:
+pick an option, or choose "Other" and type your own answer. This holds in every project, also outside the commands above. Claude
+decides how it asks and how many questions it takes; the commands only say where a question is due.
+
+To switch it off, set **Ask in the question dialog** to off in `/config`. Claude then chooses for itself how it asks. The setting
+holds for all your projects. It is an instruction and not a guarantee, so a question can still turn up in a reply.
 
 ### Shared documents
 
@@ -223,7 +232,7 @@ not supported yet. [Reports of sessions that went wrong](https://github.com/Tran
 
 ## More
 
-- [Architecture and the reasons behind it](docs/architecture/SAD.md), with 25 decisions and what was rejected
+- [Architecture and the reasons behind it](docs/architecture/SAD.md), with 26 decisions and what was rejected
 - [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Thanks

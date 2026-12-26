@@ -27,13 +27,6 @@ built, and record them under Clarifications.
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
-**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
-to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
-The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
-be hidden, so each question stands on its own. The question comes first, then two or three short sentences of context:
-what happens today, and what depends on the answer. Each option says what it means as behaviour. If the tool is not
-available, ask the same questions as plain text, and wait.
-
 ## 1. Complete `spec.md`
 
 Keep what is there and add the missing parts of this form. Leave out sections that do not apply.
@@ -81,7 +74,7 @@ Keep what is there and add the missing parts of this form. Leave out sections th
   expected value from here.
 - Mark every scenario. `[new]`: does not happen today. `[preserve]`: happens today and must not change.
 - **More than about 12 scenarios** are usually two changes. If the stories are useful apart, propose to keep the first ones
-  and to give the others a spec of their own later. The developer decides; this counts as a question.
+  and to give the others a spec of their own later. The developer decides.
 - **Requirements** say what, not how. Each is named in at least one scenario, in brackets at its end.
 - Every answer in Clarifications that affects behaviour appears in a scenario, a requirement or an assumption: `build` is
   not shown the Clarifications.
@@ -133,9 +126,8 @@ Give it no summary of the conversation. Wait for its report.
 - A gap in what the user gets: decide it yourself, the way the project already does it or the simplest way that is safe,
   and record it under Assumptions: `- <choice>, because <reason>. (decided for the developer)`.
 - Ask only if the answer changes what the user gets or is hard to undo, and the developer could reasonably choose
-  differently. The limit is 4 questions in the small lane and 8 in the full lane for everything before the approval, two
-  of the 8 kept for `/ctlpnv:plan`; count the `- Q:` lines under Clarifications. Go over it only for a choice that
-  loses data, money, security or privacy when it is wrong. Before you ask, write each question into `spec.md` under Clarifications as
+  differently. A choice that loses data, money, security or privacy when it is wrong is always a question.
+  Before you ask, write each question into `spec.md` under Clarifications as
   `- [NEEDS CLARIFICATION: <question>]`; the answer replaces it. This way nobody can approve past an open question.
 - Questions about how it is built, such as libraries, interfaces or error types, wait for `/ctlpnv:plan`.
 

@@ -31,13 +31,6 @@ a list or a quote.
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
-**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
-to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
-The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
-be hidden, so each question stands on its own. The question comes first, then two or three short sentences of context:
-what happens today, and what depends on the answer. Each option says what it means as behaviour. If the tool is not
-available, ask the same questions as plain text, and wait.
-
 ## 1. Understand
 
 Read `spec.md`, `.specify/memory/constitution.md`, the rules in the project's architecture document if it has one, such as
@@ -70,10 +63,8 @@ Decide them yourself, and write each into the Decisions of `plan.md`, with "(dec
 reason. How files are split or named, which command runs, and where a helper lives are never questions.
 
 Ask only if the answer changes what the user gets or is hard to undo, and the developer could reasonably choose
-differently: in one AskUserQuestion call, the hardest to reverse first. Everything before the approval has at most 8
-questions, `/ctlpnv:grill` and `/ctlpnv:spec` included; count the `- Q:` lines under Clarifications. Go over it only for
-a choice that loses data, money, security or privacy when it is wrong. Each option says what it means for flow, rules
-and later changes, in plain words. The description of your recommendation mentions the result if you tried it out.
+differently, the hardest to reverse first. A choice that loses data, money, security or privacy when it is wrong is
+always a question. If you tried out what you recommend, say what came of it.
 
 Before you ask, here and in every later step, write each question into
 `spec.md` under Clarifications as `- [NEEDS CLARIFICATION: <question>]`; the answer replaces it as

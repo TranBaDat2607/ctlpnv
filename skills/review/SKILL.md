@@ -49,13 +49,6 @@ uses only the security check and the rules for findings from step 3. If you cann
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
-**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
-to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
-The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
-be hidden, so each question stands on its own. The question comes first, then two or three short sentences of context:
-what happens today, and what depends on the answer. Each option says what it means as behaviour. If the tool is not
-available, ask the same questions as plain text, and wait.
-
 ## 1. Start from a committed state
 
 Run `git status --short`. The checks work on what is committed, like CI. If files of this change are not committed, show
@@ -123,12 +116,8 @@ most harmful first.
 **Minor findings are not questions.** List the five most useful in one line each, say how many more there are, and accept
 them all; the developer can object.
 
-**Ask about the serious ones** in one AskUserQuestion call, one question per finding. If there are more than four, put those
-with the same consequence together:
-
-- `header`: its number, such as `F1`
-- `question`: whether to fix it, then as context what goes wrong, for whom and when; who found it; the place as `path:line`
-- options: "Fix" and "Accept", each with its reason, your recommendation first
+**Ask about each serious one** whether to fix or to accept it. Give its number, what goes wrong, for whom and when, who found
+it, the place as `path:line`, and what you recommend and why. Findings with the same consequence can share a question.
 
 **After three reviews, stop repairing.** If the third still has a serious finding, ask no question per finding and add no slice. Tell the developer what each
 review found and what the findings have in common. Ask how to go on: rethink the approach with `/ctlpnv:plan`, or

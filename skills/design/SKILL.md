@@ -16,12 +16,10 @@ The task: $ARGUMENTS
 This is the opposite of `/ctlpnv:grill`: **the developer proposes first, and your recommendation comes last.** If you give
 the answer away, they learn your design and not how to design.
 
-**Ask with the AskUserQuestion tool**, one question at a time, never as a question in your reply. Until the developer
-has proposed, the options give nothing away: two to four designs a sensible developer might choose, the real one or
-yours among them in no fixed place, none marked as recommended, all described at the same length. The developer can
-always choose "Other" and describe an idea of their own, which is the best outcome. While the dialog is open, your text
-above it may be hidden, so each question says on its own what problem it is about. If the tool is not available, ask
-the same question as plain text, and wait.
+**Ask one question at a time, and give nothing away.** Until the developer has proposed, recommend nothing. The options are
+real designs a sensible developer might choose, the existing one or yours among them in no fixed place, none marked as
+recommended, all described at the same length. The best outcome is an idea of their own, but never make "I will describe it"
+an option: the developer can always type an answer.
 
 Speak about flow, data, responsibilities and failures. The developer does not need to read code.
 
@@ -65,8 +63,8 @@ mention `/ctlpnv:analyse` in one line. If there is an analysis of it already, us
 
 ## 3. Design the new part
 
-1. Ask for their proposal in one call with up to four questions: what happens step by step, who is responsible for
-   what, where data is kept, what happens when something fails.
+1. Ask for their proposal: what happens step by step, who is responsible for what, where data is kept, what happens when
+   something fails.
 2. Test it with one concrete situation at a time, the most dangerous first: much more data, two at once, a failure halfway,
    old data, a later change that is likely. Let them improve it. Name the problem, not the solution.
 3. When it holds, or when they ask for your view, give your own recommendation and compare the two openly: where theirs is
@@ -74,7 +72,7 @@ mention `/ctlpnv:analyse` in one line. If there is an analysis of it already, us
    recommendation may come first, marked "(Recommended)". If they asked you to
    write everything down at once, write down **their** design, and put your change under "Options" and "Open questions".
 
-If they are stuck, offer two or three options with their consequences, and let them choose.
+If they are stuck, offer options with their consequences, and let them choose.
 
 ## 4. Prepare the talk with the senior
 

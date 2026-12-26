@@ -9,5 +9,13 @@
   "license": "MIT",
   "types": "./types/index.d.ts",
   "keywords": ["spec-driven-development", "sdd", "tdd", "test-driven-development", "spec-kit", "code-review", "human-in-the-loop", "claude-code"],
+  "userConfig": {
+    "ask_in_dialog": {
+      "type": "boolean",
+      "title": "Ask in the question dialog",
+      "description": "Claude asks you in the question dialog instead of writing the question in its reply, in every project and also outside the ctlpnv commands. Switched off, Claude chooses how it asks.",
+      "default": true
+    }
+  },
   "engines": { "claude-code": ">=2.1.339" }
 }

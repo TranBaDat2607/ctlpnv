@@ -29,13 +29,6 @@ the next step; follow it. `GATE status` shows the state again.
 developer. Every file you write is in English, code comments and commit messages too; translate the developer's answers
 when you record them. Exceptions: texts the product shows, and a project rule that asks for another language.
 
-**Ask with the AskUserQuestion tool**, never as a question in your reply. One call holds at most four questions with two
-to four options each. Put your recommendation first and end its label with "(Recommended)"; its description says why.
-The developer can always choose "Other" and answer in their own words. While the dialog is open, your text above it may
-be hidden, so each question stands on its own. The question comes first, then two or three short sentences of context:
-what happens today, and what depends on the answer. Each option says what it means as behaviour. If the tool is not
-available, ask the same questions as plain text, and wait.
-
 ## If no spec is approved
 
 Nothing blocks the build, so the warning is your job. This also holds if the repository is not set up. If a spec is
@@ -81,7 +74,7 @@ contradicts one of the first two rules, ask before you follow it.
 - `spec.md`, `plan.md` and `tasks.md` are all you build from. What they do not say has not been agreed. The decisions in
   `plan.md` hold from the first slice on, also where no test asks for them yet.
 - **A missing decision stops the work only if it matters:** the answer changes what the user gets or what `spec.md` or
-  `plan.md` says, or it is hard to undo. Then ask, with two to four options and your recommendation first, and wait. Write
+  `plan.md` says, or it is hard to undo. Then ask, and wait. Write
   the answer into `tasks.md` under the slice: `- Decision: <what and why> (confirmed by the developer)`. If it changes
   what the spec or plan says, change that file too; the developer then approves again. Take every other decision yourself
   and go on: `- Decision: <what and why> (decided while building)`. Name it after the slice.
