@@ -3,6 +3,21 @@
 Versions follow [semantic versioning](https://semver.org). A change that makes a gate stricter is a major version, from
 1.0.0 on.
 
+## 0.8.0 - 2026-12-26
+
+- **Claude always asks in the question dialog**, in every project where the plugin is on, also outside the commands and without
+  `/ctlpnv:setup`. Before, this held only while a command ran. To switch it off, set "Ask in the question dialog" to off in
+  `/config`. It is an instruction, so a question can still turn up in a reply.
+- **No fixed number of questions any more.** The limit of 4 and 8 questions from 0.7.0 is gone, and so are the fixed numbers in
+  `design` and `explain`. The commands say where a question is due; how Claude asks and how many questions it takes is up to
+  Claude. A choice that loses data, money, security or privacy when it is wrong is always a question.
+- New command `/ctlpnv:diagram`: draws one diagram of the system (context, container, data, flow, sequence or state) and writes
+  the document around it, with its rules, failures and an example. It also works before there is code. What your notes do not
+  say becomes an open question. `grill` and `plan` read these documents, and `review` tells you when a change breaks one.
+- `/ctlpnv:review` also reviews code without a spec: a pull request, a branch, files or a topic, in projects that are not set
+  up too. It explains the code, lists problems and says what it did not check.
+- Both kinds of review check security when the code is risky, with Claude Code's own `/security-review` where it can run.
+
 ## 0.7.0 - 2026-12-24
 
 - **Far fewer questions.** `grill`, `spec` and `plan` together ask at most 4 questions for a small change and 8 for a large one,
