@@ -3,7 +3,7 @@
 Versions follow [semantic versioning](https://semver.org). A change that makes a gate stricter is a major version, from
 1.0.0 on.
 
-## Unreleased
+## 0.9.0 - 2026-12-28
 
 - **`grill` looks at every change in eight areas**, from scope to load, and goes back to one when an answer of yours changes it.
   Before the end it asks what the repository cannot show.
