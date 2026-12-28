@@ -14,6 +14,9 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
 - `spec` names who is affected by a change, and why something was not considered.
 - **`build` reads less.** The plan tells it which code each slice needs, and rejected alternatives are left out. What
   you answer during `plan` is now written where `build` sees it. Plans written before work as they did.
+- **`review` says what a change does to the system.** It begins with a recommendation (merge, fix first or ask first), who is
+  affected, and how the change fits the design. Without a spec, Claude writes down what to review against, never from the code
+  itself, has a second agent check it, and gives you questions for the author.
 - `build` checks each step against what the plan says is left when it stops, speaks up when a reason in the spec turns out
   wrong, and says after every slice whether the result is safe to use yet. It also builds a plan made in the conversation.
 

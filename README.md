@@ -91,7 +91,7 @@ flowchart LR
 | `plan` | Compares approaches, follows each step to what is left when it stops halfway, and tries out risky assumptions. Makes the technical decisions, shows them to you, and asks about those that are hard to undo. Also works without a spec, in the conversation |
 | `approve` | Your signature on the spec and the plan. If either changes later, it is asked for again |
 | `build` | Test first, in thin slices, each explained in plain words |
-| `review` | Repeats all checks, compares the code with the spec and searches for bugs and security problems. You fix or accept each serious finding. Later reviews cover only the fixes, and after three it is time to rethink. Also [reviews code without a spec](#review-anything) |
+| `review` | Says who is affected by the change, whether it fits the design and whether to merge it. Repeats all checks, compares the code with the spec and searches for bugs and security problems. You fix or accept each serious finding. Later reviews cover only the fixes, and after three it is time to rethink. Also [reviews code without a spec](#review-anything) |
 | `explain` | Questions about your change, to find out what you have not understood yet |
 | `status` | What was agreed, what is done, what comes next |
 
@@ -153,7 +153,9 @@ wrong. No script checks that.
 /ctlpnv:review the login flow, mainly security
 ```
 
-It explains what the code does, lists what is wrong with it, and says what it did not check. It changes nothing. Without a
+It starts with a recommendation (merge, fix first or ask first), who is affected, and how the change fits the design. Then come the
+problems, questions you can put to the author, and what it did not check. Without a spec, Claude first writes down what to
+review against, from the description, the issue and your documents, and a second agent checks the change against it. It changes nothing. Without a
 spec there is nothing to compare with, so it can find problems but proves nothing. For bugs and security it uses Claude Code's
 own `/code-review` and `/security-review`. Known vulnerabilities in dependencies need a scanner of your own.
 

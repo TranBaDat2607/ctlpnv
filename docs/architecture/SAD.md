@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.26.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Status | **Draft 0.27.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
 | Date | 2026-12-26 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
@@ -913,12 +913,13 @@ What the spec and the plan decided comes first, then the project's own rules and
 
 ### 8.18 Reviews without a spec, and security
 
-**Two kinds of review.** `review` compares a change with its approved spec and repeats the proofs. For a pull request, a branch, files or a topic without a spec there is nothing to compare with, so a general review explains the code, looks for problems and lists what it did not check. Its steps are in `references/general-review.md`.
+**Two kinds of review.** `review` compares a change with its approved spec and repeats the proofs. For a pull request, a branch, files or a topic without a spec there is nothing to compare with, so a general review explains the code, looks for problems and lists what it did not check. Its steps are in `references/general-review.md`. Both kinds trace the impact, go through the eight areas and recommend whether to merge ([ADR-30](#adr-30-a-review-starts-with-what-the-change-does-to-the-system)).
 
 | | With a spec | Without a spec |
 |---|---|---|
 | Says | What is proven, and what was found | What the code does, and what was found. Never "proven" |
-| Repeats the gate's checks, starts `spec-critic` | Yes | No |
+| Repeats the gate's checks | Yes | No |
+| `spec-critic` compares with | The spec and the plan | A review brief, put together from sources other than the diff |
 | Bugs, security, the agent's own reading | Yes | Yes |
 | Writes | `tasks.md`, `summary.md` | Nothing |
 | Serious findings | One question each | Listed |
@@ -1255,6 +1256,17 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 - **Consequences:** That the code gets no worse by reading less has not been shown. Tried on 2026-12-28 with Sonnet on a small project, so a hint and no measurement:
   - What the build read of the spec folder before its first test, beyond the brief: 14,000 characters in one of two sessions before answers were carried over, and none and 2,400 in the two after that.
   - One slice of one spec starts at about 33,000 tokens before anything is read, so on a small project these savings are a small part of the whole. The effect of "Places" on a large project has not been measured.
+
+### ADR-30: A review starts with what the change does to the system
+
+- **Context:** Code written by an agent usually runs. What the developer needs to know is which flow it changes, who else is affected, and whether it fits the design. `review` searched for bugs and compared with the spec, but a spec cannot name what it forgot, and a review without a spec did not look at the design at all.
+- **Decision:** `references/impact.md` serves both kinds: trace the impact from the code before reading what was predicted, go through the eight areas of `grill`, compare with the design by sources, look at the evidence, and recommend to merge, fix first or ask first. The developer decides. Without a spec, the main agent writes a review brief from the description, the issue, the commits, the documents and the conversation, never from the diff, and `spec-critic` reviews against it without knowing the main agent's findings. What stays open becomes a question to the author, with the answer that would settle it.
+- **Alternatives:**
+  - *Review only against the spec.* Repeats its blind spots.
+  - *Take the requirements from the code.* The code always meets them.
+  - *One agent for each area.* Eight agents read the same code eight times.
+  - *A new agent.* `spec-critic` already reads with fresh eyes and only reports.
+- **Consequences:** A brief is an assumption and says so. A review of a pull request costs one more agent, except for changes of text or names. Who is affected outside the repository stays unknown. None of this has been tried in a session yet; the best test is an old pull request that a senior has commented on.
 
 ## 10. Quality Requirements
 

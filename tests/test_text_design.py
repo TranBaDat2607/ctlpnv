@@ -1,5 +1,7 @@
 """How spec and plan carry on what the interview found, and how plan thinks about failure. In spec 001 two reviews in a row
 found a gate that stayed blocked after something stopped halfway, and the plan had never asked for it."""
+import re
+
 from conftest import ROOT
 from test_skills import SKILLS
 
@@ -39,6 +41,26 @@ def test_build_uses_what_spec_and_plan_hand_over():
     assert "A reason can turn out wrong" in build and "Never pass over it" in build
     assert "whether it can be used as it is now" in build
     assert "A plan made in this conversation counts as agreed" in build
+
+
+def test_review_traces_the_impact_before_it_reads_the_prediction():
+    impact = " ".join((ROOT / "references" / "impact.md").read_text(encoding="utf-8").split())
+    assert "before you look at what was predicted" in impact and "Trace the impact yourself first" in TEXT["review"]
+    assert "Read the diff first and the spec after step 1" in CRITIC
+    assert all(word in impact for word in ("**Merge:**", "**Fix first:**", "**Ask first:**"))
+
+
+def test_grill_and_review_use_the_same_areas():
+    areas = [re.findall(r"^\| ([A-Z][a-z ]+) \|", text[text.index("| Area |"):], flags=re.M)[1:9]
+             for text in (SKILLS["grill"], (ROOT / "references" / "impact.md").read_text(encoding="utf-8"))]
+    assert areas[0] == areas[1] and len(areas[0]) == 8
+
+
+def test_a_review_without_a_spec_does_not_take_the_purpose_from_the_code():
+    general = " ".join((ROOT / "references" / "general-review.md").read_text(encoding="utf-8").split())
+    assert "Never from the diff" in general and "not an agreed spec" in general
+    assert "Give it none of your findings" in general and "which answer would settle it" in general
+    assert "## Brief" in (ROOT / "agents" / "spec-critic.md").read_text(encoding="utf-8")
 
 
 def test_plan_works_without_files():
