@@ -189,8 +189,9 @@ confirmation: the developer corrects what is wrong.
 
 - **With a spec:** the next step is `/ctlpnv:spec`. Write no scenarios, plan or code here, unless the developer now asks to
   build right away.
-- **Building right away:** only if the developer chose it. If the request was only to be grilled, stop here. Otherwise say in one
-  line that there is no approval and no proof by the gate, and go on: write a test for the new behaviour and see it fail,
+- **Building right away:** only if the developer chose it. If the request was only to be grilled, stop here. If the
+  change writes in several steps that can stop halfway, or there is more than one sensible approach, recommend `/ctlpnv:plan`
+  first: it also works without a spec. Otherwise say in one line that there is no approval and no proof by the gate, and go on: write a test for the new behaviour and see it fail,
   then the code, then run all tests. Stay inside the change, keep what others depend on working, and ask if a decision
   that matters turns up. If the project has no tests, say how you checked it instead. At the end explain what the system
   can do now, how the flow changed, and what in the "Impact" area you checked. Commit only when the developer asks.

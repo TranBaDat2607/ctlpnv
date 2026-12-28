@@ -9,6 +9,11 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
   Before the end it asks what the repository cannot show.
 - **Small changes need no spec.** The interview is the same, but takes place in the conversation. You then choose to build right
   away, test first and without approval or proof by the gate, or to write a spec. `grill` also works without `/ctlpnv:setup`.
+- **`plan` shows where a change can stop halfway**, what is left then, and whether it can run again. It compares approaches where
+  there are several, says where it departs from the existing design, and also works without a spec, in the conversation.
+- `spec` names who is affected by a change, and why something was not considered.
+- **`build` reads less.** The plan tells it which code each slice needs, and rejected alternatives are left out. What
+  you answer during `plan` is now written where `build` sees it. Plans written before work as they did.
 
 ## 0.8.0 - 2026-12-26
 

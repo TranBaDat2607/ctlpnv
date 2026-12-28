@@ -79,6 +79,10 @@ Keep what is there and add the missing parts of this form. Leave out sections th
 - **More than about 12 scenarios** are usually two changes. If the stories are useful apart, propose to keep the first ones
   and to give the others a spec of their own later. The developer decides.
 - **Requirements** say what, not how. Each is named in at least one scenario, in brackets at its end.
+- **Whoever is affected by the change stands in the spec.** For each feature, job or system that uses what changes: a
+  `[preserve]` scenario for what it must keep getting, or a line under Assumptions why it needs none.
+- **An area that was left out keeps its reason**, as a line under Assumptions: "Load is not considered, because only an admin
+  exports, a few times a day." `plan` and `build` see from it when the reason no longer holds.
 - Every answer in Clarifications that affects behaviour appears in a scenario, a requirement or an assumption: `build` is
   not shown the Clarifications.
 - What must be fast, large or secure gets a number.
@@ -111,13 +115,15 @@ its S2 here:
 
 - [ ] US1/AC1: `tests/test_new_thing.py::test_name_of_the_behaviour`
 - [ ] US1/AC2: `tests/test_existing_thing.py::test_what_must_stay`
+- Places: `src/orders/export.py:12` build_rows, `src/orders/cli.py:40` main
 
 ## S2 [refactor] - <what becomes simpler, with no change in behaviour>
 
 - [ ] US1/AC1: `tests/test_new_thing.py::test_name_of_the_behaviour`
 ```
 
-Each line is a scenario and its tests as `file::test name`. Put tests for `[new]` scenarios into other files than tests
+Each box is a scenario and its tests as `file::test name`. "Places" names the code that the slice changes or has to read, one name each,
+so that `build` does not search for it again. Put tests for `[new]` scenarios into other files than tests
 for `[preserve]` scenarios: a new test often cannot load before the code exists, and would stop the others.
 
 ## 2. Review

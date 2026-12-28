@@ -88,7 +88,7 @@ flowchart LR
 | `diagram` | Draws one diagram of the system and writes the document around it, for your team and for Claude. [Also before there is code](#shared-documents) |
 | `grill` | Reads the code, shows its picture of the change in a few lines and asks what matters, in [eight areas](#how-the-interview-works). Then you choose: build right away, or write a spec first |
 | `spec` | Your answers as numbered scenarios. A second agent that has not seen the conversation looks for gaps |
-| `plan` | Tries out risky assumptions before you rely on them, makes the technical decisions and shows them to you, and asks about those that are hard to undo |
+| `plan` | Compares approaches, follows each step to what is left when it stops halfway, and tries out risky assumptions. Makes the technical decisions, shows them to you, and asks about those that are hard to undo. Also works without a spec, in the conversation |
 | `approve` | Your signature on the spec and the plan. If either changes later, it is asked for again |
 | `build` | Test first, in thin slices, each explained in plain words |
 | `review` | Repeats all checks, compares the code with the spec and searches for bugs and security problems. You fix or accept each serious finding. Later reviews cover only the fixes, and after three it is time to rethink. Also [reviews code without a spec](#review-anything) |

@@ -19,6 +19,10 @@ features.
 - **Untestable:** a scenario whose result is not a concrete value or an observable state.
 - **Unconfirmed:** a decision that stands in the spec but neither in Clarifications nor marked "(confirmed by the
   developer)" or "(decided for the developer)".
+- **Affected and not named:** search the code for what uses the thing that changes. Report each user that has neither a
+  `[preserve]` scenario nor a reason under Assumptions.
+- **Reason that does not hold:** an area left out for a reason that the code or another answer contradicts, such as "only an
+  admin uses it" although a nightly job calls it.
 - **Decided too quietly:** a choice marked "(decided for the developer)" that loses data, money, security or privacy when it
   is wrong. The developer has to decide it.
 - **Wrong about the code:** a citation whose lines do not say what the sentence claims.
@@ -31,10 +35,17 @@ features.
 
 - **Unsupported:** something decided here that the spec does not ask for.
 - **Contradiction:** a decision against a Clarification, a requirement or the constitution.
+- **Failure not followed:** a step after which data, a message or a file is left half done, and "Flow and failures" does not
+  say what remains or whether it can run again. Name the state that is left. Report it only if the step can really fail there.
+- **New problem not named:** what the chosen approach brings along and the plan passes over, such as old data in a cache or a
+  message that arrives twice.
 - **Weak tests:** a test boundary that would miss the failure its scenario describes; an expected value taken from the
   code and not from the spec.
 - **Slices:** a slice that covers only one layer, or cannot be tested alone; a `[new]` scenario in a later slice
   although the code of an earlier one will already make it true.
+- **Lost answer:** a Clarification that the code depends on, such as a file format or a text for users, and that stands in no
+  requirement, assumption or decision. The build is not shown the Clarifications.
+- **Slice not named:** the column "Slices" leaves out a slice that could break the decision.
 - **Reason missing:** a decision without a reason, or without a real alternative.
 
 ## Diff

@@ -658,19 +658,16 @@ def next_step(spec: Spec) -> str:
     if spec.changed_since_approval():
         return (f"{' and '.join(spec.changed_since_approval())} changed after the approval. "
                 f"Next: /ctlpnv:approve {spec.number}")
-    name = spec.next_slice()
-    if not name:
+    if not (name := spec.next_slice()):
         return "Next: add slices to tasks.md"
     if spec.open_slice():
         if spec.last(name, "green")[0] < spec.last(name, "red")[0]:
             return f"Next: write the code, then `{GATE} green {name}`"
-        waiting = spec.without_break(spec.slices[name])
-        if waiting:
+        if waiting := spec.without_break(spec.slices[name]):
             return (f"Next: break the new code so that `{waiting[0].id}` notices: "
                     f"`{GATE} break {waiting[0].scenario} {BREAK_FORM}`")
         return f"Next: `{GATE} done {name}`"
-    unproven = spec.unproven(spec.slices[name])
-    if unproven:
+    if unproven := spec.unproven(spec.slices[name]):
         return f"Next: write the tests of {name}, then `{GATE} can-fail {unproven[0].scenario}`"
     return f"Next: write the tests of {name}, then `{GATE} red {name}`"
 
@@ -683,8 +680,7 @@ def cmd_status(repo: Repo) -> str:
     if not shown and specs[-1].frozen():
         return f"No change is in progress; {len(specs)} spec(s) are merged. {NEW_CHANGE}"
     lines = []
-    shown = shown or specs[-1:]
-    for spec in shown:
+    for spec in shown or specs[-1:]:
         lines.append(f"{spec.folder} ({spec.lane or 'no'} lane)")
         if spec.approval:
             lines.append(f"  approved by {spec.approval['by']} on {spec.approval['at']}")
@@ -698,6 +694,14 @@ def cmd_status(repo: Repo) -> str:
     return "\n".join(lines)
 
 
+def without_alternatives(decisions: str) -> str:
+    """Leave out the rejected alternatives. A table in another form stays as it is."""
+    if not re.search(r"^\| *Decision *\| *Why *\|[^|]*\| *Slices *\| *$", decisions, flags=re.M):
+        return decisions
+    rows = [(line, re.split(r"(?<!\\)\|", line.strip())) for line in decisions.splitlines()]  # six parts: the first and last are empty
+    return "\n".join("|".join(cells[:3] + cells[4:]) if len(cells) == 6 else line for line, cells in rows)
+
+
 def cmd_brief(repo: Repo, slice_id: str) -> str:
     """What one slice needs from the spec folder. The files as a whole would stay in the conversation until its end."""
     spec = active_spec(repo)
@@ -708,15 +712,15 @@ def cmd_brief(repo: Repo, slice_id: str) -> str:
     rules = [rule.strip() for rule in re.findall(entry, section(text, "Requirements"), flags=re.M)
              if not (named := re.search(r"\bFR-\d{3}\b", rule)) or named[0] in needed]
     decided = [line.strip() for line in re.findall(entry, tasks.replace(own, ""), flags=re.M) if line.startswith("- Decision:")]
-    shown = ("Requirements", "Assumptions", "Summary", "Decisions", "Test boundaries")
+    shown = ("Requirements", "Assumptions", "Summary", "Flow and failures", "Decisions", "Test boundaries")
     hidden = [f"{spec.relative(name)}:{number} {line[3:].strip()}" for name in ("spec.md", "plan.md", "tasks.md")
               for number, line in enumerate(spec.text(name).splitlines(), 1)
               if line.startswith("## ") and not line[3:].startswith(shown) and not re.match(r"## S\d+\b", line)]
     parts = [own, "## Scenarios\n\n" + "\n".join(f"- {name}: {' '.join(spec.wording[name].split())}" for name in names),
              "## Requirements\n\n" + "\n".join(rules) if rules else "", section(text, "Assumptions"),
-             *(section(plan, title) for title in shown[2:]),
+             *(without_alternatives(section(plan, title)) for title in shown[2:]),
              "## Decided in other slices\n\n" + "\n".join(decided) if decided else "",
-             "The parts above are complete, so do not open these files for them. Not shown, for open questions only:\n" + "\n".join(hidden) if hidden else "", next_step(spec)]
+             "Never print a whole file of these: search it for a word, or read one part from its line on. Not shown: rejected alternatives, and\n" + "\n".join(hidden) if hidden else "", next_step(spec)]
     return "\n\n".join(part for part in parts if part)
 
 
@@ -742,8 +746,7 @@ def cmd_check_setup(repo: Repo) -> str:
 
 
 def cmd_cites(repo: Repo, file: str) -> str:
-    broken = broken_citations(repo, pathlib.Path(file).read_text(encoding="utf-8"), target_base(repo))
-    if broken:
+    if broken := broken_citations(repo, pathlib.Path(file).read_text(encoding="utf-8"), target_base(repo)):
         raise GateError(f"Citations in {file} that do not resolve: {', '.join(broken)}")
     return f"All citations in {file} resolve."
 

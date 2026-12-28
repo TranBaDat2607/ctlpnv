@@ -47,3 +47,7 @@ The drafts of [SAD.md](SAD.md), newest last. Section numbers refer to the curren
 **Changes in 0.23.** One text in the system prompt says how Claude asks, in every project and outside the skills too, and a setting switches it off. The skills only say where a question is due. The limit on the number of questions is gone ([section 8.11](SAD.md#811-who-decides-what), [ADR-26](SAD.md#adr-26-one-place-says-how-claude-asks)).
 
 **Changes in 0.24.** `grill` follows eight areas and opens one again when an answer ends the reason it was closed for. The interview needs no file: the developer chooses between building right away and a spec ([section 8.11](SAD.md#811-who-decides-what), [ADR-27](SAD.md#adr-27-the-interview-follows-eight-areas-and-needs-no-file)).
+
+**Changes in 0.25.** `plan` compares approaches, follows each step to what is left when it stops, and works without a spec. `spec` names who is affected and why an area was left out ([ADR-28](SAD.md#adr-28-plan-lets-each-step-fail-and-spec-keeps-the-reasons)).
+
+**Changes in 0.26.** `brief` leaves out rejected alternatives, each slice names the code to read, and `plan` carries answers over to where `build` sees them ([ADR-29](SAD.md#adr-29-a-slice-gets-what-it-needs-and-knows-where-to-read)).

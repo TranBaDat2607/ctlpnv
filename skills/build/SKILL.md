@@ -87,16 +87,18 @@ contradicts one of the first two rules, ask before you follow it.
 ## Before a slice
 
 `GATE brief S1` prints what this slice needs from the spec folder: its scenarios and requirements, the assumptions, and
-all decisions of the plan and of other slices, word for word. **Do not open `spec.md`, `plan.md` or `tasks.md` besides
-it**; that would only repeat them. At the end it lists what it left out, such as the Clarifications, with line numbers. Read
-one of those parts only if the brief leaves something open, and before you ask the developer.
+all decisions of the plan, with the slices they matter to, and what was decided in other slices. **Do not open `spec.md`, `plan.md` or `tasks.md` besides
+it**; that would only repeat them. At the end it lists what it left out, such as the Clarifications, with line numbers. If
+the brief leaves something open, search the files for it with `grep` before you ask the developer, and read only the part you need.
 
 **Read only what the slice needs.** Whatever you read is sent again with every later step.
 
-- Search for the functions the slice touches and read those parts, with what calls them. Read a whole file only if it is
-  short or the slice changes most of it.
+- Start at the "Places" of the brief and read those parts, with what calls them. Lines may have moved; the names still hold. Search
+  only for what they leave open, and search for names before you read.
+- Read a part of a file, not the whole, unless it is short or the slice changes most of it. This also holds for `cat`,
+  `git show` and `git diff` in the shell.
 - Do not read again what already stands in this conversation and has not changed.
-- Send long output to a file and read the lines that matter.
+- Send long output, such as a full test run, to a file and read the lines that matter.
 - This saves reading, not care: read whatever a change could break.
 
 Give the developer a short brief: the behaviour to be added, where it fits into the flow, and how the test will prove it.
