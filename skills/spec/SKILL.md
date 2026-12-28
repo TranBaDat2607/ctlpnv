@@ -18,6 +18,9 @@ Spec: $ARGUMENTS (if empty, the newest one that is not approved)
 Work from `spec.md` as the grilling left it. This is writing, not interviewing: everything you need is in
 Clarifications and Assumptions. Fill a gap you find now by the rule in "Review" below, never silently.
 
+**If the interview took place in this conversation without notes,** create the spec folder as described below and write down
+its answers first; ask none of them again.
+
 **If there was no grilling**, or it left out what you need, do not refuse. Say in a few lines what is missing, and ask
 whether to run `/ctlpnv:grill` first (Recommended) or to settle the gaps here. If here, create the spec folder if there
 is none, as `specs/<next number, three digits>-<short-name>/spec.md`, ask the questions whose answers change what gets

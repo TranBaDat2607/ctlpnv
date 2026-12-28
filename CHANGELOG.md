@@ -3,6 +3,13 @@
 Versions follow [semantic versioning](https://semver.org). A change that makes a gate stricter is a major version, from
 1.0.0 on.
 
+## Unreleased
+
+- **`grill` looks at every change in eight areas**, from scope to load, and goes back to one when an answer of yours changes it.
+  Before the end it asks what the repository cannot show.
+- **Small changes need no spec.** The interview is the same, but takes place in the conversation. You then choose to build right
+  away, test first and without approval or proof by the gate, or to write a spec. `grill` also works without `/ctlpnv:setup`.
+
 ## 0.8.0 - 2026-12-26
 
 - **Claude always asks in the question dialog**, in every project where the plugin is on, also outside the commands and without

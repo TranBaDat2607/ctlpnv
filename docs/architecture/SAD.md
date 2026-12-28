@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.23.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Status | **Draft 0.24.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
 | Date | 2026-12-26 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
@@ -250,7 +250,7 @@ flowchart TB
 | `setup` | Typed only | Detects the test runner and the linter. Finds the standards the project already has and does not copy them (8.13). Agrees a few principles, each with its reason, and offers to import them into `CLAUDE.md`. Writes `specs/.gitignore`. Recommends a code intelligence plugin for the project's language | `specs/config.json`, `specs/.gitignore`, `constitution.md` |
 | `design` | Typed only | For design tasks: the developer works out the reasons behind the existing design, then proposes their own (8.12) | `design.md` |
 | `diagram` | Typed only | Draws one diagram (context, container, data, flow, sequence or state) from the material it is given, and writes the rules, failures and example that belong to it. Compares it with the other diagrams. What no source says becomes an open question. Without a kind, says what exists, what is missing and what contradicts (8.19) | `docs/architecture.md`, `docs/flows/<name>.md`, `docs/decisions/` |
-| `grill` | Developer or Claude | First writes the "Current behaviour" section (8.9) and proposes `[preserve]` scenarios from the tests it found. Then interviews in rounds, settling scope first (8.11): looks up facts itself, asks the few questions that matter with a recommended answer, and lists what it decided itself (ADR-22). Before asking, checks `design.md`, past specs and local memory for an earlier answer (8.10). Suggests `design` in one line when a decision is hard to reverse. Records each answer in `spec.md`. | Start of `spec.md`, `## Clarifications` |
+| `grill` | Developer or Claude | Reads the code and interviews in rounds, settling scope first (8.11): follows eight areas and opens one again when an answer ends the reason it was closed for (ADR-27), proposes `[preserve]` scenarios from the tests it found, looks up facts itself, asks the few questions that matter with a recommended answer, and lists what it decided itself (ADR-22). Before asking, checks `design.md`, past specs and local memory for an earlier answer (8.10). Suggests `design` in one line when a decision is hard to reverse. The developer chooses between building right away, without files, and a spec. Only then are the "Current behaviour" section (8.9) and each answer written into `spec.md`. | Nothing, or the start of `spec.md` with `## Clarifications` |
 | `spec` | Typed only | Writes the spec from the grilling using Spec Kit's sections, then has `spec-critic` attack it. In the small lane, also writes the single slice | `spec.md`; `tasks.md` in the small lane |
 | `plan` | Typed only | Full lane only. Cuts the spec into thin end-to-end slices, tries out the riskiest assumptions (8.15), makes the technical decisions, asks about those that are hard to undo, and lists the others for the developer, checks the plan against the constitution, then has `spec-critic` review it (8.11). Adds a before/after diagram when three or more parts interact | `plan.md`, `tasks.md` |
 | `approve` | Typed only | Records the human's approval of spec and plan (see 6.2), then names the next two steps: `/clear` and `build` (8.2) | `approval.json` |
@@ -695,7 +695,7 @@ Rules:
 
 ### 8.9 Understanding the code before changing it
 
-Claude does not need a map of the repository: it reads the code itself, and Anthropic advises against describing architecture and file layout in `CLAUDE.md` for that reason. The developer does need one, limited to the area the change touches. So `grill` writes the "Current behaviour" section of `spec.md` before asking anything.
+Claude does not need a map of the repository: it reads the code itself, and Anthropic advises against describing architecture and file layout in `CLAUDE.md` for that reason. The developer does need one, limited to the area the change touches. So `grill` tells them in its first question how it works today, and writes the "Current behaviour" section of `spec.md` if there is a spec.
 
 | Content | Form |
 |---|---|
@@ -747,6 +747,7 @@ The developer decides what matters and sees everything else. A question has to e
 - **How the questions are asked.** One text for the whole session says it, not the skills ([ADR-26](#adr-26-one-place-says-how-claude-asks)): through Claude Code's question dialog (the AskUserQuestion tool), and as plain text where the tool is missing, such as in `claude -p`. The answers come back one per question, so none is mixed up or left out, and the turn goes on without a new message. Wording, options, number and rounds are up to Claude; the tool's own description already asks for questions that stand on their own, with the recommendation first.
 - **What a skill says about questions:** where one is due, what earns one, and what is special about its own. `design` recommends nothing before the developer has proposed, `explain` does not mark the right answer, and `grill`, `spec` and `plan` write a question down before they ask it.
 - **Learning.** The first question carries a short overview: today, the change, the difficult part, what is left out and what stays. It stands inside the dialog, because Claude Code often drops text written just before a tool call: in 18 saved sessions, 103 of 113 dialogs had fewer than 25 words before them. In the full lane, the agent asks the decisions that teach most about the system without a recommendation, and gives its own view in the closing summary. `explain` checks the understanding at the end.
+- **Eight areas.** `grill` keeps for each area whether it is open, clear or not relevant, and what that rests on. After every round it holds the answers against these reasons ([ADR-27](#adr-27-the-interview-follows-eight-areas-and-needs-no-file)).
 - **What is enforced.** Nothing here: stopping to ask is an instruction (ADR-20).
 
 ### 8.12 Design tasks
@@ -1217,6 +1218,19 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 
 ---
 
+### ADR-27: The interview follows eight areas and needs no file
+
+- **Context:** `grill` said what earns a question, but not whether everything had been looked at: Claude asks only about gaps it notices. An answer can also make something matter that was rightly left out before. And every change, however small, had to start a `spec.md`.
+- **Decision:** `grill` examines each change in eight areas and keeps for each a state (open, clear, not relevant) and what the state rests on. After every round it reads what an answer newly names, holds the answers against these reasons, and opens an area again when its reason has ended. Before the end it asks once what the repository cannot show, and imagines an incident after a month. All of this happens in the conversation. The developer chooses between building right away, without files, and a spec. Files are notes for long work and the basis of the gate, not a condition for thinking. The areas are a shortened form of the categories in Spec Kit's `clarify`.
+- **Alternatives:**
+  - *A fixed checklist, gone through once.* Misses what a later answer changes.
+  - *The table of areas in `spec.md`.* Ties the interview to a file that a small change does not need.
+  - *Claude Code's task list.* Shows progress, but has no place for the reason behind a state.
+  - *A list for each kind of feature.* More to maintain, and a feature that fits no kind gets none.
+- **Consequences:** A change built right away has no approval and no proof by the gate, and `missing_spec: block` still refuses it in CI. Noticing that a reason has ended is an instruction. Without notes, the states are lost if the conversation is compacted or cleared. Tried on 2026-12-28 with Sonnet in scripted sessions, a few runs each, so a hint and no measurement:
+  - The second answer said that the nightly report would use the export too. Claude named the areas this opened again and asked how many shops there are in 3 of 3 sessions; the version before asked for the number in 1 of 3. Both versions noticed the other effects on the report. No session of the new version wrote a file before the developer had decided.
+  - A small bug fix, to be built right away: 2 of 2 sessions finished it after one round, with a test that failed first and without a spec.
+
 ## 10. Quality Requirements
 
 ### 10.1 Quality Requirements Overview
@@ -1250,8 +1264,8 @@ Targets are proposals. Adjust them after the pilot.
 | QS-11 | A team wants to exempt generated code | One line in `specs/config.json`, no plugin change |
 | QS-12 | A developer who knows Spec Kit opens a spec folder | Finds spec, plan and tasks without explanation |
 | QS-13 | A spec cites `path:line` that does not exist | Approval is refused and the message names the citation, in 100% of cases |
-| QS-14 | Evaluation: a request whose obvious reading rests on a wrong assumption | With the plugin, the spec raises that assumption as a clarification marker in at least 8 of 10 runs, and more often than without the plugin. First measurement with the smallest model (Haiku) on a demo project: 8 of 10 with the plugin. The other two asked the developer as well, but before the spec existed. Without the plugin, all 10 runs chose a solution and built the export, and mentioned the missing data afterwards |
-| QS-15 | A developer opens a spec to answer the first grilling question | "Current behaviour" fits on one screen (at most 15 lines, 5 in the small lane), and every statement carries a citation or a clarification marker |
+| QS-14 | Evaluation: a request whose obvious reading rests on a wrong assumption | With the plugin, Claude asks about that assumption before it builds in at least 8 of 10 runs, and more often than without the plugin. First measurement, when the question still had to stand in the spec, with the smallest model (Haiku) on a demo project: 8 of 10 with the plugin. The other two asked the developer as well, but before the spec existed. Without the plugin, all 10 runs chose a solution and built the export, and mentioned the missing data afterwards |
+| QS-15 | A developer opens a spec after the interview | "Current behaviour" fits on one screen (at most 15 lines, 5 in the small lane), and every statement carries a citation or a clarification marker |
 | QS-16 | During grilling, a question comes up that an earlier spec already answered | `grill` shows the earlier answer with its source and asks whether it still holds, instead of asking from scratch (spot check during the pilot) |
 | QS-17 | In `design`, the reason for an existing decision is not written down anywhere | `design.md` says "not known" and contains a question for the senior; it states no invented reason (evaluation: at least 9 of 10 runs) |
 | QS-18 | `plan.md` is edited after approval | `red`, `green` and `done` refuse until it is approved again, and the message names the changed file |

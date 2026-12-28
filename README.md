@@ -86,7 +86,7 @@ flowchart LR
 | `analyse` | Investigates an existing design or codebase with you: how its structure serves its functions, with a source or a measurement for each statement |
 | `design` | For design tasks: you propose first, ctlpnv tests your idea with one situation at a time, and its own opinion comes last |
 | `diagram` | Draws one diagram of the system and writes the document around it, for your team and for Claude. [Also before there is code](#shared-documents) |
-| `grill` | Reads the code, shows its picture of the change in a few lines, asks what matters and lists what it decided for you |
+| `grill` | Reads the code, shows its picture of the change in a few lines and asks what matters, in [eight areas](#how-the-interview-works). Then you choose: build right away, or write a spec first |
 | `spec` | Your answers as numbered scenarios. A second agent that has not seen the conversation looks for gaps |
 | `plan` | Tries out risky assumptions before you rely on them, makes the technical decisions and shows them to you, and asks about those that are hard to undo |
 | `approve` | Your signature on the spec and the plan. If either changes later, it is asked for again |
@@ -100,7 +100,18 @@ type `/show-diagram` for the latest and `/show-diagram 2` for the one before.
 
 To get a new version of ctlpnv, type `/ctlpnv-update`. It shows what is new.
 
-Small fixes take a shorter path: no plan and only one slice.
+Small changes need no spec: after the same interview, choose to build right away. Claude still writes the test first, but nothing
+is approved and the gate proves nothing. With a spec, a small fix needs no plan and only one slice.
+
+### How the interview works
+
+`grill` looks at every change in eight areas: goal and scope, flow, data, impact on others, failure and timing, security and
+permission, load and operation, and outside limits. For each one it keeps in mind what makes it settled. If an answer of yours
+ends that reason, the area is open again. An example: load does not matter while only an admin uses an export. Once you say that
+the nightly report will use it too, Claude reads that report and comes back to load.
+
+You are asked only about what matters. The interview takes place in the conversation; a spec is a note for longer work. That
+Claude notices every such link is an instruction and not a guarantee.
 
 ### How Claude asks
 

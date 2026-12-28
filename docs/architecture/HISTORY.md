@@ -45,3 +45,5 @@ The drafts of [SAD.md](SAD.md), newest last. Section numbers refer to the curren
 **Changes in 0.22.** New command `diagram`: draws one of six kinds of diagrams and writes the document around it, also before any code exists. `grill`, `plan` and `review` use these shared documents ([section 8.19](SAD.md#819-shared-documents-of-a-project), [ADR-25](SAD.md#adr-25-shared-documents-one-diagram-at-a-time)).
 
 **Changes in 0.23.** One text in the system prompt says how Claude asks, in every project and outside the skills too, and a setting switches it off. The skills only say where a question is due. The limit on the number of questions is gone ([section 8.11](SAD.md#811-who-decides-what), [ADR-26](SAD.md#adr-26-one-place-says-how-claude-asks)).
+
+**Changes in 0.24.** `grill` follows eight areas and opens one again when an answer ends the reason it was closed for. The interview needs no file: the developer chooses between building right away and a spec ([section 8.11](SAD.md#811-who-decides-what), [ADR-27](SAD.md#adr-27-the-interview-follows-eight-areas-and-needs-no-file)).

@@ -12,5 +12,5 @@ def test_a_request_to_fix_something_is_no_reason_to_skip_the_interview():
 
 
 def test_grill_looks_for_everything_else_the_cause_of_a_bug_harms():
-    reading = GRILL[GRILL.index("## 1. Read before asking"):GRILL.index("## 2. Start the spec")]
+    reading = GRILL[GRILL.index("## 1. Read before asking"):GRILL.index("## 2. Keep track of eight areas")]
     assert "follow its cause forward" in reading and "wrong today" in reading
