@@ -18,6 +18,9 @@ Spec: $ARGUMENTS (if empty, the newest one that is not approved)
 Work from `spec.md` as the grilling left it. This is writing, not interviewing: everything you need is in
 Clarifications and Assumptions. Fill a gap you find now by the rule in "Review" below, never silently.
 
+**If the interview took place in this conversation without notes,** create the spec folder as described below and write down
+its answers first; ask none of them again.
+
 **If there was no grilling**, or it left out what you need, do not refuse. Say in a few lines what is missing, and ask
 whether to run `/ctlpnv:grill` first (Recommended) or to settle the gaps here. If here, create the spec folder if there
 is none, as `specs/<next number, three digits>-<short-name>/spec.md`, ask the questions whose answers change what gets
@@ -76,6 +79,10 @@ Keep what is there and add the missing parts of this form. Leave out sections th
 - **More than about 12 scenarios** are usually two changes. If the stories are useful apart, propose to keep the first ones
   and to give the others a spec of their own later. The developer decides.
 - **Requirements** say what, not how. Each is named in at least one scenario, in brackets at its end.
+- **Whoever is affected by the change stands in the spec.** For each feature, job or system that uses what changes: a
+  `[preserve]` scenario for what it must keep getting, or a line under Assumptions why it needs none.
+- **An area that was left out keeps its reason**, as a line under Assumptions: "Load is not considered, because only an admin
+  exports, a few times a day." `plan` and `build` see from it when the reason no longer holds.
 - Every answer in Clarifications that affects behaviour appears in a scenario, a requirement or an assumption: `build` is
   not shown the Clarifications.
 - What must be fast, large or secure gets a number.
@@ -108,13 +115,15 @@ its S2 here:
 
 - [ ] US1/AC1: `tests/test_new_thing.py::test_name_of_the_behaviour`
 - [ ] US1/AC2: `tests/test_existing_thing.py::test_what_must_stay`
+- Places: `src/orders/export.py:12` build_rows, `src/orders/cli.py:40` main
 
 ## S2 [refactor] - <what becomes simpler, with no change in behaviour>
 
 - [ ] US1/AC1: `tests/test_new_thing.py::test_name_of_the_behaviour`
 ```
 
-Each line is a scenario and its tests as `file::test name`. Put tests for `[new]` scenarios into other files than tests
+Each box is a scenario and its tests as `file::test name`. "Places" names the code that the slice changes or has to read, one name each,
+so that `build` does not search for it again. Put tests for `[new]` scenarios into other files than tests
 for `[preserve]` scenarios: a new test often cannot load before the code exists, and would stop the others.
 
 ## 2. Review

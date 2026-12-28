@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.23.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Status | **Draft 0.27.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
 | Date | 2026-12-26 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
@@ -250,9 +250,9 @@ flowchart TB
 | `setup` | Typed only | Detects the test runner and the linter. Finds the standards the project already has and does not copy them (8.13). Agrees a few principles, each with its reason, and offers to import them into `CLAUDE.md`. Writes `specs/.gitignore`. Recommends a code intelligence plugin for the project's language | `specs/config.json`, `specs/.gitignore`, `constitution.md` |
 | `design` | Typed only | For design tasks: the developer works out the reasons behind the existing design, then proposes their own (8.12) | `design.md` |
 | `diagram` | Typed only | Draws one diagram (context, container, data, flow, sequence or state) from the material it is given, and writes the rules, failures and example that belong to it. Compares it with the other diagrams. What no source says becomes an open question. Without a kind, says what exists, what is missing and what contradicts (8.19) | `docs/architecture.md`, `docs/flows/<name>.md`, `docs/decisions/` |
-| `grill` | Developer or Claude | First writes the "Current behaviour" section (8.9) and proposes `[preserve]` scenarios from the tests it found. Then interviews in rounds, settling scope first (8.11): looks up facts itself, asks the few questions that matter with a recommended answer, and lists what it decided itself (ADR-22). Before asking, checks `design.md`, past specs and local memory for an earlier answer (8.10). Suggests `design` in one line when a decision is hard to reverse. Records each answer in `spec.md`. | Start of `spec.md`, `## Clarifications` |
-| `spec` | Typed only | Writes the spec from the grilling using Spec Kit's sections, then has `spec-critic` attack it. In the small lane, also writes the single slice | `spec.md`; `tasks.md` in the small lane |
-| `plan` | Typed only | Full lane only. Cuts the spec into thin end-to-end slices, tries out the riskiest assumptions (8.15), makes the technical decisions, asks about those that are hard to undo, and lists the others for the developer, checks the plan against the constitution, then has `spec-critic` review it (8.11). Adds a before/after diagram when three or more parts interact | `plan.md`, `tasks.md` |
+| `grill` | Developer or Claude | Reads the code and interviews in rounds, settling scope first (8.11): follows eight areas and opens one again when an answer ends the reason it was closed for (ADR-27), proposes `[preserve]` scenarios from the tests it found, looks up facts itself, asks the few questions that matter with a recommended answer, and lists what it decided itself (ADR-22). Before asking, checks `design.md`, past specs and local memory for an earlier answer (8.10). Suggests `design` in one line when a decision is hard to reverse. The developer chooses between building right away, without files, and a spec. Only then are the "Current behaviour" section (8.9) and each answer written into `spec.md`. | Nothing, or the start of `spec.md` with `## Clarifications` |
+| `spec` | Typed only | Writes the spec from the grilling using Spec Kit's sections, then has `spec-critic` attack it. Names who is affected by the change and why an area was left out (ADR-28). In the small lane, also writes the single slice | `spec.md`; `tasks.md` in the small lane |
+| `plan` | Typed only | Full lane, or without a spec for a change agreed in the conversation, then without files. Compares whole approaches, follows each step to what is left when it fails (ADR-28), cuts the spec into thin end-to-end slices, tries out the riskiest assumptions (8.15), makes the technical decisions, asks about those that are hard to undo, and lists the others for the developer, checks the plan against the constitution, then has `spec-critic` review it (8.11). Adds a before/after diagram when three or more parts interact | `plan.md`, `tasks.md` |
 | `approve` | Typed only | Records the human's approval of spec and plan (see 6.2), then names the next two steps: `/clear` and `build` (8.2) | `approval.json` |
 | `build` | Typed only | Runs the red, green, refactor loop for one slice at a time, with a brief before and after. Stops and asks when a decision that matters is missing (8.11). Writes the code by a few general rules (8.17) | Tests, code, evidence |
 | `review` | Developer or Claude | With a spec: runs the full test suite again, then `spec-critic`, the built-in `/code-review --include-nits` and, for risky changes, `/security-review`, and looks itself for repeated code, needless abstractions and incompatible changes (8.17). Explains each serious finding as behaviour, and the developer decides on it. Later reviews cover only the fixes; after three, it asks whether to rethink the approach (8.15). Drafts the pull request text (8.15). Without a spec: reviews a pull request, branch, files or topic and only reports (8.18) | `summary.md`; nothing without a spec |
@@ -569,7 +569,7 @@ There is no database and no background process. State is worked out from the spe
 
 **The build starts in a cleared conversation.** After approval, the developer types `/clear` and then `build 007`. The agent then works from the approved files and not from half-remembered discussion, as Anthropic also recommends once a spec exists. It is a test of the spec as well: if the build lacks something that was only said in the conversation, the agent stops and asks (8.11), and the answer is written down. The plugin recommends `/clear` but cannot enforce it.
 
-**A build reads little and may start again between slices** ([ADR-23](#adr-23-less-reading-and-a-fresh-start-between-slices)). Everything a session has read is sent again with each request. `brief` therefore prints only what one slice needs: its scenarios and requirements, the assumptions, and every decision in `plan.md` and `tasks.md`. It leaves out the Clarifications, whose results must stand in a scenario, a requirement or an assumption, and says where they are. From the second slice of a conversation on, `build` recommends `/clear` before the next one.
+**A build reads little and may start again between slices** ([ADR-23](#adr-23-less-reading-and-a-fresh-start-between-slices)). Everything a session has read is sent again with each request. `brief` therefore prints only what one slice needs: its scenarios and requirements, the assumptions, and every decision in `plan.md`, without the rejected alternatives, and in `tasks.md` ([ADR-29](#adr-29-a-slice-gets-what-it-needs-and-knows-where-to-read)). It leaves out the Clarifications, whose results must stand in a scenario, a requirement or an assumption, and says where they are. From the second slice of a conversation on, `build` recommends `/clear` before the next one.
 
 **Which spec is active.** The one that is approved and has unfinished slices. If there are two, `red` refuses and names both. If all slices are done, `red` refuses until a slice is added, for example to fix a finding from `review`. Once a finished spec is in the target branch, it is closed for good: the next change needs a spec of its own, even a small one (ADR-2).
 
@@ -695,7 +695,7 @@ Rules:
 
 ### 8.9 Understanding the code before changing it
 
-Claude does not need a map of the repository: it reads the code itself, and Anthropic advises against describing architecture and file layout in `CLAUDE.md` for that reason. The developer does need one, limited to the area the change touches. So `grill` writes the "Current behaviour" section of `spec.md` before asking anything.
+Claude does not need a map of the repository: it reads the code itself, and Anthropic advises against describing architecture and file layout in `CLAUDE.md` for that reason. The developer does need one, limited to the area the change touches. So `grill` tells them in its first question how it works today, and writes the "Current behaviour" section of `spec.md` if there is a spec.
 
 | Content | Form |
 |---|---|
@@ -747,6 +747,7 @@ The developer decides what matters and sees everything else. A question has to e
 - **How the questions are asked.** One text for the whole session says it, not the skills ([ADR-26](#adr-26-one-place-says-how-claude-asks)): through Claude Code's question dialog (the AskUserQuestion tool), and as plain text where the tool is missing, such as in `claude -p`. The answers come back one per question, so none is mixed up or left out, and the turn goes on without a new message. Wording, options, number and rounds are up to Claude; the tool's own description already asks for questions that stand on their own, with the recommendation first.
 - **What a skill says about questions:** where one is due, what earns one, and what is special about its own. `design` recommends nothing before the developer has proposed, `explain` does not mark the right answer, and `grill`, `spec` and `plan` write a question down before they ask it.
 - **Learning.** The first question carries a short overview: today, the change, the difficult part, what is left out and what stays. It stands inside the dialog, because Claude Code often drops text written just before a tool call: in 18 saved sessions, 103 of 113 dialogs had fewer than 25 words before them. In the full lane, the agent asks the decisions that teach most about the system without a recommendation, and gives its own view in the closing summary. `explain` checks the understanding at the end.
+- **Eight areas.** `grill` keeps for each area whether it is open, clear or not relevant, and what that rests on. After every round it holds the answers against these reasons ([ADR-27](#adr-27-the-interview-follows-eight-areas-and-needs-no-file)).
 - **What is enforced.** Nothing here: stopping to ask is an instruction (ADR-20).
 
 ### 8.12 Design tasks
@@ -912,12 +913,13 @@ What the spec and the plan decided comes first, then the project's own rules and
 
 ### 8.18 Reviews without a spec, and security
 
-**Two kinds of review.** `review` compares a change with its approved spec and repeats the proofs. For a pull request, a branch, files or a topic without a spec there is nothing to compare with, so a general review explains the code, looks for problems and lists what it did not check. Its steps are in `references/general-review.md`.
+**Two kinds of review.** `review` compares a change with its approved spec and repeats the proofs. For a pull request, a branch, files or a topic without a spec there is nothing to compare with, so a general review explains the code, looks for problems and lists what it did not check. Its steps are in `references/general-review.md`. Both kinds trace the impact, go through the eight areas and recommend whether to merge ([ADR-30](#adr-30-a-review-starts-with-what-the-change-does-to-the-system)).
 
 | | With a spec | Without a spec |
 |---|---|---|
 | Says | What is proven, and what was found | What the code does, and what was found. Never "proven" |
-| Repeats the gate's checks, starts `spec-critic` | Yes | No |
+| Repeats the gate's checks | Yes | No |
+| `spec-critic` compares with | The spec and the plan | A review brief, put together from sources other than the diff |
 | Bugs, security, the agent's own reading | Yes | Yes |
 | Writes | `tasks.md`, `summary.md` | Nothing |
 | Serious findings | One question each | Listed |
@@ -1217,6 +1219,55 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 
 ---
 
+### ADR-27: The interview follows eight areas and needs no file
+
+- **Context:** `grill` said what earns a question, but not whether everything had been looked at: Claude asks only about gaps it notices. An answer can also make something matter that was rightly left out before. And every change, however small, had to start a `spec.md`.
+- **Decision:** `grill` examines each change in eight areas and keeps for each a state (open, clear, not relevant) and what the state rests on. After every round it reads what an answer newly names, holds the answers against these reasons, and opens an area again when its reason has ended. Before the end it asks once what the repository cannot show, and imagines an incident after a month. All of this happens in the conversation. The developer chooses between building right away, without files, and a spec. Files are notes for long work and the basis of the gate, not a condition for thinking. The areas are a shortened form of the categories in Spec Kit's `clarify`.
+- **Alternatives:**
+  - *A fixed checklist, gone through once.* Misses what a later answer changes.
+  - *The table of areas in `spec.md`.* Ties the interview to a file that a small change does not need.
+  - *Claude Code's task list.* Shows progress, but has no place for the reason behind a state.
+  - *A list for each kind of feature.* More to maintain, and a feature that fits no kind gets none.
+- **Consequences:** A change built right away has no approval and no proof by the gate, and `missing_spec: block` still refuses it in CI. Noticing that a reason has ended is an instruction. Without notes, the states are lost if the conversation is compacted or cleared. Tried on 2026-12-28 with Sonnet in scripted sessions, a few runs each, so a hint and no measurement:
+  - The second answer said that the nightly report would use the export too. Claude named the areas this opened again and asked how many shops there are in 3 of 3 sessions; the version before asked for the number in 1 of 3. Both versions noticed the other effects on the report. No session of the new version wrote a file before the developer had decided.
+  - A small bug fix, to be built right away: 2 of 2 sessions finished it after one round, with a test that failed first and without a spec.
+
+### ADR-28: `plan` lets each step fail, and `spec` keeps the reasons
+
+- **Context:** In spec 001, two reviews in a row found a gate that stayed blocked after something had stopped halfway. Its plan had 28 decisions with reasons, but no place that asked what is left when a step stops. Approaches were compared only decision by decision. `plan` also refused to work without a spec.
+- **Decision:** `plan` compares whole approaches where there are several, says where it departs from the existing design, follows each lasting step to what is left when it stops, and opens an area of the interview again when the solution touches it. The result stands in `plan.md` under "Flow and failures", which `brief` passes on to `build`. Without a spec, `plan` does the same in the conversation and writes no file. `spec` names who is affected by the change, with a `[preserve]` scenario or a reason, and why an area was left out. `spec-critic` checks both.
+- **Alternatives:**
+  - *A reference file about data systems (caches, queues, replication).* Postponed: in the trial, Claude knew the dangers without it.
+  - *A list of failures to tick off.* Finds what is on the list, and not what this flow leaves behind.
+- **Use in `build`:** Each step a slice builds has to leave behind what the table says. A reason in the spec that the code disproves is a missing decision. After a slice, `build` says whether the result is safe to use yet. These instructions have not been tried in a session.
+- **Consequences:** Tried on 2026-12-28 with Sonnet in scripted sessions, a few runs each, so a hint and no measurement:
+  - A payment import that can stop between saving, mailing and moving a file, three sessions per version. **Both versions handled the half-finished states**, so the new steps found nothing the old ones had missed. The difference is what the developer sees: all three new plans list each step with what is left, against none before, where it was spread over the table of decisions. The plans did not get noticeably longer (1,094 to 1,345 words, before 1,045 to 1,281).
+  - A change that affects the nightly report, two sessions per version: both versions protected the report with a scenario. Only the new one recorded why areas were left out.
+  - Planning without a spec: 2 of 2 sessions wrote no file and named what a stopped run leaves behind.
+
+### ADR-29: A slice gets what it needs and knows where to read
+
+- **Context:** In the nine largest saved builds of one developer, all from before `brief`, about 63% of what tools returned was code that was read and 23% files of the spec folder (by characters). `brief` ended the second part only in theory: what the developer had answered during `plan` stood only in the Clarifications, which `brief` leaves out. In trials the build therefore opened all three files after the brief, or searched them for ten words at once.
+- **Decision:** `brief` prints every decision, without the rejected alternatives. Each decision names the slices it matters to, or "all". Each slice in `tasks.md` lists under "Places" the code it changes or reads. `plan` puts whatever an answer settles for the code into a requirement, an assumption or a decision, and asks of each slice whether its brief is enough. `spec-critic` looks for lost answers and for slices that a decision should name. Tables in the earlier form are printed as before.
+- **Alternatives:**
+  - *Print the Clarifications too.* In spec 001 they are 38,000 characters, four fifths of the file.
+  - *Print only the decisions that name the slice.* Built and switched off again on the same day: a wrongly assigned decision would be missed without a word, and nobody has compared what is built with and without it. With it, the brief was 11 to 30% smaller in four plans, which is a few hundred tokens for each slice. To be decided by building all slices of the same plan both ways and checking them with tests the build does not see.
+  - *A shorter plan.* The developer reads it to understand the design.
+- **Consequences:** That the code gets no worse by reading less has not been shown. Tried on 2026-12-28 with Sonnet on a small project, so a hint and no measurement:
+  - What the build read of the spec folder before its first test, beyond the brief: 14,000 characters in one of two sessions before answers were carried over, and none and 2,400 in the two after that.
+  - One slice of one spec starts at about 33,000 tokens before anything is read, so on a small project these savings are a small part of the whole. The effect of "Places" on a large project has not been measured.
+
+### ADR-30: A review starts with what the change does to the system
+
+- **Context:** Code written by an agent usually runs. What the developer needs to know is which flow it changes, who else is affected, and whether it fits the design. `review` searched for bugs and compared with the spec, but a spec cannot name what it forgot, and a review without a spec did not look at the design at all.
+- **Decision:** `references/impact.md` serves both kinds: trace the impact from the code before reading what was predicted, go through the eight areas of `grill`, compare with the design by sources, look at the evidence, and recommend to merge, fix first or ask first. The developer decides. Without a spec, the main agent writes a review brief from the description, the issue, the commits, the documents and the conversation, never from the diff, and `spec-critic` reviews against it without knowing the main agent's findings. What stays open becomes a question to the author, with the answer that would settle it.
+- **Alternatives:**
+  - *Review only against the spec.* Repeats its blind spots.
+  - *Take the requirements from the code.* The code always meets them.
+  - *One agent for each area.* Eight agents read the same code eight times.
+  - *A new agent.* `spec-critic` already reads with fresh eyes and only reports.
+- **Consequences:** A brief is an assumption and says so. A review of a pull request costs one more agent, except for changes of text or names. Who is affected outside the repository stays unknown. None of this has been tried in a session yet; the best test is an old pull request that a senior has commented on.
+
 ## 10. Quality Requirements
 
 ### 10.1 Quality Requirements Overview
@@ -1250,8 +1301,8 @@ Targets are proposals. Adjust them after the pilot.
 | QS-11 | A team wants to exempt generated code | One line in `specs/config.json`, no plugin change |
 | QS-12 | A developer who knows Spec Kit opens a spec folder | Finds spec, plan and tasks without explanation |
 | QS-13 | A spec cites `path:line` that does not exist | Approval is refused and the message names the citation, in 100% of cases |
-| QS-14 | Evaluation: a request whose obvious reading rests on a wrong assumption | With the plugin, the spec raises that assumption as a clarification marker in at least 8 of 10 runs, and more often than without the plugin. First measurement with the smallest model (Haiku) on a demo project: 8 of 10 with the plugin. The other two asked the developer as well, but before the spec existed. Without the plugin, all 10 runs chose a solution and built the export, and mentioned the missing data afterwards |
-| QS-15 | A developer opens a spec to answer the first grilling question | "Current behaviour" fits on one screen (at most 15 lines, 5 in the small lane), and every statement carries a citation or a clarification marker |
+| QS-14 | Evaluation: a request whose obvious reading rests on a wrong assumption | With the plugin, Claude asks about that assumption before it builds in at least 8 of 10 runs, and more often than without the plugin. First measurement, when the question still had to stand in the spec, with the smallest model (Haiku) on a demo project: 8 of 10 with the plugin. The other two asked the developer as well, but before the spec existed. Without the plugin, all 10 runs chose a solution and built the export, and mentioned the missing data afterwards |
+| QS-15 | A developer opens a spec after the interview | "Current behaviour" fits on one screen (at most 15 lines, 5 in the small lane), and every statement carries a citation or a clarification marker |
 | QS-16 | During grilling, a question comes up that an earlier spec already answered | `grill` shows the earlier answer with its source and asks whether it still holds, instead of asking from scratch (spot check during the pilot) |
 | QS-17 | In `design`, the reason for an existing decision is not written down anywhere | `design.md` says "not known" and contains a question for the senior; it states no invented reason (evaluation: at least 9 of 10 runs) |
 | QS-18 | `plan.md` is edited after approval | `red`, `green` and `done` refuse until it is approved again, and the message names the changed file |

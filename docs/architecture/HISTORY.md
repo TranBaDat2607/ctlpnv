@@ -45,3 +45,11 @@ The drafts of [SAD.md](SAD.md), newest last. Section numbers refer to the curren
 **Changes in 0.22.** New command `diagram`: draws one of six kinds of diagrams and writes the document around it, also before any code exists. `grill`, `plan` and `review` use these shared documents ([section 8.19](SAD.md#819-shared-documents-of-a-project), [ADR-25](SAD.md#adr-25-shared-documents-one-diagram-at-a-time)).
 
 **Changes in 0.23.** One text in the system prompt says how Claude asks, in every project and outside the skills too, and a setting switches it off. The skills only say where a question is due. The limit on the number of questions is gone ([section 8.11](SAD.md#811-who-decides-what), [ADR-26](SAD.md#adr-26-one-place-says-how-claude-asks)).
+
+**Changes in 0.24.** `grill` follows eight areas and opens one again when an answer ends the reason it was closed for. The interview needs no file: the developer chooses between building right away and a spec ([section 8.11](SAD.md#811-who-decides-what), [ADR-27](SAD.md#adr-27-the-interview-follows-eight-areas-and-needs-no-file)).
+
+**Changes in 0.25.** `plan` compares approaches, follows each step to what is left when it stops, and works without a spec. `spec` names who is affected and why an area was left out ([ADR-28](SAD.md#adr-28-plan-lets-each-step-fail-and-spec-keeps-the-reasons)).
+
+**Changes in 0.26.** `brief` leaves out rejected alternatives, each slice names the code to read, and `plan` carries answers over to where `build` sees them ([ADR-29](SAD.md#adr-29-a-slice-gets-what-it-needs-and-knows-where-to-read)).
+
+**Changes in 0.27.** `review` starts with who is affected, the design and a recommendation, and without a spec it reviews against a brief ([section 8.18](SAD.md#818-reviews-without-a-spec-and-security), [ADR-30](SAD.md#adr-30-a-review-starts-with-what-the-change-does-to-the-system)).

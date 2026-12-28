@@ -34,6 +34,9 @@ when you record them. Exceptions: texts the product shows, and a project rule th
 Nothing blocks the build, so the warning is your job. This also holds if the repository is not set up. If a spec is
 approved, skip this section.
 
+**A plan made in this conversation counts as agreed** if the developer chose to build it: follow its slices, decisions and failures,
+do not recommend a spec again, and go on with step 4 as for "Build now".
+
 1. Collect what is known: the request, this conversation, and `spec.md` with its Clarifications if there is one.
 2. Tell the developer what is missing: the steps that were left out, every open question, and each
    decision you would have to guess. Name them as behaviour, such as "nobody has said what happens to an empty order".
@@ -78,6 +81,9 @@ contradicts one of the first two rules, ask before you follow it.
   the answer into `tasks.md` under the slice: `- Decision: <what and why> (confirmed by the developer)`. If it changes
   what the spec or plan says, change that file too; the developer then approves again. Take every other decision yourself
   and go on: `- Decision: <what and why> (decided while building)`. Name it after the slice.
+- **A reason can turn out wrong.** The assumptions say why something was not considered, such as "load: only an admin exports", and
+  the `[preserve]` scenarios say who is affected. If the code shows that such a reason does not hold, or that somebody else
+  uses what you change, that is a missing decision: ask if it matters, otherwise record it as above. Never pass over it.
 - **When a `GATE` command refuses, do what its message says.** Never write `approval.json` or `evidence.jsonl` yourself:
   they are the gate's record.
 - **No hook watches your edits, so keep the order yourself:** production code only after `red` has succeeded for the slice.
@@ -87,16 +93,18 @@ contradicts one of the first two rules, ask before you follow it.
 ## Before a slice
 
 `GATE brief S1` prints what this slice needs from the spec folder: its scenarios and requirements, the assumptions, and
-all decisions of the plan and of other slices, word for word. **Do not open `spec.md`, `plan.md` or `tasks.md` besides
-it**; that would only repeat them. At the end it lists what it left out, such as the Clarifications, with line numbers. Read
-one of those parts only if the brief leaves something open, and before you ask the developer.
+all decisions of the plan, with the slices they matter to, and what was decided in other slices. **Do not open `spec.md`, `plan.md` or `tasks.md` besides
+it**; that would only repeat them. At the end it lists what it left out, such as the Clarifications, with line numbers. If
+the brief leaves something open, search the files for it with `grep` before you ask the developer, and read only the part you need.
 
 **Read only what the slice needs.** Whatever you read is sent again with every later step.
 
-- Search for the functions the slice touches and read those parts, with what calls them. Read a whole file only if it is
-  short or the slice changes most of it.
+- Start at the "Places" of the brief and read those parts, with what calls them. Lines may have moved; the names still hold. Search
+  only for what they leave open, and search for names before you read.
+- Read a part of a file, not the whole, unless it is short or the slice changes most of it. This also holds for `cat`,
+  `git show` and `git diff` in the shell.
 - Do not read again what already stands in this conversation and has not changed.
-- Send long output to a file and read the lines that matter.
+- Send long output, such as a full test run, to a file and read the lines that matter.
 - This saves reading, not care: read whatever a change could break.
 
 Give the developer a short brief: the behaviour to be added, where it fits into the flow, and how the test will prove it.
@@ -109,6 +117,9 @@ For the first slice, go on directly.
      disagree with the code.
    - Test what can be observed from outside. Replace only what lies outside the system, such as a network service.
    - A test must survive a change of structure that keeps the behaviour.
+   - If this slice builds a step of "Flow and failures" and no scenario covers stopping there, add a test for it to the file of
+     the `[new]` tests, where a test can show it, and see it fail before the code exists: the gate proves only the tests that
+     `tasks.md` names. Where no test can show it, say so after the slice.
 2. **Show that protecting tests can fail**, for every scenario the gate names. These are `[preserve]` scenarios, and
    new ones whose behaviour an earlier slice already brought:
 
@@ -121,6 +132,9 @@ For the first slice, go on directly.
 3. **Red.** `GATE red S1`. The new tests must fail because the behaviour is missing. If it reports "could not run", make
    sure that the missing code is the only reason.
 4. **Code.** The simplest code that passes, by "How to write the code". Run the tests as often as you like.
+   For each step in "Flow and failures" that this slice builds, the code must leave behind what the table says when it stops there,
+   and running it again must be as safe as it says. If the table is
+   wrong, that is a missing decision.
 5. **Green.** `GATE green S1`. If a test turns out to be wrong, say so and explain why before changing it; then run
    `red` again.
 6. **Tidy up** the code of this slice: names, duplication, anything the slice does not need. The behaviour stays and the
@@ -150,7 +164,9 @@ functions, libraries or test names. Cover only what this slice changed:
 
 - what the system can do now, and how the flow changed
 - why it was built this way
-- what could break, and whether a test would notice
+- what could break, and whether a test would notice, stopping halfway included
+- **whether it can be used as it is now**: "safe to use", or what must not be done before which later slice, such as "not with real
+  bank files before S3: lines that do not match are skipped without a word". Always say it, also when it is safe
 - decisions that were added, and what was broken on purpose to check the tests
 
 End with one line for whoever wants to check: the places that changed, as `path:line`.

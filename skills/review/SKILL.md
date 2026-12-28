@@ -1,6 +1,6 @@
 ---
 name: review
-description: Reviews a finished ctlpnv change against its approved spec, repeats all checks, and searches for bugs and security problems. Also reviews a pull request, branch, files or topic that has no spec. Use when all slices of a spec are built, or when the developer asks ctlpnv for a review.
+description: Reviews a finished ctlpnv change against its approved spec, with who is affected, design, checks, bugs, security and whether to merge. Also reviews a pull request, branch, files or topic that has no spec. Use when all slices of a spec are built, or when the developer asks ctlpnv for a review.
 argument-hint: "[007 | pr 123 | path | what to review]"
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
@@ -14,6 +14,8 @@ allowed-tools:
   - 'Bash(git show *)'
   - 'Bash(gh pr view *)'
   - 'Bash(gh pr diff *)'
+  - 'Bash(gh pr checks *)'
+  - 'Bash(gh issue view *)'
   - 'Read(/${CLAUDE_PLUGIN_ROOT}/references/**)'
 ---
 
@@ -37,6 +39,10 @@ after it: only this form is already permitted.
 
 If no spec has the bare number, say so and ask whether a pull request is meant. A status that names an older spec, or says
 that this repository is not set up, does not stand in the way of a general review.
+
+**Both kinds** say what the change does to the system, and whether to merge it. Read
+`${CLAUDE_PLUGIN_ROOT}/references/impact.md` now. It says how to trace the impact, go through the eight areas, compare with the
+design, and recommend.
 
 **General review:** read `${CLAUDE_PLUGIN_ROOT}/references/general-review.md` now and follow it instead of steps 1 to 5. It
 uses only the security check and the rules for findings from step 3. If you cannot read it, say so and stop.
@@ -79,7 +85,12 @@ only if `spec.md` changed. A finding about older code counts only if it is serio
 
 The reviewers get the files and not your opinion of them.
 
-1. **Against the spec.** Run `git diff <target>...HEAD --output=specs/review.diff`. Start the `ctlpnv:spec-critic`
+**Trace the impact yourself first,** by sections 1 to 4 of `impact.md`, starting from the diff and not from the spec. Then compare it
+with the spec and "Flow and failures" of the plan. Whoever is affected and stands in neither is the most valuable finding: a
+spec cannot name what it forgot. Also report a reason under Assumptions that the code disproves. In a later review, do this only
+for what the fixes touch.
+
+1. **Against the spec and the areas.** Run `git diff <target>...HEAD --output=specs/review.diff`. Start the `ctlpnv:spec-critic`
    agent with the stage "diff", this path, and the paths of the spec folder and the constitution. Wait for its report.
 2. **For bugs.** Use the skill `code-review` with the arguments `--include-nits <target>...HEAD`. If it is not available,
    say so in the summary; do not replace it with your own impression.
@@ -108,6 +119,8 @@ each review finds the next place. Drop what you cannot support, and say how many
 `## Accepted findings` in `tasks.md` as well, unless it turned out to be worse than it was when it was accepted.
 
 ## 4. Let the developer decide
+
+Begin with the top of the report from section 6 of `impact.md`. The recommendation is yours, the decision theirs.
 
 A finding is **serious** if a user, an operator or data would be harmed, if something agreed is missing, or if a rule of
 the project is broken. Everything else is minor, inexact wording in `plan.md` or `tasks.md` included. Number them through,
@@ -154,6 +167,10 @@ When nothing is left to fix, write `summary.md` in the spec folder, one page at 
 | Scenario, in plain words | Result |
 |---|---|
 | <what the user can now do, or what stayed as it was> | <passed, and that the test failed on the old code or with the behaviour broken on purpose> |
+
+## Who is affected
+
+- <part, what changes for it, and whether a test covers it; what could not be checked>
 
 ## Decisions
 
