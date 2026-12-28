@@ -1238,6 +1238,7 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 - **Alternatives:**
   - *A reference file about data systems (caches, queues, replication).* Postponed: in the trial, Claude knew the dangers without it.
   - *A list of failures to tick off.* Finds what is on the list, and not what this flow leaves behind.
+- **Use in `build`:** Each step a slice builds has to leave behind what the table says. A reason in the spec that the code disproves is a missing decision. After a slice, `build` says whether the result is safe to use yet. These instructions have not been tried in a session.
 - **Consequences:** Tried on 2026-12-28 with Sonnet in scripted sessions, a few runs each, so a hint and no measurement:
   - A payment import that can stop between saving, mailing and moving a file, three sessions per version. **Both versions handled the half-finished states**, so the new steps found nothing the old ones had missed. The difference is what the developer sees: all three new plans list each step with what is left, against none before, where it was spread over the table of decisions. The plans did not get noticeably longer (1,094 to 1,345 words, before 1,045 to 1,281).
   - A change that affects the nightly report, two sessions per version: both versions protected the report with a scenario. Only the new one recorded why areas were left out.

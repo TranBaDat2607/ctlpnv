@@ -14,6 +14,8 @@ Versions follow [semantic versioning](https://semver.org). A change that makes a
 - `spec` names who is affected by a change, and why something was not considered.
 - **`build` reads less.** The plan tells it which code each slice needs, and rejected alternatives are left out. What
   you answer during `plan` is now written where `build` sees it. Plans written before work as they did.
+- `build` checks each step against what the plan says is left when it stops, speaks up when a reason in the spec turns out
+  wrong, and says after every slice whether the result is safe to use yet. It also builds a plan made in the conversation.
 
 ## 0.8.0 - 2026-12-26
 

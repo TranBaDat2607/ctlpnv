@@ -33,5 +33,13 @@ def test_what_a_slice_needs_reaches_the_build():
     assert "Start at the \"Places\" of the brief" in build and "Slice not named" in CRITIC
 
 
+def test_build_uses_what_spec_and_plan_hand_over():
+    build = TEXT["build"]
+    assert 'For each step in "Flow and failures" that this slice builds' in build
+    assert "A reason can turn out wrong" in build and "Never pass over it" in build
+    assert "whether it can be used as it is now" in build
+    assert "A plan made in this conversation counts as agreed" in build
+
+
 def test_plan_works_without_files():
     assert "write no files" in TEXT["plan"] and "no approval and no proof by the gate" in TEXT["plan"]
