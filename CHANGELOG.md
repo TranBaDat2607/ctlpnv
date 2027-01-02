@@ -3,6 +3,13 @@
 Versions follow [semantic versioning](https://semver.org). A change that makes a gate stricter is a major version, from
 1.0.0 on.
 
+## Unreleased
+
+- **Ask for a diagram in your own words and Claude draws it with ctlpnv**, in the terminal and in every project, instead of ASCII
+  art, a web page or another tool. Name a tool, a format or a file and Claude does that instead. To switch it off, set "Draw
+  diagrams with ctlpnv" to off in `/config`. It is an instruction, so Claude can still miss it.
+- Claude can now start `diagram` by itself. It then only draws; the typed command `/ctlpnv:diagram` still writes the document.
+
 ## 0.9.0 - 2026-12-28
 
 - **`grill` looks at every change in eight areas**, from scope to load, and goes back to one when an answer of yours changes it.

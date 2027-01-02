@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.27.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
-| Date | 2026-12-26 |
+| Status | **Draft 0.28.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Date | 2027-01-02 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
 | Plugin name | `ctlpnv`. Commands appear here without the prefix, so `grill` means `/ctlpnv:grill`. |
@@ -26,7 +26,7 @@ The plugin makes Claude Code follow one disciplined path from idea to pull reque
 | FR-4 | **Traceability.** Every requirement links to an acceptance scenario, every scenario to at least one test, and every change to production code links to an approved spec. | Follows from FR-2 and FR-3 |
 | FR-5 | **Explain.** The agent briefs the developer on each step, and quizzes them on the finished change before the pull request. Both are about flow, logic and design, not about code. | Goal: developers really understand what the AI is doing |
 | FR-6 | **Independent check.** CI repeats the important checks without trusting anything the developer's machine recorded. | Needed in a large company |
-| FR-7 | **Opt-in per repository.** In a repository that has not been set up, the plugin changes nothing but the way Claude asks, which a setting switches off (ADR-26). | Needed for company-wide rollout |
+| FR-7 | **Opt-in per repository.** In a repository that has not been set up, the plugin changes nothing but the way Claude asks and draws diagrams. A setting switches off each of the two (ADR-26, ADR-31). | Needed for company-wide rollout |
 | FR-8 | **Design tasks.** On request, the developer works out why the existing system is built the way it is, and proposes their own design before seeing the agent's. | Goal: understand why experienced engineers design as they do, after `rederive` |
 | FR-9 | **General purpose.** Nothing in the skills or the gate script depends on one language, test tool, CI system, Git server or industry standard. | Goal: usable in every project |
 
@@ -233,6 +233,7 @@ flowchart TB
 | Hooks | Connect Claude Code events to the gate script | `hooks/hooks.json` |
 | Gate script | Decide, run tests, record evidence, verify | `scripts/gate.py` for commands, hooks and specs; `scripts/proof.py` for running tests and replacing code |
 | Asking | Tells Claude in the system prompt of every session, in every project, to ask through the question dialog and not to settle silently what matters. The setting `ask_in_dialog` switches it off (8.11, ADR-26) | `hooks/asking.ts`; the setting in `.claude-plugin/plugin.json` |
+| Drawing | Tells Claude in the system prompt of every session, in every project, to draw with the skill `diagram` unless the developer names a tool, a format or a file. The setting `draw_with_ctlpnv` switches it off (ADR-31) | `hooks/drawing.ts`; the setting in `.claude-plugin/plugin.json` |
 | Update command | `/ctlpnv-update`: refreshes the marketplace, updates the plugin with Claude Code's own commands and shows the changelog. Runs in code, without the model, and touches neither the gate nor the project | `hooks/update.ts` |
 | Diagrams | Draws the Mermaid diagrams in Claude's replies, C4 included, and shows one in a panel after a click or `/show-diagram`. Runs in code, without the model, and touches neither the gate nor the project | `hooks/diagram.tsx`; layout of C4 in `hooks/c4.ts`; other diagrams by a copy of grok-mermaid in `hooks/vendor/` |
 | Project configuration | Test command, linter command, file patterns, dependency files, pace | `specs/config.json` in the project |
@@ -249,7 +250,7 @@ flowchart TB
 |---|---|---|---|
 | `setup` | Typed only | Detects the test runner and the linter. Finds the standards the project already has and does not copy them (8.13). Agrees a few principles, each with its reason, and offers to import them into `CLAUDE.md`. Writes `specs/.gitignore`. Recommends a code intelligence plugin for the project's language | `specs/config.json`, `specs/.gitignore`, `constitution.md` |
 | `design` | Typed only | For design tasks: the developer works out the reasons behind the existing design, then proposes their own (8.12) | `design.md` |
-| `diagram` | Typed only | Draws one diagram (context, container, data, flow, sequence or state) from the material it is given, and writes the rules, failures and example that belong to it. Compares it with the other diagrams. What no source says becomes an open question. Without a kind, says what exists, what is missing and what contradicts (8.19) | `docs/architecture.md`, `docs/flows/<name>.md`, `docs/decisions/` |
+| `diagram` | Developer or Claude | Asked for a drawing in the developer's own words: draws it in the reply, without files (ADR-31). Typed, or asked for a document: draws one diagram (context, container, data, flow, sequence or state) from the material it is given, and writes the rules, failures and example that belong to it. Compares it with the other diagrams. What no source says becomes an open question. Without a kind, says what exists, what is missing and what contradicts (8.19) | Nothing, or `docs/architecture.md`, `docs/flows/<name>.md`, `docs/decisions/` |
 | `grill` | Developer or Claude | Reads the code and interviews in rounds, settling scope first (8.11): follows eight areas and opens one again when an answer ends the reason it was closed for (ADR-27), proposes `[preserve]` scenarios from the tests it found, looks up facts itself, asks the few questions that matter with a recommended answer, and lists what it decided itself (ADR-22). Before asking, checks `design.md`, past specs and local memory for an earlier answer (8.10). Suggests `design` in one line when a decision is hard to reverse. The developer chooses between building right away, without files, and a spec. Only then are the "Current behaviour" section (8.9) and each answer written into `spec.md`. | Nothing, or the start of `spec.md` with `## Clarifications` |
 | `spec` | Typed only | Writes the spec from the grilling using Spec Kit's sections, then has `spec-critic` attack it. Names who is affected by the change and why an area was left out (ADR-28). In the small lane, also writes the single slice | `spec.md`; `tasks.md` in the small lane |
 | `plan` | Typed only | Full lane, or without a spec for a change agreed in the conversation, then without files. Compares whole approaches, follows each step to what is left when it fails (ADR-28), cuts the spec into thin end-to-end slices, tries out the riskiest assumptions (8.15), makes the technical decisions, asks about those that are hard to undo, and lists the others for the developer, checks the plan against the constitution, then has `spec-critic` review it (8.11). Adds a before/after diagram when three or more parts interact | `plan.md`, `tasks.md` |
@@ -1191,6 +1192,8 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 
 ### ADR-25: Shared documents, one diagram at a time
 
+*Since ADR-31 Claude can start it too, and then only draws.*
+
 - **Context:** The developer wants documents that everyone on a project shares and that Claude can write code from, also when there is no code yet. ADR-2, ADR-11 and ADR-12 leave a project without any description of the whole. Their reason, that Claude reads the code itself, does not cover what is only planned, or which part may not do something.
 - **Decision:** One typed command, `diagram`, that draws one of six kinds and writes the rules, failures and example beside it (8.19). `grill` and `plan` read the result, `review` compares with it.
 - **What is known about the detail:** In a preprint with 90 runs on one system, the strongest model, Sonnet 4.6, reached 8.33 to 8.50 of 10 points whether the architecture came as prose, diagrams or typed interfaces, and 5.08 in three more runs without any. Weaker models gained from OpenAPI or typed interfaces. A study of 266 repositories found that three quarters of the specs with implementation detail name classes, functions or library versions, which change under refactoring. No study we found tests class diagrams, so leaving them out is an inference.
@@ -1268,6 +1271,20 @@ All decisions have status **proposed**. After agreement, move each to its own fi
   - *A new agent.* `spec-critic` already reads with fresh eyes and only reports.
 - **Consequences:** A brief is an assumption and says so. A review of a pull request costs one more agent, except for changes of text or names. Who is affected outside the repository stays unknown. None of this has been tried in a session yet; the best test is an old pull request that a senior has commented on.
 
+### ADR-31: A request for a drawing goes to `diagram`
+
+- **Context:** Asked in their own words to draw a flow, the developer got whatever Claude chose. `diagram` was typed only, and nothing named the plugin's own drawing, while other tools and instructions ask Claude to draw with them.
+- **Decision:** A second text in the system prompt (`hooks/drawing.ts`), beside the one of ADR-26, sends such a request to `diagram`, in every project. What the developer names, a tool, a format or a file, comes first. The setting `draw_with_ctlpnv` switches it off. Claude may start `diagram`, and then it only draws in the reply; files are written when the command is typed or a document is asked for.
+- **Alternatives:**
+  - *Only let Claude start the skill.* Its description competes with every other tool that draws, and does not say which one wins.
+  - *Only ask for Mermaid in the system prompt.* The result is drawn, but without the rules that keep it complete and drawable.
+  - *Always write the document.* Nobody expects new files from "draw me the login flow".
+- **Consequences:** The plugin changes a second thing in every project (FR-7), and the description of `diagram` is now in every session. Both texts share one hook, because a plugin may listen to `prompt.compose` only once. Charts of numbers stay outside, because the plugin cannot draw them. Tried on 2027-01-02 in scripted sessions on one tiny project, so a hint and no measurement, mostly with Haiku:
+  - Claude started `diagram` and wrote no file in 17 of 17 sessions, one of them with Opus. Without the change it never used the skill.
+  - With an added instruction to write an HTML page for anything visual, it still drew with the plugin in 6 of 6 sessions, and wrote the page in 3 of 3 without the change.
+  - It wrote the SVG or HTML file when one was named, and did not start the skill for a bar chart.
+  - Labels with code such as `fails[name] += 1` lost their end in the drawing in 3 of 3 sessions before. With a rule for labels in the skill, it still happened in 1 of 6.
+
 ## 10. Quality Requirements
 
 ### 10.1 Quality Requirements Overview
@@ -1275,7 +1292,7 @@ All decisions have status **proposed**. After agreement, move each to its own fi
 | Category | Requirement | Scenarios |
 |---|---|---|
 | Understandability | Developers can explain changes; the plugin is readable; nothing is asked twice; unknown reasons are named as unknown; questions fit the change | QS-1, QS-2, QS-15, QS-16, QS-17, QS-20, QS-21, QS-23 |
-| Functional suitability | Code matches the approved scenarios; wrong assumptions surface; the files are enough to build from | QS-3, QS-4, QS-14, QS-22, QS-26, QS-29 |
+| Functional suitability | Code matches the approved scenarios; wrong assumptions surface; the files are enough to build from | QS-3, QS-4, QS-14, QS-22, QS-26, QS-29, QS-30 |
 | Reliability of evidence | Red and approval cannot be skipped by accident; sources exist | QS-5, QS-6, QS-7, QS-13, QS-18, QS-25, QS-28 |
 | Performance | Gates are not noticeable while working | QS-8 |
 | Proportionality | Small changes stay cheap; every kind of change fits the path | QS-9, QS-24 |
@@ -1317,6 +1334,7 @@ Targets are proposals. Adjust them after the pilot.
 | QS-27 | The same plugin version is used on two demo projects in different languages | Both go through the whole path, including CI, with differences only in `specs/config.json` and the pipeline file. (The gate script alone already does, in Python and JavaScript.) |
 | QS-28 | A test for a `preserve` scenario contains no real check | `can-fail` refuses it, and the code is byte for byte the same as before, also after an interruption |
 | QS-29 | The notes given to `diagram` contradict themselves or leave out who may do something | Both places stand under "Open questions", and the drawing shows neither as settled (evaluation: at least 9 of 10 runs) |
+| QS-30 | The developer asks in their own words for a drawing of a flow, and names no tool, format or file | Claude starts `diagram` and draws in its reply, without writing a file (evaluation: at least 9 of 10 runs) |
 
 ---
 

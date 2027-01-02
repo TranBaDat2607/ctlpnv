@@ -1,8 +1,7 @@
 ---
 name: diagram
-description: Draws one diagram of a system and writes the document around it, detailed enough for a team to share and for code to be written from. Kinds are context, container, data, flow, sequence and state. Also works before any code exists.
+description: Draws how a system works. Use when asked for a drawing or diagram.
 argument-hint: "[context, container, data, flow, sequence or state] [what it is about, with files or notes]"
-disable-model-invocation: true
 allowed-tools:
   - 'Read(/${CLAUDE_PLUGIN_ROOT}/references/**)'
   - 'Bash(git log *)'
@@ -11,6 +10,16 @@ allowed-tools:
 # Draw one diagram, and write down what it means
 
 The request: $ARGUMENTS
+
+**First decide whether files are wanted.**
+
+- **Only a drawing:** the developer asked for one in their own words, and not for a document. Write no file. Follow sections
+  1, 2 and 4, and take the kind from the table, or `classDiagram` if they ask for classes. Write labels in plain words, not
+  as code, and put every label into double quotes, such as `a["Count the failure"]`: without them, a bracket cuts it off.
+  Reply with the diagram as a `mermaid` block, then in a few sentences what it does not show: what happens on a failure, and
+  what no source says. End with one line that `/ctlpnv:diagram <kind> <subject>` also writes the document. The rest of this
+  skill does not apply.
+- **The document too:** the developer typed `/ctlpnv:diagram`, or asked for a document. Follow all sections.
 
 It names a kind of diagram, followed by material: a description, files, notes. The result has two readers. A person finds
 a mistake in the drawing. Whoever writes the code, often Claude, works from the words beside it: the rules, the failures
