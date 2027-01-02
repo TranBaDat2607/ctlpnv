@@ -1,6 +1,6 @@
 ---
 name: status
-description: Shows where a ctlpnv change stands - what was agreed, what is done, what is open and what comes next. Use when the developer returns to a change, takes over a branch, or asks what is going on or what to do next in a repository that has specs/config.json.
+description: Shows where a ctlpnv change stands and what comes next. Use when the developer returns to a change, takes over a branch, or asks what to do next in a repository that has specs/config.json.
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
   - 'Bash(${CLAUDE_PLUGIN_ROOT}/scripts/gate.py status)'
