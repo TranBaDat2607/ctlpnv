@@ -1,7 +1,8 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-import { register as asking } from './asking'
+import { ASKING } from './asking'
 import { register as diagram, SHOW } from './diagram'
+import { DRAWING } from './drawing'
 import { register as update, UPDATE } from './update'
 
 async function addCommands($: EngineInterface) {
@@ -27,7 +28,16 @@ export const register: Register = (on, options) => {
     return started
   }).catch(($, e, next) => next(e))
 
-  asking(on, options)
+  // One hook for both texts: a plugin may listen to this event only once.
+  on('prompt.compose', async ($, e, next) => {
+    const { sections } = await next(e)
+    const added = [
+      ...(options.ask_in_dialog === false ? [] : [{ id: 'ctlpnv:asking', text: ASKING, scope: 'session' as const }]),
+      ...(options.draw_with_ctlpnv === false ? [] : [{ id: 'ctlpnv:drawing', text: DRAWING, scope: 'session' as const }]),
+    ]
+    return { sections: [...sections, ...added] }
+  })
+
   update(on, options)
   diagram(on, options)
 }

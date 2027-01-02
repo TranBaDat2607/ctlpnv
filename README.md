@@ -48,7 +48,7 @@ claude --plugin-dir ./ctlpnv
 
 Needs Claude Code 2.1.339 or later, Git, and Python 3.10 or later, on Linux or macOS. It downloads no packages and sends no
 data anywhere. In a project that is not set up for it, it only changes [how Claude asks you](#how-claude-asks)
-and draws the Mermaid diagrams in Claude's replies.
+and [how it draws diagrams](#how-claude-draws).
 
 ## Your first change
 
@@ -95,9 +95,6 @@ flowchart LR
 | `explain` | Questions about your change, to find out what you have not understood yet |
 | `status` | What was agreed, what is done, what comes next |
 
-Mermaid diagrams in Claude's replies are drawn in the terminal, C4 diagrams included. Click one to open it in a panel, or
-type `/show-diagram` for the latest and `/show-diagram 2` for the one before.
-
 To get a new version of ctlpnv, type `/ctlpnv-update`. It shows what is new.
 
 Small changes need no spec: after the same interview, choose to build right away. Claude still writes the test first, but nothing
@@ -122,9 +119,18 @@ decides how it asks and how many questions it takes; the commands only say where
 To switch it off, set **Ask in the question dialog** to off in `/config`. Claude then chooses for itself how it asks. The setting
 holds for all your projects. It is an instruction and not a guarantee, so a question can still turn up in a reply.
 
+### How Claude draws
+
+Ask for a diagram in your own words, such as "draw the login flow". Claude uses the `diagram` skill and draws in the terminal,
+in every project. It writes no file. Mermaid diagrams in Claude's replies are always drawn there, C4 diagrams included. Click
+one to open it in a panel, or type `/show-diagram` for the latest and `/show-diagram 2` for the one before.
+
+If you name a tool, a format or a file, such as "as a PNG" or "in draw.io", Claude does that instead. Charts of numbers are not
+covered. To switch this off, set **Draw diagrams with ctlpnv** to off in `/config`. It is an instruction and not a guarantee.
+
 ### Shared documents
 
-`diagram` describes the system for everyone who works on it. Give it a kind and everything you know:
+Typed as a command, `diagram` also describes the system for everyone who works on it. Give it a kind and everything you know:
 
 ```
 /ctlpnv:diagram context notes/idea.md          who uses the system, and what it connects to
