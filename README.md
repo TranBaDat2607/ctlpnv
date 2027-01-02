@@ -92,6 +92,7 @@ flowchart LR
 | `approve` | Your signature on the spec and the plan. If either changes later, it is asked for again |
 | `build` | Test first, in thin slices, each explained in plain words |
 | `review` | Says who is affected by the change, whether it fits the design and whether to merge it. Repeats all checks, compares the code with the spec and searches for bugs and security problems. You fix or accept each serious finding. Later reviews cover only the fixes, and after three it is time to rethink. Also [reviews code without a spec](#review-anything) |
+| `demo` | Runs the real product through scenarios and shows what happened. [At any time, also without a spec](#see-it-work) |
 | `explain` | Questions about your change, to find out what you have not understood yet |
 | `status` | What was agreed, what is done, what comes next |
 
@@ -164,6 +165,26 @@ problems, questions you can put to the author, and what it did not check. Withou
 review against, from the description, the issue and your documents, and a second agent checks the change against it. It changes nothing. Without a
 spec there is nothing to compare with, so it can find problems but proves nothing. For bugs and security it uses Claude Code's
 own `/code-review` and `/security-review`. Known vulnerabilities in dependencies need a scanner of your own.
+
+### See it work
+
+Passing tests do not show that the product works: a part may not be connected, or the command may not start. `demo` uses the
+product as its user would, and you can call it whenever you like, in any project:
+
+```
+/ctlpnv:demo                                   what you are working on
+/ctlpnv:demo 001                               the scenarios of a spec
+/ctlpnv:demo the CSV export                    a feature, also one without a spec
+/ctlpnv:demo pr 123                            a pull request
+/ctlpnv:demo all                               the whole project
+```
+
+You get a table with what was expected, what happened, and whether each scenario works, does not work or was not tried, with the
+commands and their output so that you can repeat them. It uses made-up data, changes no code, and leaves the decision to you.
+Claude runs the scenarios itself; no script checks the result.
+
+With `all`, Claude lists every function of the project, writes as many scenarios as each one needs to `docs/scenarios.md`, and asks which
+to run. The results are kept there too, so a long run can go on later. It cannot promise that the list is complete.
 
 Everything is kept as plain Markdown in `specs/`, with [Spec Kit](https://github.com/github/spec-kit)'s section names, so your
 reviewers can read it and the next session can continue from it.

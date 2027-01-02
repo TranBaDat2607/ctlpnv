@@ -29,7 +29,7 @@ def test_both_copies_of_the_task_form_are_the_same():
 def test_every_skill_that_writes_files_has_the_same_language_rule():
     """The gate looks for English words such as NEEDS CLARIFICATION; a translated one would let an open question pass."""
     rules = {name: re.search(r"^\*\*Files in English.*?(?=\n\n)", SKILLS[name], flags=re.S | re.M)
-             for name in ("setup", "analyse", "design", "diagram", "grill", "spec", "plan", "build", "review")}
+             for name in ("setup", "analyse", "design", "diagram", "grill", "spec", "plan", "build", "review", "demo")}
     assert all(rules.values()), rules
     assert len({rule[0] for rule in rules.values()}) == 1
 

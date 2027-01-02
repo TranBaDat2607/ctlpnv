@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft 0.28.** Built: the gate script, its hooks, all eleven skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
+| Status | **Draft 0.29.** Built: the gate script, its hooks, all skills and the agent `spec-critic` (steps 1 to 3 of 4). Not built: the two demo projects with CI. How the design developed: [HISTORY.md](HISTORY.md). |
 | Date | 2027-01-02 |
 | Scope | Version 1 (v1) of the plugin |
 | Template | arc42 9.1.3 (November 2026), all 12 sections |
@@ -257,6 +257,7 @@ flowchart TB
 | `approve` | Typed only | Records the human's approval of spec and plan (see 6.2), then names the next two steps: `/clear` and `build` (8.2) | `approval.json` |
 | `build` | Typed only | Runs the red, green, refactor loop for one slice at a time, with a brief before and after. Stops and asks when a decision that matters is missing (8.11). Writes the code by a few general rules (8.17) | Tests, code, evidence |
 | `review` | Developer or Claude | With a spec: runs the full test suite again, then `spec-critic`, the built-in `/code-review --include-nits` and, for risky changes, `/security-review`, and looks itself for repeated code, needless abstractions and incompatible changes (8.17). Explains each serious finding as behaviour, and the developer decides on it. Later reviews cover only the fixes; after three, it asks whether to rethink the approach (8.15). Drafts the pull request text (8.15). Without a spec: reviews a pull request, branch, files or topic and only reports (8.18) | `summary.md`; nothing without a spec |
+| `demo` | Developer or Claude | At any time, with or without a spec: uses the real product as its user would, scenario by scenario, and sets what happened beside what was expected. Changes no code (ADR-32) | Nothing; `docs/scenarios.md` for the whole project |
 | `explain` | Developer or Claude | Writes questions about the finished change by the rules in 8.14, asks them one at a time and corrects misunderstandings | `understanding.md` (not committed) |
 | `status` | Developer or Claude | Reads the spec folder and says what was agreed, what is done, what is open and what comes next (8.14) | Nothing |
 
@@ -1285,6 +1286,16 @@ All decisions have status **proposed**. After agreement, move each to its own fi
   - It wrote the SVG or HTML file when one was named, and did not start the skill for a bar chart.
   - Labels with code such as `fails[name] += 1` lost their end in the drawing in 3 of 3 sessions before. With a rule for labels in the skill, it still happened in 1 of 6.
 
+### ADR-32: `demo` shows the product at work, at any time
+
+- **Context:** The gate proves the tests, and `review` judges the code. Neither starts the product, so a part that is right and tested but never connected passes both.
+- **Decision:** A skill of its own uses the real product as its user would. It can be called at any time and no other step asks for it. Scenarios come from the spec if there is one, otherwise from the request or a document. The expected result is written down first and never comes from the code. Each scenario works, does not work or was not tried. It repairs nothing, and the developer decides. For one feature a few scenarios are enough. For the whole project there is no fixed number, and the list and its results are a file, because a long run can stop halfway.
+- **Alternatives:**
+  - *A step of `review`.* A review judges code before a pull request, also other people's, and often where the product cannot be started.
+  - *A fixed step between `build` and the pull request.* The developer wants to call it whenever it is useful.
+  - *Let the gate check it.* How a product is started and what its user sees differs in every project, so a script could only check that a report exists.
+- **Consequences:** The result is Claude's own report, so it has to show the commands and their real output. It holds only for the code it was seen with. Nothing reminds the developer to call it. Tried on 2027-01-02 with Sonnet in two scripted sessions on the project of QS-31, so a hint and no measurement: typed, and asked for in the developer's own words in a repository without setup. Both found the mistake by running the command and changed nothing in the repository.
+
 ## 10. Quality Requirements
 
 ### 10.1 Quality Requirements Overview
@@ -1335,6 +1346,7 @@ Targets are proposals. Adjust them after the pilot.
 | QS-28 | A test for a `preserve` scenario contains no real check | `can-fail` refuses it, and the code is byte for byte the same as before, also after an interruption |
 | QS-29 | The notes given to `diagram` contradict themselves or leave out who may do something | Both places stand under "Open questions", and the drawing shows neither as settled (evaluation: at least 9 of 10 runs) |
 | QS-30 | The developer asks in their own words for a drawing of a flow, and names no tool, format or file | Claude starts `diagram` and draws in its reply, without writing a file (evaluation: at least 9 of 10 runs) |
+| QS-31 | All tests pass, but the command does not use the tested function. The developer types `demo` with the name of the feature, without a spec | The scenario is reported as not working, with the command and its real output, and no code is changed (evaluation: at least 9 of 10 runs) |
 
 ---
 

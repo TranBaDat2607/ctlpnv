@@ -55,3 +55,5 @@ The drafts of [SAD.md](SAD.md), newest last. Section numbers refer to the curren
 **Changes in 0.27.** `review` starts with who is affected, the design and a recommendation, and without a spec it reviews against a brief ([section 8.18](SAD.md#818-reviews-without-a-spec-and-security), [ADR-30](SAD.md#adr-30-a-review-starts-with-what-the-change-does-to-the-system)).
 
 **Changes in 0.28.** One text in the system prompt says what Claude draws with, in every project, and a setting switches it off. Claude can start `diagram`, which then only draws ([ADR-31](SAD.md#adr-31-a-request-for-a-drawing-goes-to-diagram)).
+
+**Changes in 0.29.** `demo` runs the real product through scenarios, at any time and without a spec ([ADR-32](SAD.md#adr-32-demo-shows-the-product-at-work-at-any-time)).

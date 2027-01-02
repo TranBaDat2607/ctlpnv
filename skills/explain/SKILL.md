@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Checks whether the developer understands a finished ctlpnv change, with questions about its flow, logic and design, and clears up misunderstandings. Use when a change has been built or reviewed and the developer wants to understand it, or asks to be quizzed.
+description: Checks with questions whether the developer understands a finished ctlpnv change, and clears up misunderstandings. Use when a change has been built or reviewed and the developer wants to understand it, or asks to be quizzed.
 argument-hint: "[spec number, such as 007]"
 allowed-tools:
   - 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status)'
